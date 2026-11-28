@@ -182,8 +182,9 @@ describe('cursed run setup', () => {
     expect(farmer.maxArmor).toBe(3);
     expect(farmer.armor).toBe(3);
     expect(farmer.gold).toBe(2);
-    expect(farmer.items.filter((item) => item.id === 'harvest-charm' && item.equipped))
-      .toHaveLength(3);
+    expect(farmer.items.some((item) => item.id === 'onion' && item.equipped)).toBe(true);
+    expect(farmer.items.some((item) => item.id === 'beets' && item.equipped)).toBe(true);
+    expect(farmer.items.some((item) => item.id === 'chard' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'early-bird' && item.equipped)).toBe(true);
     expect(farmer.curses).toEqual([{ id: 'short-fuse', stacks: 1 }]);
 
@@ -3274,7 +3275,7 @@ describe('latest balance pass', () => {
   it('Ballast gains 3 max HP whenever an autoguess happens', () => {
     const { state } = start('ballast');
     state.items.push({ instance: 'i-ballast', id: 'ballast', data: {}, equipped: true });
-    state.items.push({ instance: 'i-charm', id: 'harvest-charm', data: {}, equipped: true });
+    state.items.push({ instance: 'i-charm', id: 'onion', data: {}, equipped: true });
     const maxHpBefore = state.maxHp;
     const next = nextRound(state);
     expect(next.state.round?.guesses.some((guess) => guess.by === 'friend')).toBe(true);
@@ -4571,9 +4572,11 @@ describe('autocast and random-guess batch', () => {
     expect(CONTENT.friendWords).not.toContain('nuggy');
   });
 
-  it('removes Big Belt and keeps Harvest Charm out of shops', () => {
+  it('removes Big Belt and keeps the Farmer charms out of shops', () => {
     expect(ITEM_BY_ID.get('big-belt')).toBeUndefined();
-    expect(ITEM_BY_ID.get('harvest-charm')?.noSpawn).toBe(true);
+    for (const id of ['onion', 'beets', 'chard']) {
+      expect(ITEM_BY_ID.get(id)?.noSpawn, id).toBe(true);
+    }
 
     for (let index = 0; index < 100; index++) {
       const { state } = start(`harvest-shop-${index}`);
@@ -4582,19 +4585,20 @@ describe('autocast and random-guess batch', () => {
       state.phase = 'shop';
       const shop = enterShop(state).state.shop;
       expect(
-        shop?.offers.some((offer) => offer.kind === 'item' && offer.def === 'harvest-charm'),
+        shop?.offers.some((offer) => offer.kind === 'item'
+          && ['onion', 'beets', 'chard'].includes(offer.def)),
       ).toBe(false);
     }
   });
 
-  it('Harvest Charm autoguesses a non-native word at round start', () => {
+  it('Onion autoguesses ONION at round start', () => {
     const { state } = start('harvest-charm-guess');
     state.spells = [];
-    state.items.push({ instance: 'i-harvest', id: 'harvest-charm', data: {}, equipped: true });
+    state.items.push({ instance: 'i-harvest', id: 'onion', data: {}, equipped: true });
     const next = nextRound(state);
     const friend = next.state.round?.guesses.find((guess) => guess.by === 'friend');
     expect(friend).toBeDefined();
-    expect(CONTENT.nonnative).toContain(friend?.word);
+    expect(friend?.word).toBe('onion');
   });
 
   it('Empty Mouth autoguesses when the round starts with no spells', () => {

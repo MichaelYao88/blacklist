@@ -126,7 +126,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
 - **Gilded** is a 9g uncommon item: a player guess with G grants +1 gold
 - **X Marks** is an 8g uncommon item: a player guess with X grants +1 gold and +1 max armor
-- **Harvest Charm**, **Empty Mouth**, **Empty Orb**, **Empty Phone**, **Detour**, **Dark Echo**, **Black Eye**, **Palindrome**, **Oasis 15**, **Shellshock**, **Echo Chamber**, **Panic Button**, and **Wild Magic** are the new autoguess/autocast items
+- **Onion**, **Beets** and **Chard**, **Empty Mouth**, **Empty Orb**, **Empty Phone**, **Detour**, **Dark Echo**, **Black Eye**, **Palindrome**, **Oasis 15**, **Shellshock**, **Echo Chamber**, **Panic Button**, and **Wild Magic** are the new autoguess/autocast items
 - **Detour** is a 10g item that autoguesses once per round after a guess sharing no letters with the previous guess
 - **Black Eye** is an 8g item: a hit that deals HP damage has an 80% chance to autoguess a random word; **Thorn Crown** is a 14g item with an 80% chance to autocast a free random spell instead
 - **Turtle Shell** is an 8g item that halves every hit armor does not soak; **Pain au Chocolat** is a 14g rare unique food that halves only the first such hit
@@ -221,7 +221,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Gourmand** unlocks after eating 3 **Double Cheeseburgers** across any runs. They start with **Potluck**, the **Evil Parrot**, **Porcupine's Dilemma** curse, **Shop Upgrade** already eaten, 25 HP, 4 armor and 6 gold.
 - **Evil Parrot** is a 16g item that cannot be bought and sells for 8. It suggests a possible word once per round; the suggestion will not be the answer word unless it is the only one left. Bribe it for more with a cracker costing 🪙. Only The Soldier's parrot steals idle gold.
 - **Purgamanual** is a free one-slot glossary tool carried by The Purgamist. While equipped, open it any time to count how many answers avoid a set of ruled-out letters and see two sample words.
-- **The Farmer** unlocks after winning any run. They start with three **Harvest Charms**, **Early Bird**, the **Short Fuse** curse, 17 HP, 3 armor and 2 gold.
+- **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Short Fuse** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start and sells for 1g more after each inn rest.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the character-only **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Thorn Crown**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - Once any character is unlocked, the title screen shows all eight character cards (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.

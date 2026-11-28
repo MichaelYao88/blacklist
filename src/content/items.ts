@@ -57,7 +57,9 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'boss-aegis': ['curse', 'armor'],
   'spellplate': ['spell', 'armor'],
   'mending-plate': ['armor'],
-  'harvest-charm': ['guess'],
+  onion: ['guess'],
+  beets: ['guess'],
+  chard: ['guess'],
   'tithe-box': ['gold', 'spell'],
   'growth-chart': ['time'],
   'stopped-clock': ['time'],
@@ -116,6 +118,24 @@ const defineItem = (def: ItemDef): ItemDef => defineItemBase({
   ...def,
   tags: ITEM_TAG_MAP[def.id] ?? [],
 });
+
+/** The Farmer's three word charms share one rule set. */
+function wordCharm(id: string, name: string, word: string): ItemDef {
+  return defineItem({
+    id,
+    name,
+    description: `Guesses ${word.toUpperCase()} at round start. Sells for 1g more when the farmer uses the inn.`,
+    price: 0,
+    kind: 'gear',
+    unique: true,
+    noSpawn: true,
+    sellValue: (ctx) => ctx.self.data.inns ?? 0,
+    on: {
+      onInn: () => [{ type: 'grow', stat: 'inns', by: 1 }],
+      onRoundStart: () => [{ type: 'autoGuess', word }],
+    },
+  });
+}
 
 const SPELL_BITS: Record<string, number> = {
   'time-freeze': 1,
@@ -1128,17 +1148,9 @@ export const ITEMS: ItemDef[] = [
       },
     },
   }),
-  defineItem({
-    id: 'harvest-charm',
-    name: 'Harvest Charm',
-    description: 'Round start: autoguess a random word.',
-    price: 9,
-    kind: 'gear',
-    noSpawn: true,
-    on: {
-      onRoundStart: () => [{ type: 'randomGuesses', count: 1 }],
-    },
-  }),
+  wordCharm('onion', 'Onion', 'onion'),
+  wordCharm('beets', 'Beets', 'beets'),
+  wordCharm('chard', 'Chard', 'chard'),
   defineItem({
     id: 'tithe-box',
     name: 'Tithe Box',
