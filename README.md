@@ -63,7 +63,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Muffin Tin** is a 3g uncommon food: each food you eat after it, until you leave the shop, gives +1 max armor; the armor is permanent
 - **Chilaquiles** is a 2g food that doubles the next two sales
 - **Spell Pepper** is a 3g food that doubles your next spell
-- Every shop node offers a choice: visit the shop, or rest at the inn to gain +4 max HP, heal to full HP, and move on; 30% of the time the shop stays open afterward
+- Every shop node offers a choice: visit the shop, or rest at the inn to gain +6 max HP, heal to full HP, and move on; 30% of the time the shop stays open afterward
 - **Hearty Stew** is a 4g food that grants 1-2 casts of Heal; **Hagelslag** gives +3 max HP and heals 20% of missing HP
 - **Bulwark** is an 8g item: every 11 damage blocked by armor, autocast a free random spell
 - **Ricochet** is a 7g item: every 10 armor lost, autoguess a random word
