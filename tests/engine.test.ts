@@ -2885,13 +2885,13 @@ describe('latest balance pass', () => {
     expect(next.state.nextRoundGuess).toBeUndefined();
   });
 
-  it('King Mushroom caps the next round at 2 damage per wrong guess', () => {
+  it('King Mushroom caps the next round at 4 damage per wrong guess', () => {
     const { state } = start('king-mushroom');
     state.phase = 'shop';
     state.gold = 20;
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'king-mushroom', price: 5 }]);
     const bought = act(state, { type: 'buy', offerId: 'o0' });
-    expect(bought.state.nextRoundDamageCap).toBe(2);
+    expect(bought.state.nextRoundDamageCap).toBe(4);
 
     bought.state.nodeIndex = 0;
     bought.state.nodes[1] = { kind: 'round' };
@@ -2904,7 +2904,7 @@ describe('latest balance pass', () => {
     round.state.armor = 0;
     const hpBefore = round.state.hp;
     const guessed = act(round.state, { type: 'guess', word: 'slate' });
-    expect(hpBefore - guessed.state.hp).toBe(2);
+    expect(hpBefore - guessed.state.hp).toBe(4);
   });
 
   it('Spell Pepper is a 3g food that doubles the next spell', () => {

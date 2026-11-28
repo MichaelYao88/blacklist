@@ -199,9 +199,9 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'king-mushroom',
     name: 'King Mushroom',
-    description: 'Next round: wrong guesses deal only 2 damage. No slot.',
+    description: 'Next round: wrong guesses deal only 4 damage. No slot.',
     price: 5,
-    effects: [{ type: 'damageCapNextRound', amount: 2 }],
+    effects: [{ type: 'damageCapNextRound', amount: 4 }],
   }),
   defineFood({
     id: 'midnight-snack',
