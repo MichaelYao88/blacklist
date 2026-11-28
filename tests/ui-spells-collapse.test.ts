@@ -64,7 +64,13 @@ describe('desktop spell section collapse', () => {
     expect(section.getAttribute('tabindex')).toBe('0');
     expect(section.getAttribute('title')).toContain('expand');
     expect(section.querySelector('.count')?.textContent).toContain('4');
-    expect(section.querySelectorAll('.spell-card')).toHaveLength(4);
+    expect(section.querySelectorAll('.spell-card')).toHaveLength(0);
+    const rows = section.querySelectorAll<HTMLElement>('.spell-list.compact .spell-row');
+    expect(rows).toHaveLength(4);
+    for (const row of rows) {
+      expect(row.querySelector('[data-action="cast"]')).not.toBeNull();
+      expect(row.querySelector('p')).toBeNull();
+    }
   });
 
   it('stays open below four spells', async () => {
@@ -72,12 +78,15 @@ describe('desktop spell section collapse', () => {
     const section = root.querySelector<HTMLElement>('.spells-section')!;
     expect(section.classList.contains('collapsed')).toBe(false);
     expect(section.hasAttribute('tabindex')).toBe(false);
+    expect(section.querySelectorAll('.spell-card')).toHaveLength(3);
+    expect(section.querySelectorAll('.spell-row')).toHaveLength(0);
   });
 
   it('does not collapse on mobile', async () => {
     const root = await boot(true, 'spells-collapse-mobile', 4);
     const section = root.querySelector<HTMLElement>('.spells-section')!;
     expect(section.classList.contains('collapsed')).toBe(false);
+    expect(section.querySelectorAll('.spell-card')).toHaveLength(4);
   });
 });
 

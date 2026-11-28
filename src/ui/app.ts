@@ -3366,9 +3366,21 @@ function renderSidePanel(view: RunView): string {
     if (entry) entry.count += 1;
     else stacks.set(spell.id, { spell, count: 1 });
   }
-  const spells = stacks.size
-    ? [...stacks.values()].map(({ spell, count }) => renderSpell(view, spell, count)).join('')
+  const spellEntries = [...stacks.values()];
+  const spells = spellEntries.length
+    ? spellEntries.map(({ spell, count }) => renderSpell(view, spell, count)).join('')
     : `<p class="empty-note">No spells. Food and item triggers make them.</p>`;
+  const compactSpells = spellEntries.map(({ spell, count }) => {
+    const def = SPELL_BY_ID.get(spell.id);
+    const name = def?.name ?? spell.id;
+    const canCast = def ? def.usable === 'any' || view.phase.kind === 'round' : false;
+    return `<div class="spell-row">
+      <span class="item-emoji" aria-hidden="true">${spellIcon(spell.id)}</span>
+      <b>${escapeHtml(name)}</b>
+      ${count > 1 ? `<span class="stack-badge">x${count}</span>` : ''}
+      <button class="btn tiny item-use" data-action="cast" data-id="${escapeHtml(spell.instance)}" ${canCast ? '' : 'disabled'}>CAST</button>
+    </div>`;
+  }).join('');
 
   const blacklist = view.blacklist.length
     ? view.blacklist.map((word, index) => `<li><span>${String(index + 1).padStart(2, '0')}</span>${escapeHtml(word)}</li>`).join('')
@@ -3394,7 +3406,7 @@ function renderSidePanel(view: RunView): string {
     </section>
     <section class="spells-section${collapseSpells ? ' collapsed' : ''}"${collapseSpells ? ' tabindex="0" title="Hover or focus to expand spells"' : ''}>
       <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}${collapseSpells ? ' ▾' : ''}</span></div>
-      <div class="spell-list">${spells}</div>
+      <div class="spell-list${collapseSpells ? ' compact' : ''}">${collapseSpells ? compactSpells : spells}</div>
     </section>
     <section>
       <div class="panel-head"><span class="panel-kicker">CURSES</span><span class="count">${view.curses.length}</span></div>
