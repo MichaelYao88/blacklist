@@ -39,6 +39,8 @@ export interface Meta {
   characters: string[];
   /** Character ids that have won at least one run. */
   victoriousCharacters: string[];
+  /** Ascension levels cleared by each character. */
+  ascensionClears: Record<string, number[]>;
   /** Shop purchases by definition id, across all runs. */
   purchases: Record<string, number>;
   /** Foods eaten by definition id, across all runs. */
@@ -72,6 +74,7 @@ const DEFAULT_META: Meta = {
   selectedAscension: 0,
   characters: ['runner'],
   victoriousCharacters: [],
+  ascensionClears: {},
   purchases: {},
   foodCounts: {},
   purgedCount: 0,
@@ -157,6 +160,25 @@ export function readMeta(): Meta {
               .map((id) => aliases[id] ?? id)
           : [];
         return [...new Set(ids)];
+      })(),
+      ascensionClears: (() => {
+        const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
+        const raw = parsed.ascensionClears;
+        if (!raw || typeof raw !== 'object') return {};
+        const out: Record<string, number[]> = {};
+        for (const [id, levels] of Object.entries(raw)) {
+          if (!Array.isArray(levels)) continue;
+          const key = aliases[id] ?? id;
+          const cleared = new Set<number>(out[key] ?? []);
+          for (const value of levels) {
+            const level = Math.floor(Number(value));
+            if (Number.isFinite(level) && level >= 0 && level <= ASCENSION_MAX) {
+              cleared.add(level);
+            }
+          }
+          out[key] = [...cleared].sort((a, b) => a - b);
+        }
+        return out;
       })(),
       purchases: parsed.purchases && typeof parsed.purchases === 'object'
         ? Object.fromEntries(
@@ -265,6 +287,9 @@ export function recordRun(input: RunRecordInput): void {
     }
     if (input.character) {
       meta.victoriousCharacters = [...new Set([...meta.victoriousCharacters, input.character])];
+      const cleared = new Set(meta.ascensionClears[input.character] ?? []);
+      cleared.add(Math.max(0, Math.min(ASCENSION_MAX, input.ascension)));
+      meta.ascensionClears[input.character] = [...cleared].sort((a, b) => a - b);
     }
   }
   meta.bestAct = Math.max(meta.bestAct, input.act + 1);

@@ -177,6 +177,28 @@ describe('run history store', () => {
     expect(readMeta().ascension).toBe(10);
   });
 
+  it('tracks cleared ascension levels per character', () => {
+    const win = (character: string, ascension: number) => recordRun({
+      result: 'victory',
+      level: 50,
+      act: 4,
+      ascension,
+      character,
+      curses: [],
+      items: [],
+      equippedItems: [],
+      stats: stats(),
+    });
+
+    win('runner', 0);
+    win('runner', 1);
+    win('purgamist', 2);
+    expect(readMeta().ascensionClears).toEqual({
+      runner: [0, 1],
+      purgamist: [2],
+    });
+  });
+
   it('defaults the selected ascension to the newest unlock and remembers picks', () => {
     expect(readMeta().selectedAscension).toBe(0);
 

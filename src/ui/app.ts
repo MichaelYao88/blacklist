@@ -1621,6 +1621,10 @@ app.addEventListener('click', (event) => {
       characterTip = null;
       characterTipMute = false;
       screen = host.hasRun ? 'run' : 'title';
+      if (!host.hasRun) {
+        selectedAscension = 0;
+        setSelectedAscension(0);
+      }
       paused = false;
       lastTick = performance.now();
       render();
@@ -1629,6 +1633,8 @@ app.addEventListener('click', (event) => {
       characterTip = null;
       characterTipMute = false;
       screen = 'title';
+      selectedAscension = 0;
+      setSelectedAscension(0);
       lastTick = performance.now();
       render();
       break;
@@ -1646,6 +1652,8 @@ app.addEventListener('click', (event) => {
       characterTip = null;
       characterTipMute = false;
       screen = 'title';
+      selectedAscension = 0;
+      setSelectedAscension(0);
       input = '';
       damageFx = null;
       if (damageTimer) window.clearTimeout(damageTimer);
@@ -2149,7 +2157,11 @@ function render(): void {
     return;
   }
   const view = host.view();
-  if (screen === 'run' && !view) screen = 'title';
+  if (screen === 'run' && !view) {
+    screen = 'title';
+    selectedAscension = 0;
+    setSelectedAscension(0);
+  }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
   const savedScroll = epoch === renderedEpoch ? captureScrollPositions() : null;
   const listInputWasFocused = screen === 'run' && listModalOpen
@@ -2522,7 +2534,7 @@ function renderTitle(): string {
   const meta = readMeta();
   const saved = hasSave();
   const unlocked = Math.max(0, Math.min(ASCENSION_MAX, meta.ascension));
-  selectedAscension = Math.max(0, Math.min(unlocked, meta.selectedAscension));
+  const cleared = new Set(meta.ascensionClears[selectedCharacter] ?? []);
   const metaLine = meta.runs > 0
     ? `<p class="meta-line">${meta.wins} win${meta.wins === 1 ? '' : 's'} · ${meta.runs} run${meta.runs === 1 ? '' : 's'} · best level ${meta.bestLevel || '—'}${unlocked > 0 ? ` · Ascension ${unlocked} unlocked` : ''}</p>`
     : `<p class="meta-line">A fresh list. Nothing written yet.</p>`;
@@ -2533,9 +2545,12 @@ function renderTitle(): string {
           <span class="ascension-current">${selectedAscension === 0 ? 'OFF' : `LEVEL ${selectedAscension}`}</span>
         </div>
         <div class="ascension-levels">
-          ${Array.from({ length: Math.min(ASCENSION_MAX, unlocked) + 1 }, (_, level) => `
-            <button class="ascension-btn ${level === selectedAscension ? 'active' : ''}" data-action="ascension" data-level="${level}">${level === 0 ? 'OFF' : level}</button>
-          `).join('')}
+          ${Array.from({ length: Math.min(ASCENSION_MAX, unlocked) + 1 }, (_, level) => {
+            const beaten = cleared.has(level);
+            return `
+            <button class="ascension-btn ${level === selectedAscension ? 'active' : ''} ${beaten ? 'beaten' : ''}" data-action="ascension" data-level="${level}"${beaten ? ' title="Cleared with this character"' : ''}>${level === 0 ? 'OFF' : level}</button>
+          `;
+          }).join('')}
         </div>
         <p class="ascension-note">${escapeHtml(ascensionSummary(selectedAscension))}</p>
       </div>`

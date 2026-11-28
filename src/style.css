@@ -2471,6 +2471,7 @@ button {
 }
 
 .ascension-btn {
+  position: relative;
   min-width: 42px;
   padding: 6px 10px;
   border: 1px solid var(--line-2);
@@ -2483,6 +2484,18 @@ button {
   letter-spacing: 0.1em;
   cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.ascension-btn.beaten::after {
+  content: '★';
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  color: var(--gold, #e7b85a);
+  font-size: 0.62rem;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 6px rgba(231, 184, 90, 0.55);
 }
 
 .ascension-btn:hover {
