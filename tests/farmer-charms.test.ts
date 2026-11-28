@@ -29,11 +29,11 @@ function nextRound(state: RunState): StepResult {
 }
 
 describe('Farmer word charms', () => {
-  it('makes Onion, Beets and Chard free no-spawn charms', () => {
-    for (const [id, name, word] of [
-      ['onion', 'Onion', 'ONION'],
-      ['beets', 'Beets', 'BEETS'],
-      ['chard', 'Chard', 'CHARD'],
+  it('makes Onion, Beets and Chard no-spawn charms with their inn values', () => {
+    for (const [id, name, word, gain] of [
+      ['onion', 'Onion', 'ONION', 2],
+      ['beets', 'Beets', 'BEETS', 1],
+      ['chard', 'Chard', 'CHARD', 1],
     ] as const) {
       const def = ITEM_BY_ID.get(id);
       expect(def?.name, id).toBe(name);
@@ -41,7 +41,7 @@ describe('Farmer word charms', () => {
       expect(def?.noSpawn, id).toBe(true);
       expect(def?.unique, id).toBe(true);
       expect(def?.description, id)
-        .toBe(`Guesses ${word} at round start. Sells for 1g more when the farmer uses the inn.`);
+        .toBe(`Guesses ${word} at round start. Sells for ${gain}g more when the farmer uses the inn.`);
       expect(def?.on?.onRoundStart, id).toBeDefined();
       expect(def?.on?.onInn, id).toBeDefined();
     }
@@ -67,7 +67,7 @@ describe('Farmer word charms', () => {
     }
   });
 
-  it('increases each equipped charm sell value by 1g at the inn', () => {
+  it('increases equipped charm sell values at the inn', () => {
     const { state } = start('farmer-charms-inn');
     state.nodeIndex = 0;
     state.nodes[1] = { kind: 'shop', level: 1 };
@@ -83,6 +83,9 @@ describe('Farmer word charms', () => {
     const rested = act(arrived.state, { type: 'choose', optionId: 'inn' });
     const after = game.view(rested.state).items
       .filter((item) => ['onion', 'beets', 'chard'].includes(item.id));
-    expect(after.every((item) => item.sellValue === 1)).toBe(true);
+    const values = new Map(after.map((item) => [item.id, item.sellValue]));
+    expect(values.get('onion')).toBe(2);
+    expect(values.get('beets')).toBe(1);
+    expect(values.get('chard')).toBe(1);
   });
 });

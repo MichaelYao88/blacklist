@@ -120,16 +120,16 @@ const defineItem = (def: ItemDef): ItemDef => defineItemBase({
 });
 
 /** The Farmer's three word charms share one rule set. */
-function wordCharm(id: string, name: string, word: string): ItemDef {
+function wordCharm(id: string, name: string, word: string, sellPerInn = 1): ItemDef {
   return defineItem({
     id,
     name,
-    description: `Guesses ${word.toUpperCase()} at round start. Sells for 1g more when the farmer uses the inn.`,
+    description: `Guesses ${word.toUpperCase()} at round start. Sells for ${sellPerInn}g more when the farmer uses the inn.`,
     price: 0,
     kind: 'gear',
     unique: true,
     noSpawn: true,
-    sellValue: (ctx) => ctx.self.data.inns ?? 0,
+    sellValue: (ctx) => (ctx.self.data.inns ?? 0) * sellPerInn,
     on: {
       onInn: () => [{ type: 'grow', stat: 'inns', by: 1 }],
       onRoundStart: () => [{ type: 'autoGuess', word }],
@@ -1148,7 +1148,7 @@ export const ITEMS: ItemDef[] = [
       },
     },
   }),
-  wordCharm('onion', 'Onion', 'onion'),
+  wordCharm('onion', 'Onion', 'onion', 2),
   wordCharm('beets', 'Beets', 'beets'),
   wordCharm('chard', 'Chard', 'chard'),
   defineItem({
