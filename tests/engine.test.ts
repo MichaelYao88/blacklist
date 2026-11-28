@@ -5679,7 +5679,7 @@ describe('damage doubling and slots', () => {
     expect(damages).toEqual([3, 3, 3, 3, 3, 6, 9, 12, 15]);
   });
 
-  it('consumes any remaining free guess when the safe guess limit is reached', () => {
+  it('keeps remaining free guesses when the safe guess limit is reached', () => {
     const { state } = start('multiplier-free-guess');
     setAnswer(state, 'crane');
     state.round!.baseDamage = 3;
@@ -5693,20 +5693,20 @@ describe('damage doubling and slots', () => {
       current = act(current, { type: 'guess', word }).state;
     }
 
-    // The fifth guess is the last safe guess. It spends one free guess and the
-    // limit consumes the spare.
+    // The fifth guess is the last safe guess. It spends one free guess, but the
+    // damage line no longer consumes the spare.
     current.round!.freeLeft = 2;
     const fifth = act(current, { type: 'guess', word: 'vamps' });
-    expect(fifth.state.round?.freeLeft).toBe(0);
+    expect(fifth.state.round?.freeLeft).toBe(1);
     expect(fifth.events.some(
       (event) => event.type === 'freeGuessesChanged' && event.remaining === 0,
-    )).toBe(true);
+    )).toBe(false);
     expect(fifth.events.some(
       (event) => event.type === 'damageMultiplier' && event.multiplier === 2,
     )).toBe(true);
   });
 
-  it('moves the free-guess loss earlier with Short Fuse', () => {
+  it('keeps free guesses when Short Fuse moves the damage line earlier', () => {
     const one = start('short-fuse-free-guess');
     one.state.curses.push({ id: 'short-fuse', stacks: 1 });
     setAnswer(one.state, 'crane');
@@ -5722,10 +5722,10 @@ describe('damage doubling and slots', () => {
     }
     current.round!.freeLeft = 2;
     const fourth = act(current, { type: 'guess', word: 'chunk' });
-    expect(fourth.state.round?.freeLeft).toBe(0);
+    expect(fourth.state.round?.freeLeft).toBe(1);
     expect(fourth.events.some(
       (event) => event.type === 'freeGuessesChanged' && event.remaining === 0,
-    )).toBe(true);
+    )).toBe(false);
     expect(fourth.events.some(
       (event) => event.type === 'damageMultiplier' && event.multiplier === 2,
     )).toBe(true);
@@ -5743,10 +5743,10 @@ describe('damage doubling and slots', () => {
     current = act(current, { type: 'guess', word: 'brick' }).state;
     current.round!.freeLeft = 2;
     const third = act(current, { type: 'guess', word: 'plumb' });
-    expect(third.state.round?.freeLeft).toBe(0);
+    expect(third.state.round?.freeLeft).toBe(1);
     expect(third.events.some(
       (event) => event.type === 'freeGuessesChanged' && event.remaining === 0,
-    )).toBe(true);
+    )).toBe(false);
     expect(third.events.some(
       (event) => event.type === 'damageMultiplier' && event.multiplier === 2,
     )).toBe(true);
@@ -5754,9 +5754,13 @@ describe('damage doubling and slots', () => {
     const four = start('short-fuse-free-guess-four');
     four.state.curses.push({ id: 'short-fuse', stacks: 4 });
     const next = nextRound(four.state);
+    expect(next.state.round?.freeLeft).toBe(1);
     next.state.round!.freeLeft = 2;
     const first = act(next.state, { type: 'guess', word: 'slate' });
-    expect(first.state.round?.freeLeft).toBe(0);
+    expect(first.state.round?.freeLeft).toBe(1);
+    expect(first.events.some(
+      (event) => event.type === 'freeGuessesChanged' && event.remaining === 0,
+    )).toBe(false);
     expect(first.events.some(
       (event) => event.type === 'damageMultiplier' && event.multiplier === 2,
     )).toBe(true);

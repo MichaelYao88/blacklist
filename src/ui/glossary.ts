@@ -56,7 +56,7 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     pattern: /\bfree guesses?\b/gi,
-    tip: 'Each round a player gets one free guess. Other guesses will take damage from the monster. If you haven\'t used your free guess by the 5th guess, you lose it.',
+    tip: 'Each round a player gets one free guess. Other guesses will take damage from the monster.',
   },
   {
     pattern: /\bpaid guesses?\b/gi,

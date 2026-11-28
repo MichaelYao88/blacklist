@@ -3632,7 +3632,7 @@ function renderBoard(board: BoardView): string {
   // The engine starts multiplying damage at this row. Short Fuse moves the
   // boundary earlier; the divider is purely visual and never changes behavior.
   const firstMultiplied = Math.max(0, 5 - board.damageRampEarly);
-  const dividerTip = 'Damage is multiplied after this guess, and any remaining free guesses are lost. '
+  const dividerTip = 'Damage is multiplied after this guess. '
     + 'Wrong guesses below take ×2 damage, then ×3, ×4 and so on.'
     + (board.damageRampEarly > 0 ? ' Short Fuse moved this line earlier.' : '');
 

@@ -2078,10 +2078,6 @@ export function createCore(content: Content): Core {
     };
 
     state.round = round;
-    if (damageSafeGuesses(state) <= 0) {
-      round.freeLeft = 0;
-      round.nextFreeUnobscured = false;
-    }
     state.summary = undefined;
     state.reward = undefined;
     state.shop = undefined;
@@ -2710,15 +2706,6 @@ export function createCore(content: Content): Core {
       const nextMultiplier = guessDamageMultiplier(state, round, true);
       if (nextMultiplier > 1) {
         emit(rt, { type: 'damageMultiplier', multiplier: nextMultiplier });
-      }
-      if (round.freeLeft > 0) {
-        round.freeLeft = 0;
-        round.nextFreeUnobscured = false;
-        emit(rt, { type: 'freeGuessesChanged', remaining: 0, source: RULES });
-        emit(rt, {
-          type: 'message',
-          text: 'The guess limit consumes your remaining free guess.',
-        });
       }
     }
     if (solved) handleSolved(rt);
