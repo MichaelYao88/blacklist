@@ -174,7 +174,6 @@ describe('overlay nodes survive the once-per-second tick', () => {
     });
 
     const cases = [
-      { action: 'toggle-spells', selector: '.mobile-spells', drawer: '.mobile-spells-drawer' },
       { action: 'toggle-necro', selector: '.mobile-item[data-mobile-item="necro"]', drawer: '.mobile-item[data-mobile-item="necro"] .mobile-item-drawer' },
       { action: 'toggle-parrot', selector: '.mobile-item[data-mobile-item="parrot"]', drawer: '.mobile-item[data-mobile-item="parrot"] .mobile-item-drawer' },
       { action: 'toggle-list', selector: '.mobile-item[data-mobile-item="list"]', drawer: '.mobile-item[data-mobile-item="list"] .mobile-item-drawer' },

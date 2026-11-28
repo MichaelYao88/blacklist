@@ -180,13 +180,11 @@ describe('Purgamanual mobile tab', () => {
     expect(listTab.textContent).not.toContain('Purgamanual');
     expect(listTab.getAttribute('aria-label')).toBe('Purgamanual');
     expect(listTab.getAttribute('title')).toBe('Purgamanual');
-    expect(root.querySelector<HTMLElement>('[data-action="toggle-spells"]')?.style.getPropertyValue('--tab-offset'))
-      .toBe('0px');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-necro"]')?.style.getPropertyValue('--tab-offset'))
-      .toBe('82px');
+      .toBe('0px');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-parrot"]')?.style.getPropertyValue('--tab-offset'))
-      .toBe('122px');
-    expect(listTab.style.getPropertyValue('--tab-offset')).toBe('162px');
+      .toBe('40px');
+    expect(listTab.style.getPropertyValue('--tab-offset')).toBe('80px');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-necro"]')?.style.getPropertyValue('--tab-z'))
       .toBe('62');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-parrot"]')?.style.getPropertyValue('--tab-z'))
