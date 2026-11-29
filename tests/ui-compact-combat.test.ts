@@ -29,6 +29,10 @@ describe('compact combat item panel', () => {
   });
 
   it('uses compact rows once more than four items are equipped', () => {
+    const panel = root.querySelector<HTMLElement>('.items-panel')!;
+    expect(panel.classList.contains('collapsed')).toBe(true);
+    expect(panel.getAttribute('tabindex')).toBe('0');
+    expect(panel.getAttribute('title')).toContain('expand');
     expect(root.querySelectorAll('.item-card')).toHaveLength(0);
     const rows = [...root.querySelectorAll<HTMLElement>('.loadout-row')];
     expect(rows).toHaveLength(5);

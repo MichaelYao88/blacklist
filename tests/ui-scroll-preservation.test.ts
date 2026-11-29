@@ -7,6 +7,10 @@ function saved(): ReturnType<typeof game.deserialize> {
   return json ? game.deserialize(json) : null;
 }
 
+function itemScrollList(root: HTMLElement): HTMLElement | null {
+  return root.querySelector<HTMLElement>('.loadout-list.scrollable, .item-list.scrollable');
+}
+
 describe('same-phase scroll preservation', () => {
   let root: HTMLElement;
 
@@ -32,16 +36,16 @@ describe('same-phase scroll preservation', () => {
   });
 
   it('keeps the item list offset when the same phase re-renders', () => {
-    const list = root.querySelector<HTMLElement>('.item-list.scrollable');
+    const list = itemScrollList(root);
     expect(list).not.toBeNull();
     list!.scrollTop = 120;
 
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', code: 'KeyA' }));
-    expect(root.querySelector<HTMLElement>('.item-list.scrollable')?.scrollTop).toBe(120);
+    expect(itemScrollList(root)?.scrollTop).toBe(120);
 
-    root.querySelector<HTMLElement>('.item-list.scrollable')!.scrollTop = 80;
+    itemScrollList(root)!.scrollTop = 80;
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Backspace', code: 'Backspace' }));
-    expect(root.querySelector<HTMLElement>('.item-list.scrollable')?.scrollTop).toBe(80);
+    expect(itemScrollList(root)?.scrollTop).toBe(80);
   });
 
   it('keeps the window offset when the same phase re-renders', () => {
@@ -52,7 +56,7 @@ describe('same-phase scroll preservation', () => {
   });
 
   it('resets the item list on a real phase change', () => {
-    const list = root.querySelector<HTMLElement>('.item-list.scrollable');
+    const list = itemScrollList(root);
     expect(list).not.toBeNull();
     list!.scrollTop = 130;
 
@@ -69,6 +73,6 @@ describe('same-phase scroll preservation', () => {
 
     expect(saved()?.phase).toBe('summary');
     expect(root.querySelector('.summary')).not.toBeNull();
-    expect(root.querySelector<HTMLElement>('.item-list')?.scrollTop).toBe(0);
+    expect(itemScrollList(root)?.scrollTop).toBe(0);
   });
 });

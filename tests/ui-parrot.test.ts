@@ -36,5 +36,6 @@ describe('Evil Parrot item card', () => {
     const button = card?.querySelector<HTMLElement>('[data-action="use"]') ?? null;
     expect(button?.textContent?.trim()).toBe('🪙');
     expect(button?.hasAttribute('disabled')).toBe(false);
+    expect(root.querySelector('.items-panel')?.classList.contains('collapsed')).toBe(false);
   });
 });
