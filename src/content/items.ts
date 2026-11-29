@@ -29,6 +29,8 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'ballast': ['guess'],
   'ultra-instinct': ['guess', 'armor'],
   'muscle-memory': ['guess'],
+  firebreak: ['guess', 'armor'],
+  'phoenix-ashes': ['guess', 'gold'],
   'h-and-p': ['guess'],
   'zed-plate': ['guess', 'armor'],
   'gilded': ['guess', 'gold'],
@@ -715,13 +717,55 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'muscle-memory',
     name: 'Muscle Memory',
-    description: 'Whenever you autoguess: +3 max HP.',
-    price: 12,
+    description: 'Whenever you autoguess or overheal: +2 max HP.',
+    price: 14,
     kind: 'gear',
     rarity: 'uncommon',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.by === 'friend' ? [{ type: 'maxHp', delta: 3 }] : [],
+        p.guess.by === 'friend' ? [{ type: 'maxHp', delta: 2 }] : [],
+      onOverheal: () => [{ type: 'maxHp', delta: 2 }],
+    },
+  }),
+  defineItem({
+    id: 'firebreak',
+    name: 'Firebreak',
+    description: 'Damage is reduced by 1 for each green or yellow letter in the current guess.',
+    price: 0,
+    kind: 'gear',
+    unique: true,
+    noSpawn: true,
+    sellValue: () => 0,
+    modifyDamage: ({ state }, amount) => {
+      const latest = state.round?.guesses[state.round.guesses.length - 1];
+      if (!latest) return amount;
+      const marked = latest.truth.reduce(
+        (sum, tile) => sum + (tile === 'correct' || tile === 'present' ? 1 : 0),
+        0,
+      );
+      return Math.max(0, amount - marked);
+    },
+  }),
+  defineItem({
+    id: 'phoenix-ashes',
+    name: 'Phoenix Ashes',
+    description: 'Solving at 1 HP heals to full and gains 2 gold for each time this item has triggered.',
+    price: 0,
+    kind: 'gear',
+    unique: true,
+    noSpawn: true,
+    sellValue: () => 0,
+    initial: { triggers: 0 },
+    on: {
+      onSolve: (ctx) => {
+        if (ctx.state.hp !== 1) return [];
+        const triggers = (ctx.self.data.triggers ?? 0) + 1;
+        return [
+          { type: 'setItemData', stat: 'triggers', value: triggers },
+          { type: 'setHpToMax' },
+          { type: 'gold', amount: triggers * 2 },
+        ];
+      },
     },
   }),
   defineItem({

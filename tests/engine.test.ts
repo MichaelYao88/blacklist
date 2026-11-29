@@ -214,6 +214,16 @@ describe('cursed run setup', () => {
     expect(werewolf.items.some((item) => item.id === 'thorn-crown' && item.equipped)).toBe(true);
     expect(werewolf.curses.some((curse) => curse.id === 'weak-plate')).toBe(true);
     expect(werewolf.curses.some((curse) => curse.id === 'tight-slots')).toBe(true);
+
+    const phoenix = game.newRun({ seed: 'preset-phoenix', character: 'phoenix' }).state;
+    expect(phoenix.character).toBe('phoenix');
+    expect(phoenix.maxHp).toBe(13);
+    expect(phoenix.maxArmor).toBe(5);
+    expect(phoenix.armor).toBe(5);
+    expect(phoenix.gold).toBe(10);
+    expect(phoenix.items.some((item) => item.id === 'firebreak' && item.equipped)).toBe(true);
+    expect(phoenix.items.some((item) => item.id === 'phoenix-ashes' && item.equipped)).toBe(true);
+    expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1 }]);
   });
 
   it('builds a 40-floor map with the Miniboss on 23, the Floor Boss on 39, and the Mysterious Room on 40', () => {
@@ -3322,9 +3332,10 @@ describe('latest balance pass', () => {
     expect(ultra?.description).toContain('+1 armor');
 
     const muscle = ITEM_BY_ID.get('muscle-memory');
-    expect(muscle?.price).toBe(12);
+    expect(muscle?.price).toBe(14);
     expect(muscle?.rarity).toBe('uncommon');
-    expect(muscle?.description).toContain('+3 max HP');
+    expect(muscle?.description).toContain('autoguess or overheal');
+    expect(muscle?.description).toContain('+2 max HP');
 
     const armorRun = start('ultra-instinct-guess');
     armorRun.state.items.push(
@@ -3345,7 +3356,64 @@ describe('latest balance pass', () => {
     const maxHpBefore = hpRun.state.maxHp;
     const hpNext = nextRound(hpRun.state);
     expect(hpNext.state.round?.guesses.some((guess) => guess.by === 'friend')).toBe(true);
-    expect(hpNext.state.maxHp).toBe(maxHpBefore + 3);
+    expect(hpNext.state.maxHp).toBe(maxHpBefore + 2);
+  });
+
+  it('Muscle Memory also grows max HP when a heal overheals', () => {
+    const { state } = start('muscle-memory-overheal');
+    state.items.push({ instance: 'i-muscle', id: 'muscle-memory', data: {}, equipped: true });
+    state.spells = [{ instance: 's-heal', id: 'heal' }];
+    state.hp = state.maxHp;
+    const maxHpBefore = state.maxHp;
+
+    const cast = act(state, { type: 'castSpell', instance: 's-heal' });
+    // Heal itself grants +1 max HP; the overheal proc adds another +2.
+    expect(cast.state.maxHp).toBe(maxHpBefore + 3);
+    expect(cast.events.some(
+      (event) => event.type === 'itemProc' && event.item === 'muscle-memory',
+    )).toBe(true);
+  });
+
+  it('Firebreak reduces guess damage by the current green and yellow letters', () => {
+    const { state } = start('firebreak');
+    state.items.push({ instance: 'i-fire', id: 'firebreak', data: {}, equipped: true });
+    state.armor = 0;
+    state.round!.baseDamage = 5;
+    state.round!.freeLeft = 0;
+    setAnswer(state, 'crane');
+    const before = state.hp;
+
+    // TRADE has three marked letters against CRANE: R and A yellow, E green.
+    const guess = act(state, { type: 'guess', word: 'trade' });
+    expect(before - guess.state.hp).toBe(2);
+  });
+
+  it('Phoenix Ashes heals to full and scales gold with its trigger count', () => {
+    const first = game.newRun({ seed: 'phoenix-ashes', character: 'phoenix' }).state;
+    first.hp = 1;
+    setAnswer(first, 'crane');
+    const solved = act(first, { type: 'guess', word: 'crane' });
+    expect(solved.state.hp).toBe(solved.state.maxHp);
+    expect(solved.state.items.find((item) => item.id === 'phoenix-ashes')?.data.triggers).toBe(1);
+    const firstProc = solved.events.find(
+      (event): event is Extract<GameEvent, { type: 'itemProc' }> =>
+        event.type === 'itemProc' && event.item === 'phoenix-ashes',
+    );
+    expect(firstProc?.changes?.some((change) => change.kind === 'gold' && change.amount === 2))
+      .toBe(true);
+
+    const next = nextRound(solved.state);
+    next.state.hp = 1;
+    setAnswer(next.state, 'crane');
+    const second = act(next.state, { type: 'guess', word: 'crane' });
+    expect(second.state.hp).toBe(second.state.maxHp);
+    expect(second.state.items.find((item) => item.id === 'phoenix-ashes')?.data.triggers).toBe(2);
+    const secondProc = second.events.find(
+      (event): event is Extract<GameEvent, { type: 'itemProc' }> =>
+        event.type === 'itemProc' && event.item === 'phoenix-ashes',
+    );
+    expect(secondProc?.changes?.some((change) => change.kind === 'gold' && change.amount === 4))
+      .toBe(true);
   });
 
   it('letter-payoff items trigger on guesses containing their letters', () => {

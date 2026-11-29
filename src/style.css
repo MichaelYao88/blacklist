@@ -2359,8 +2359,20 @@ button {
 
 .character-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+
+@media (max-width: 620px) {
+  .character-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .character-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .character-card {
@@ -3402,9 +3414,19 @@ button {
   animation: sprite-attack 800ms steps(5) 1 both;
 }
 
+.character-sprite.knight {
+  background-size: 1000% 100%;
+  animation: sprite-walk 1000ms steps(9) infinite;
+}
+
 .character-sprite.knight.attacking {
-  background-size: 500% 100%;
-  animation: sprite-attack 800ms steps(4) 1 both;
+  background-size: 400% 100%;
+  animation: sprite-attack 800ms steps(3) 1 both;
+}
+
+.character-sprite.phoenix.attacking {
+  background-size: 800% 100%;
+  animation: sprite-attack 800ms steps(7) 1 both;
 }
 
 .character-sprite.werewolf.attacking {
@@ -3444,8 +3466,13 @@ button {
 }
 
 .character-sprite.knight.dead {
-  background-size: 600% 100%;
-  animation: sprite-death 700ms steps(5) 1 both;
+  background-size: 1000% 100%;
+  animation: sprite-death 700ms steps(9) 1 both;
+}
+
+.character-sprite.phoenix.dead {
+  background-size: 500% 100%;
+  animation: sprite-death 700ms steps(4) 1 both;
 }
 
 .character-sprite.werewolf.dead {

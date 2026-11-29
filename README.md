@@ -51,7 +51,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Rarity uses cumulative floors: 40% pulls from rare, uncommon or common, 45% pulls from uncommon or common, and 15% pulls from common only. If a tier is empty, it falls back to the entire pool
 - Rare items you currently own will not appear again in shops or rewards. They are ordinary item finds, no longer boss-only rewards
 - Defeat reveals the answer you missed (all of them, on bosses)
-- 101 items (89 shop items + 12 rare items), 6 spells, 81 foods and 34 happenings
+- 103 items (89 shop items + 12 rare items + 2 character-only items), 6 spells, 81 foods and 34 happenings
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
 - **Hat Trick** is a common item: solve in 3 guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
@@ -123,7 +123,8 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **The Waffle** is a 6g rare food: +24s per round
 - **Momentum** is a 10g uncommon item: every 8 player guesses grants +1 max armor
 - **Ballast** is a 10g uncommon item: every autoguess grants +3 max HP
-- **Ultra Instinct** is a 23g rare item: every autoguess grants +1 armor; **Muscle Memory** is a 12g uncommon item: every autoguess grants +3 max HP
+- **Ultra Instinct** is a 23g rare item: every autoguess grants +1 armor; **Muscle Memory** is a 14g uncommon item: every autoguess or overheal grants +2 max HP
+- **Firebreak** and **Phoenix Ashes** are The Phoenix's character-only items. Firebreak reduces damage by 1 for each green or yellow letter in the current guess. Phoenix Ashes heals to full and pays 2 gold for each trigger whenever The Phoenix solves at exactly 1 HP
 - **H&P** is an 11g uncommon item: any guess with H or P grants +1 max HP and heals 1
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
 - **Gilded** is a 9g uncommon item: a player guess with G grants +1 gold
@@ -226,11 +227,12 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Short Fuse** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start; Onion gains 2g sell value after each inn rest, while Beets and Chard gain 1g.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the character-only **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Thorn Crown**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
-- Once any character is unlocked, the title screen shows all eight character cards (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
+- **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 13 HP, 5 armor and 10 gold.
+- Once any character is unlocked, the title screen shows all nine character cards in a 3-by-3 desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Sprites
 
-The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Zerie](https://zerie.itch.io/tiny-rpg-character-asset-pack), used under the pack's free asset license. The Pathfinder (Maze Runner) uses the **Sci-Fi Hero** pack by [Printer Not Found](https://printer-not-found.itch.io/sci-fi-hero) (CC0). The Necromancer is from [CreativeKind's Necromancer (Free)](https://creativekind.itch.io/necromancer-free), and the Farmer is from [Kettoman's free farmer base pack](https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations). The Purgamist uses the **Kitsune** sprite and the Gourmand uses the **Karasu** (Tengu) sprite from **Free Yokai Pixel Sprite Sheets** by [Free Game Assets / CraftPix](https://free-game-assets.itch.io/free-yokai-pixel-sprite-sheets), used under the pack's free asset license. The Empty Armor uses the dark knight from [Free Fantasy Knight](https://free-game-assets.itch.io/free-fantasy-knight), and the Werewolf uses the dark blue non-default variant from [Free Werewolf Sprite Sheets](https://free-game-assets.itch.io/free-werewolf-sprite-sheets-pixel-art), both by Free Game Assets / CraftPix under their free asset licenses. The character assets are included only as part of this game and may not be extracted or redistributed as standalone assets.
+The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Zerie](https://zerie.itch.io/tiny-rpg-character-asset-pack), used under the pack's free asset license. The Pathfinder (Maze Runner) uses the **Sci-Fi Hero** pack by [Printer Not Found](https://printer-not-found.itch.io/sci-fi-hero) (CC0). The Necromancer is from [CreativeKind's Necromancer (Free)](https://creativekind.itch.io/necromancer-free), and the Farmer is from [Kettoman's free farmer base pack](https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations). The Purgamist uses the **Kitsune** sprite and the Gourmand uses the **Karasu** (Tengu) sprite from **Free Yokai Pixel Sprite Sheets** by [Free Game Assets / CraftPix](https://free-game-assets.itch.io/free-yokai-pixel-sprite-sheets), used under the pack's free asset license. The Empty Armor uses the silver knight from [Fantasy Knight](https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character) by aamatniekss, and The Phoenix uses the [Evil Wizard](https://luizmelo.itch.io/evil-wizard) pack by LuizMelo (CC0). The Werewolf uses the dark blue non-default variant from [Free Werewolf Sprite Sheets](https://free-game-assets.itch.io/free-werewolf-sprite-sheets-pixel-art) by Free Game Assets / CraftPix under its free asset license. The character assets are included only as part of this game and may not be extracted or redistributed as standalone assets.
 
 ---
 

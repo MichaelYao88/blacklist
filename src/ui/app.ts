@@ -78,6 +78,10 @@ import knightWalk from '../assets/sprites/knight-walk.png';
 import knightAttack from '../assets/sprites/knight-attack.png';
 import knightDeath from '../assets/sprites/knight-death.png';
 import knightPortrait from '../assets/sprites/knight-portrait.png';
+import phoenixWalk from '../assets/sprites/phoenix-walk.png';
+import phoenixAttack from '../assets/sprites/phoenix-attack.png';
+import phoenixDeath from '../assets/sprites/phoenix-death.png';
+import phoenixPortrait from '../assets/sprites/phoenix-portrait.png';
 import werewolfWalk from '../assets/sprites/werewolf-walk.png';
 import werewolfAttack from '../assets/sprites/werewolf-attack.png';
 import werewolfDeath from '../assets/sprites/werewolf-death.png';
@@ -134,8 +138,13 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
   },
   knight: {
     walk: knightWalk, attack: knightAttack, death: knightDeath, portrait: knightPortrait,
-    walkFrames: 8, walkSteps: 7, attackFrames: 5, attackSteps: 4,
-    deathFrames: 6, deathSteps: 5, aspect: 1, width: 1,
+    walkFrames: 10, walkSteps: 9, attackFrames: 4, attackSteps: 3,
+    deathFrames: 10, deathSteps: 9, aspect: 1, width: 1,
+  },
+  phoenix: {
+    walk: phoenixWalk, attack: phoenixAttack, death: phoenixDeath, portrait: phoenixPortrait,
+    walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
+    deathFrames: 5, deathSteps: 4, aspect: 1, width: 1,
   },
   werewolf: {
     walk: werewolfWalk, attack: werewolfAttack, death: werewolfDeath, portrait: werewolfPortrait,
@@ -1036,6 +1045,16 @@ function processEvents(events: GameEvent[]): void {
           queueCharacterUnlock(id);
           sfx.play('win');
         }
+      }
+    }
+    if (event.type === 'runEnded' && event.result === 'defeat') {
+      // The last combat is the Floor Boss on 39; the run's final floor is 40.
+      // Unlocking from either floor keeps the requirement reachable while still
+      // honoring a death on the last floor of the run.
+      const level = host.view()?.level ?? 0;
+      if (level >= 39 && unlockCharacter('phoenix')) {
+        queueCharacterUnlock('phoenix');
+        sfx.play('win');
       }
     }
     if (event.type === 'guessRejected') {

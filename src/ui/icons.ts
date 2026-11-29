@@ -113,6 +113,8 @@ const ITEM_ICONS: Record<string, string> = {
   counterweight: '⚖️',
   'acquired-taste': '👅',
   potluck: '🥘',
+  firebreak: '🔥',
+  'phoenix-ashes': '🪶',
 };
 
 const SPELL_ICONS: Record<string, string> = {

@@ -63,6 +63,7 @@ export type HookName =
   | 'onSpellCast'
   | 'onEat'
   | 'onHeal'
+  | 'onOverheal'
   | 'onTimerTick'
   | 'onPurchase'
   | 'onSell'
@@ -372,6 +373,7 @@ export type Effect =
   | { type: 'healMissingPercent'; percent: number }
   | { type: 'healDiceGold'; min: number; max: number }
   | { type: 'healOverflowMaxHp'; amount: number }
+  | { type: 'setHpToMax' }
   | { type: 'maxHp'; delta: number }
   | { type: 'maxHpMultiply'; factor: number }
   | { type: 'hpMultiply'; factor: number }
@@ -482,6 +484,7 @@ export interface HookPayloads {
   onSpellCast: { spell: SpellId; auto?: boolean; sourceItem?: ItemId };
   onEat: { food: string };
   onHeal: { amount: number; hp: number };
+  onOverheal: { amount: number; hp: number };
   onTimerTick: { remainingMs: number | null; elapsedMs: number; dtMs: number };
   onPurchase: { offer: Offer };
   onSell: { item: ItemView };

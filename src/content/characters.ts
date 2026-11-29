@@ -105,6 +105,19 @@ export const CHARACTERS: CharacterDef[] = [
     sprite: 'werewolf',
     unlockHint: 'Beat the game with 2 different characters.',
   }),
+  defineCharacter({
+    id: 'phoenix',
+    name: 'The Phoenix',
+    tagline: 'Rise from the ashes.',
+    description: 'A burning wizard with a low health pool. Firebreak blunts each guess, and Phoenix Ashes turns a one-hit-point solve into a full heal.',
+    maxHp: 13,
+    armor: 5,
+    startingGold: 10,
+    items: ['firebreak', 'phoenix-ashes'],
+    curses: ['heavy-hand'],
+    sprite: 'phoenix',
+    unlockHint: 'Die on the final floor.',
+  }),
 ];
 
 export const CHARACTER_BY_ID = new Map(CHARACTERS.map((character) => [character.id, character]));

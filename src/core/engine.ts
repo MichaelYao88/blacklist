@@ -365,6 +365,10 @@ export function createCore(content: Content): Core {
       emit(rt, { type: 'healed', amount: applied, hp: state.hp, source });
       runHook(rt, 'onHeal', { amount: applied, hp: state.hp });
     }
+    const excess = adjusted - applied;
+    if (excess > 0) {
+      runHook(rt, 'onOverheal', { amount: excess, hp: state.hp });
+    }
     return applied;
   }
 
@@ -1005,9 +1009,19 @@ export function createCore(content: Content): Core {
         }
         const excess = Math.max(0, adjusted - applied);
         if (excess > 0) {
+          runHook(rt, 'onOverheal', { amount: excess, hp: state.hp });
           changeMaxHp(rt, excess, source);
           state.hp = Math.min(state.maxHp, state.hp + excess);
           emit(rt, { type: 'healed', amount: excess, hp: state.hp, source });
+        }
+        break;
+      }
+      case 'setHpToMax': {
+        const before = state.hp;
+        state.hp = state.maxHp;
+        if (state.hp > before) {
+          emit(rt, { type: 'healed', amount: state.hp - before, hp: state.hp, source });
+          runHook(rt, 'onHeal', { amount: state.hp - before, hp: state.hp });
         }
         break;
       }
