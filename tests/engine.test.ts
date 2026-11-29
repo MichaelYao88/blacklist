@@ -163,7 +163,7 @@ describe('cursed run setup', () => {
     const purgamist = game.newRun({ seed: 'preset-purgamist', character: 'purgamist' }).state;
     expect(purgamist.character).toBe('purgamist');
     expect(purgamist.maxHp).toBe(18);
-    expect(purgamist.maxArmor).toBe(5);
+    expect(purgamist.maxArmor).toBe(4);
     expect(purgamist.gold).toBe(17);
     expect(purgamist.pendingPurge).toBe(0);
     expect(purgamist.phase).toBe('round');
@@ -176,7 +176,7 @@ describe('cursed run setup', () => {
     const gourmand = game.newRun({ seed: 'preset-gourmand', character: 'gourmand' }).state;
     expect(gourmand.character).toBe('gourmand');
     expect(gourmand.maxHp).toBe(25);
-    expect(gourmand.maxArmor).toBe(4);
+    expect(gourmand.maxArmor).toBe(5);
     expect(gourmand.gold).toBe(6);
     expect(gourmand.items.some((item) => item.id === 'potluck' && item.equipped)).toBe(true);
     expect(gourmand.curses.some((curse) => curse.id === 'porcupine')).toBe(true);
@@ -217,9 +217,9 @@ describe('cursed run setup', () => {
 
     const phoenix = game.newRun({ seed: 'preset-phoenix', character: 'phoenix' }).state;
     expect(phoenix.character).toBe('phoenix');
-    expect(phoenix.maxHp).toBe(13);
-    expect(phoenix.maxArmor).toBe(5);
-    expect(phoenix.armor).toBe(5);
+    expect(phoenix.maxHp).toBe(11);
+    expect(phoenix.maxArmor).toBe(6);
+    expect(phoenix.armor).toBe(6);
     expect(phoenix.gold).toBe(10);
     expect(phoenix.items.some((item) => item.id === 'firebreak' && item.equipped)).toBe(true);
     expect(phoenix.items.some((item) => item.id === 'phoenix-ashes' && item.equipped)).toBe(true);
