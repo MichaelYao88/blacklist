@@ -5465,6 +5465,80 @@ describe('Second Wind and late curse pool', () => {
     expect(first.state.round?.hints.q).toBeDefined();
   });
 
+  it('fires round-start item abilities on the second word without double firing', () => {
+    const { state } = start('second-wind-field-kit');
+    state.items.push({ instance: 'i-kit', id: 'field-kit', data: {}, equipped: true });
+    state.curses.push({ id: 'second-wind', stacks: 1 });
+    const started = nextRound(state);
+    expect(Object.keys(started.state.round?.hints ?? {})).toHaveLength(4);
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const first = act(started.state, { type: 'guess', word: 'crane' });
+    expect(first.state.round?.gauntletIndex).toBe(1);
+    expect(Object.keys(first.state.round?.hints ?? {})).toHaveLength(4);
+  });
+
+  it('re-fires permanent every-round effects on the second word', () => {
+    const { state } = start('second-wind-moon-cake');
+    state.curses.push({ id: 'second-wind', stacks: 1 });
+    state.permanentRoundStartSpells.push('omen');
+    const started = nextRound(state);
+    const autoOmens = (events: typeof started.events): number => events.filter(
+      (event) => event.type === 'spellCast' && event.auto && event.spell.id === 'omen',
+    ).length;
+    expect(autoOmens(started.events)).toBe(1);
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const first = act(started.state, { type: 'guess', word: 'crane' });
+    expect(first.state.round?.gauntletIndex).toBe(1);
+    expect(autoOmens(first.events)).toBe(1);
+  });
+
+  it('resets per-round used counters on the second word', () => {
+    const { state } = start('second-wind-used-reset');
+    state.items.push({
+      instance: 'i-mimic',
+      id: 'mimic-mouth',
+      data: { used: 0 },
+      equipped: true,
+    });
+    state.curses.push({ id: 'second-wind', stacks: 1 });
+    const started = nextRound(state);
+    const mimic = (): { used: number } => started.state.items.find(
+      (item) => item.instance === 'i-mimic',
+    )!.data as { used: number };
+    expect(mimic().used).toBe(0);
+    mimic().used = 1;
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const first = act(started.state, { type: 'guess', word: 'crane' });
+    expect(first.state.round?.gauntletIndex).toBe(1);
+    const afterMimic = first.state.items.find((item) => item.instance === 'i-mimic');
+    expect(afterMimic?.data.used).toBe(0);
+  });
+
+  it('fires round-start item abilities on each Floor Boss puzzle', () => {
+    const { state } = start('floor-boss-field-kit');
+    state.items.push({ instance: 'i-kit', id: 'field-kit', data: {}, equipped: true });
+    let result = enterFloorBoss(state);
+    result = act(result.state, { type: 'continue' });
+    expect(result.state.round?.gauntletTotal).toBe(3);
+    expect(Object.keys(result.state.round?.hints ?? {})).toHaveLength(4);
+
+    setAnswer(result.state, 'crane');
+    result = act(result.state, { type: 'guess', word: 'crane' });
+    expect(result.state.round?.gauntletIndex).toBe(1);
+    expect(Object.keys(result.state.round?.hints ?? {})).toHaveLength(4);
+
+    setAnswer(result.state, 'trace');
+    result = act(result.state, { type: 'guess', word: 'trace' });
+    expect(result.state.round?.gauntletIndex).toBe(2);
+    expect(Object.keys(result.state.round?.hints ?? {})).toHaveLength(4);
+  });
+
   it('does not add a fourth Floor Boss puzzle or a free guess', () => {
     const { state } = start('second-wind-boss');
     state.curses.push({ id: 'second-wind', stacks: 1 });
