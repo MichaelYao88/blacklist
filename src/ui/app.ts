@@ -1516,6 +1516,13 @@ app.addEventListener('click', (event) => {
     event.stopPropagation();
     return;
   }
+  const spellRow = (event.target as Element | null)?.closest<HTMLElement>('[data-spell-tip]');
+  const castButton = (event.target as Element | null)?.closest('[data-action="cast"]');
+  if (spellRow && !castButton) {
+    event.preventDefault();
+    showTip(spellRow);
+    return;
+  }
   sfx.unlock();
   music.unlock();
   const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-action]');
@@ -3339,8 +3346,11 @@ function renderSidePanel(view: RunView): string {
     else stacks.set(spell.id, { spell, count: 1 });
   }
   const spellEntries = [...stacks.values()];
+  const compactSpells = spellEntries.length >= 4;
   const spells = spellEntries.length
-    ? spellEntries.map(({ spell, count }) => renderSpell(view, spell, count)).join('')
+    ? spellEntries
+        .map(({ spell, count }) => renderSpell(view, spell, count, compactSpells))
+        .join('')
     : `<p class="empty-note">No spells. Food and item triggers make them.</p>`;
 
   const blacklist = view.blacklist.length
@@ -3366,7 +3376,7 @@ function renderSidePanel(view: RunView): string {
     </section>
     <section class="spells-section">
       <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}</span></div>
-      <div class="spell-list">${spells}</div>
+      <div class="spell-list ${compactSpells ? 'compact' : ''}">${spells}</div>
     </section>
     <section>
       <div class="panel-head"><span class="panel-kicker">CURSES</span><span class="count">${view.curses.length}</span></div>
@@ -3549,11 +3559,27 @@ function renderItem(view: RunView, item: ItemView): string {
   </article>`;
 }
 
-function renderSpell(view: RunView, spell: SpellView, count: number): string {
+function renderSpell(
+  view: RunView,
+  spell: SpellView,
+  count: number,
+  compact = false,
+): string {
   const def = SPELL_BY_ID.get(spell.id);
   const name = def?.name ?? spell.id;
   const description = def?.description ?? '';
   const canCast = def ? def.usable === 'any' || view.phase.kind === 'round' : false;
+  if (compact) {
+    const tip = escapeHtml(description);
+    const label = escapeHtml(`${name}: ${description}`);
+    return `
+  <div class="spell-row" tabindex="0" data-spell-tip data-tip="${tip}" title="${tip}" aria-label="${label}">
+    <span class="item-emoji" aria-hidden="true">${spellIcon(spell.id)}</span>
+    <b>${escapeHtml(name)}</b>
+    ${count > 1 ? `<span class="stack-badge">×${count}</span>` : ''}
+    <button class="btn tiny" data-action="cast" data-id="${escapeHtml(spell.instance)}" ${canCast ? '' : 'disabled'}>CAST</button>
+  </div>`;
+  }
   return `
   <article class="spell-card">
     <div class="item-top">
