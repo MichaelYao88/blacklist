@@ -28,16 +28,17 @@ describe('compact combat item panel', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('uses compact rows once more than four items are equipped', () => {
+  it('uses compact rows at four or more items without hiding the list', () => {
     const panel = root.querySelector<HTMLElement>('.items-panel')!;
-    expect(panel.classList.contains('collapsed')).toBe(true);
-    expect(panel.getAttribute('tabindex')).toBe('0');
-    expect(panel.getAttribute('title')).toContain('expand');
+    expect(panel.classList.contains('collapsed')).toBe(false);
+    expect(panel.hasAttribute('tabindex')).toBe(false);
+    expect(panel.hasAttribute('title')).toBe(false);
     expect(root.querySelectorAll('.item-card')).toHaveLength(0);
     const rows = [...root.querySelectorAll<HTMLElement>('.loadout-row')];
     expect(rows).toHaveLength(5);
     for (const entry of rows) {
       expect(entry.querySelector('.item-emoji')?.textContent).toBeTruthy();
+      expect(entry.getAttribute('data-tip')).toBeTruthy();
     }
   });
 

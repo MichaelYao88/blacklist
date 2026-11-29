@@ -3365,14 +3365,15 @@ function renderSidePanel(view: RunView): string {
   const spells = spellEntries.length
     ? spellEntries.map(({ spell, count }) => renderSpell(view, spell, count)).join('')
     : `<p class="empty-note">No spells. Food and item triggers make them.</p>`;
-  const compactSpells = spellEntries.map(({ spell, count }) => {
+  const compactSpellRows = spellEntries.map(({ spell, count }) => {
     const def = SPELL_BY_ID.get(spell.id);
     const name = def?.name ?? spell.id;
+    const description = def?.description ?? '';
     const canCast = def ? def.usable === 'any' || view.phase.kind === 'round' : false;
-    return `<div class="spell-row">
+    return `<div class="spell-row" tabindex="0" data-tip="${escapeHtml(description)}" aria-label="${escapeHtml(`${name}\n${description}`)}">
       <span class="item-emoji" aria-hidden="true">${spellIcon(spell.id)}</span>
       <b>${escapeHtml(name)}</b>
-      ${count > 1 ? `<span class="stack-badge">x${count}</span>` : ''}
+      ${count > 1 ? `<span class="stack-badge">×${count}</span>` : ''}
       <button class="btn tiny item-use" data-action="cast" data-id="${escapeHtml(spell.instance)}" ${canCast ? '' : 'disabled'}>CAST</button>
     </div>`;
   }).join('');
@@ -3383,7 +3384,7 @@ function renderSidePanel(view: RunView): string {
 
   const hasList = view.curses.some((curse) => curse.id === 'the-list');
   const blacklistTip = 'Blacklisted words can never be guessed again. The List adds the first guess of every round, and blacklisted words are never chosen as future answers. No limit.';
-  const collapseSpells = !isMobileLayout() && view.spells.length >= 4;
+  const compactSpells = view.spells.length >= 4;
 
   const curseChips = view.curses.map((curse) => {
     const def = CURSE_BY_ID.get(curse.id);
@@ -3399,9 +3400,9 @@ function renderSidePanel(view: RunView): string {
     <section class="floorplan-panel">
       ${renderLevelBadge(view)}
     </section>
-    <section class="spells-section${collapseSpells ? ' collapsed' : ''}"${collapseSpells ? ' tabindex="0" title="Hover or focus to expand spells"' : ''}>
-      <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}${collapseSpells ? ' ▾' : ''}</span></div>
-      <div class="spell-list${collapseSpells ? ' compact' : ''}">${collapseSpells ? compactSpells : spells}</div>
+    <section class="spells-section">
+      <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}</span></div>
+      <div class="spell-list${compactSpells ? ' compact' : ''}">${compactSpells ? compactSpellRows : spells}</div>
     </section>
     <section>
       <div class="panel-head"><span class="panel-kicker">CURSES</span><span class="count">${view.curses.length}</span></div>
@@ -3440,7 +3441,6 @@ function renderItemsPanel(view: RunView): string {
   const equippedGear = gear.filter((item) => item.equipped);
   const bagged = gear.filter((item) => !item.equipped);
   const compact = shop || view.items.length >= 4;
-  const collapseItems = !isMobileLayout() && view.items.length >= 4;
   const scrollable = (compact ? gear.length > 5 : view.items.length > 5)
     ? ' scrollable'
     : '';
@@ -3512,11 +3512,11 @@ function renderItemsPanel(view: RunView): string {
     : '';
 
   return `
-  <aside class="panel items-panel${shop ? ' loadout-panel' : ''}${collapseItems ? ' collapsed' : ''}"${collapseItems ? ' tabindex="0" title="Hover or focus to expand items"' : ''}>
+  <aside class="panel items-panel${shop ? ' loadout-panel' : ''}">
     <section class="rail-items">
       <div class="panel-head">
         <span class="panel-kicker">${shop ? 'LOADOUT' : 'ITEMS'}</span>
-        <span class="count">${view.slots.used}/${view.slots.total}${shop ? ` · ${freeSlots} FREE` : ''}${bagged.length ? ` · ${bagged.length} BAG` : ''}${collapseItems ? ' ▾' : ''}</span>
+        <span class="count">${view.slots.used}/${view.slots.total}${shop ? ` · ${freeSlots} FREE` : ''}${bagged.length ? ` · ${bagged.length} BAG` : ''}</span>
       </div>
       ${shop ? `<p class="hint loadout-hint">Click or drag items to move them.${canSell ? '' : ' The Chained prevents selling.'}</p>` : ''}
       <div class="loadout-list${scrollable}" data-scroll-key="loadout">

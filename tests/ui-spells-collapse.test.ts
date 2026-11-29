@@ -56,13 +56,13 @@ async function boot(
   return root;
 }
 
-describe('desktop spell section collapse', () => {
-  it('collapses into a hoverable header at four spells', async () => {
+describe('desktop spell section compact rows', () => {
+  it('uses compact rows with hover descriptions at four spells', async () => {
     const root = await boot(false, 'spells-collapse-four', 4);
     const section = root.querySelector<HTMLElement>('.spells-section')!;
-    expect(section.classList.contains('collapsed')).toBe(true);
-    expect(section.getAttribute('tabindex')).toBe('0');
-    expect(section.getAttribute('title')).toContain('expand');
+    expect(section.classList.contains('collapsed')).toBe(false);
+    expect(section.hasAttribute('tabindex')).toBe(false);
+    expect(section.hasAttribute('title')).toBe(false);
     expect(section.querySelector('.count')?.textContent).toContain('4');
     expect(section.querySelectorAll('.spell-card')).toHaveLength(0);
     const rows = section.querySelectorAll<HTMLElement>('.spell-list.compact .spell-row');
@@ -70,6 +70,8 @@ describe('desktop spell section collapse', () => {
     for (const row of rows) {
       expect(row.querySelector('[data-action="cast"]')).not.toBeNull();
       expect(row.querySelector('p')).toBeNull();
+      expect(row.getAttribute('data-tip')).toBeTruthy();
+      expect(row.hasAttribute('tabindex')).toBe(true);
     }
   });
 
@@ -82,11 +84,12 @@ describe('desktop spell section collapse', () => {
     expect(section.querySelectorAll('.spell-row')).toHaveLength(0);
   });
 
-  it('does not collapse on mobile', async () => {
+  it('uses compact rows on mobile too', async () => {
     const root = await boot(true, 'spells-collapse-mobile', 4);
     const section = root.querySelector<HTMLElement>('.spells-section')!;
     expect(section.classList.contains('collapsed')).toBe(false);
-    expect(section.querySelectorAll('.spell-card')).toHaveLength(4);
+    expect(section.querySelectorAll('.spell-card')).toHaveLength(0);
+    expect(section.querySelectorAll('.spell-list.compact .spell-row')).toHaveLength(4);
   });
 });
 
