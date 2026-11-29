@@ -621,15 +621,6 @@ button {
   gap: 7px;
 }
 
-.item-list.scrollable {
-  max-height: 35rem;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
-  overscroll-behavior: contain;
-}
-
 .item-card,
 .spell-card {
   padding: 8px 9px;
@@ -4577,15 +4568,6 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.loadout-list.scrollable {
-  max-height: 18rem;
-  overflow-y: auto;
-  padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
-  overscroll-behavior: contain;
 }
 
 .loadout-group {
