@@ -191,7 +191,7 @@ describe('cursed run setup', () => {
     expect(farmer.items.some((item) => item.id === 'beets' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'chard' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'early-bird' && item.equipped)).toBe(true);
-    expect(farmer.curses).toEqual([{ id: 'short-fuse', stacks: 1 }]);
+    expect(farmer.curses).toEqual([{ id: 'clumsy', stacks: 1 }]);
 
     const emptyArmor = game.newRun({ seed: 'preset-empty-armor', character: 'empty-armor' }).state;
     expect(emptyArmor.character).toBe('empty-armor');
@@ -263,31 +263,62 @@ describe('cursed run setup', () => {
     }
   });
 
-  it('opens a starting curse draft for Ascension 1 through 10', () => {
+  it('adds Ascension curse drafts on later floors and caps at 20', () => {
+    const curseCount = (seed: string, ascension: number, level: number): number => {
+      const { state } = start(seed, ascension);
+      return state.nodes.filter((node) => node.kind === 'curse' && node.level === level).length;
+    };
+    const base4 = curseCount('asc-base-4', 0, 4);
+    const base8 = curseCount('asc-base-8', 0, 8);
+    const base12 = curseCount('asc-base-12', 0, 12);
+
     const one = start('asc1', 1);
-    expect(one.state.phase).toBe('curse');
-    expect(one.state.pendingStartingCurses).toBe(1);
-    expect(game.view(one.state).phase.kind).toBe('curse');
+    expect(one.state.phase).toBe('round');
+    expect(one.state.pendingStartingCurses).toBe(0);
+    expect(curseCount('asc1', 1, 4)).toBe(base4 + 1);
+    expect(curseCount('asc1', 1, 8)).toBe(base8);
 
-    const two = start('asc2', 2);
-    expect(two.state.pendingStartingCurses).toBe(2);
-    const view = game.view(two.state);
-    if (view.phase.kind === 'curse') {
-      expect(view.phase.options).toHaveLength(2);
-    }
+    expect(curseCount('asc2', 2, 4)).toBe(base4 + 1);
+    expect(curseCount('asc2', 2, 8)).toBe(base8 + 1);
+    expect(curseCount('asc2', 2, 12)).toBe(base12);
 
-    const ten = start('asc10', 10);
-    expect(ten.state.ascension).toBe(10);
-    expect(ten.state.pendingStartingCurses).toBe(10);
-    expect(game.view(ten.state).phase.kind).toBe('curse');
+    expect(curseCount('asc3', 3, 4)).toBe(base4 + 1);
+    expect(curseCount('asc3', 3, 8)).toBe(base8 + 1);
+    expect(curseCount('asc3', 3, 12)).toBe(base12 + 1);
 
-    const clamped = start('asc11', 11);
-    expect(clamped.state.ascension).toBe(10);
-    expect(clamped.state.pendingStartingCurses).toBe(10);
+    const baseCurses = start('asc-base-total', 0).state.nodes
+      .filter((node) => node.kind === 'curse').length;
+    const twenty = start('asc20', 20);
+    expect(twenty.state.ascension).toBe(20);
+    expect(twenty.state.pendingStartingCurses).toBe(0);
+    expect(twenty.state.nodes.filter((node) => node.kind === 'curse').length)
+      .toBe(baseCurses + 20);
+
+    const clamped = start('asc21', 21);
+    expect(clamped.state.ascension).toBe(20);
   });
 });
 
 describe('curse drafting', () => {
+  it('opens an extra Ascension curse draft at level 4', () => {
+    const { state } = start('ascension-level-four', 1);
+    const firstCurse = state.nodes.findIndex(
+      (node) => node.kind === 'curse' && node.level === 4,
+    );
+    state.nodeIndex = firstCurse - 1;
+    state.phase = 'shop';
+    state.shop = shopState();
+
+    const draft = act(state, { type: 'continue' });
+    expect(draft.state.phase).toBe('curse');
+    const phase = game.view(draft.state).phase;
+    if (phase.kind !== 'curse') throw new Error('expected curse phase');
+    const chosen = act(draft.state, { type: 'chooseCurse', curseId: phase.options[0] });
+    expect(chosen.state.curses).toHaveLength(1);
+    // The extra Ascension draft sits on the same floor, right after the normal one.
+    expect(chosen.state.phase).toBe('curse');
+  });
+
   it('offers two curses on a curse node and applies the chosen one', () => {
     const { state } = start();
     const curseIndex = nodeAt(state, (node) => node.kind === 'curse');
@@ -316,19 +347,6 @@ describe('curse drafting', () => {
     const phase = game.view(result).phase;
     if (phase.kind !== 'curse') throw new Error('expected curse phase');
     expect([...result.seenCurses].sort()).toEqual([...phase.options].sort());
-  });
-
-  it('can draft starting curses until Ascension is paid', () => {
-    const first = start('starting-curses', 2);
-    const phase = game.view(first.state).phase;
-    if (phase.kind !== 'curse') throw new Error('expected curse phase');
-    const second = act(first.state, { type: 'chooseCurse', curseId: phase.options[0] });
-    expect(second.state.pendingStartingCurses).toBe(1);
-    const next = game.view(second.state).phase;
-    if (next.kind !== 'curse') throw new Error('expected second curse phase');
-    const third = act(second.state, { type: 'chooseCurse', curseId: next.options[0] });
-    expect(third.state.pendingStartingCurses).toBe(0);
-    expect(third.state.phase).toBe('round');
   });
 });
 

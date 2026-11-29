@@ -40,7 +40,7 @@ import type {
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
-import { ASCENSION_MAX, ascensionStartingCurses } from './ascension';
+import { ASCENSION_MAX, ascensionExtraCurseCounts } from './ascension';
 import { itemHasTag, itemTags } from './itemTags';
 
 const VERSION = 6;
@@ -4658,6 +4658,7 @@ export function createCore(content: Content): Core {
     // Every fight, shop and curse is its own floor. Events are inserted after
     // fights but share the fight's floor number, so they do not advance it.
     const pattern: Array<'round' | 'shop' | 'curse'> = ['round', 'shop', 'round', 'curse'];
+    const extraCurses = ascensionExtraCurseCounts(state.ascension);
     for (let level = 1; level <= MAX_LEVEL; level++) {
       // Floor 38 is the last shop, immediately followed by three mandatory
       // curse drafts that share its floor number. The Floor Boss waits on 39,
@@ -4667,25 +4668,26 @@ export function createCore(content: Content): Core {
         for (let draft = 0; draft < 3; draft++) {
           nodes.push({ kind: 'curse', level });
         }
-        continue;
-      }
-      if (level === FLOOR_BOSS_LEVEL) {
+      } else if (level === FLOOR_BOSS_LEVEL) {
         nodes.push({ kind: 'boss', level, boss: 'floor-boss' });
-        continue;
-      }
-      if (level === MYSTERIOUS_ROOM_LEVEL) {
+      } else if (level === MYSTERIOUS_ROOM_LEVEL) {
         nodes.push({ kind: 'mysteriousRoom', level });
-        continue;
-      }
-      const kind = pattern[(level - 1) % pattern.length];
-      if (kind === 'round') {
-        if (level === MINIBOSS_LEVEL) {
-          nodes.push({ kind: 'boss', level, boss: 'miniboss' });
-        } else {
-          addRound(level);
-        }
       } else {
-        nodes.push({ kind, level });
+        const kind = pattern[(level - 1) % pattern.length];
+        if (kind === 'round') {
+          if (level === MINIBOSS_LEVEL) {
+            nodes.push({ kind: 'boss', level, boss: 'miniboss' });
+          } else {
+            addRound(level);
+          }
+        } else {
+          nodes.push({ kind, level });
+        }
+      }
+      // Ascension adds more drafts to the same curse floors.
+      const extra = extraCurses.get(level) ?? 0;
+      for (let draft = 0; draft < extra; draft++) {
+        nodes.push({ kind: 'curse', level });
       }
     }
     state.nodes = nodes;
@@ -4701,7 +4703,6 @@ export function createCore(content: Content): Core {
   function newRun(opts: { seed: string; ascension?: number; character?: CharacterId }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
-    const startingCurses = ascensionStartingCurses(ascension);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -4747,7 +4748,7 @@ export function createCore(content: Content): Core {
       curses: [],
       seenCurses: [],
       upgradedCommonCurses: [],
-      pendingStartingCurses: startingCurses,
+      pendingStartingCurses: 0,
       bossCursesLeft: 0,
       pendingCurseRemoval: 0,
       shopWildcardBonus: 0,

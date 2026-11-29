@@ -2634,7 +2634,7 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Ascension</h3>
-        <p>Ascension only adds starting curses. Each level drafts one more curse before level 1, up to A10.</p>
+        <p>Ascension adds extra curse drafts during the run. A1 adds one at level 4, A2 adds one at levels 4 and 8, and higher levels add more along the way, up to A20.</p>
       </article>
       <article class="rule-card">
         <h3>Controls</h3>

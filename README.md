@@ -34,7 +34,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Time Freeze** gives a free, unobscured guess that does not count towards solve-count items (Hat Trick, Bloom, Growth Spurt, etc.); the clock stays frozen until your next own guess, and autoguesses or friend guesses do not end it; Time Freeze and Immunity lock until your next guess
 - Within-X solve items count **player guesses only**; solve gold is a random 4-8, independent of guess count and auto-guesses
 - Curse Collector, Curse Bulwark and Reliquary trigger on gaining a curse ("Whenever you gain a curse: Gain …"). Curse Collector grants +6 max HP and heals 6
-- Ascension A1–A10 draft 1–10 starting curses
+- Ascension A1-A20 add extra curse drafts during the run: A1 adds one at level 4, A2 adds one at level 4 and level 8, and higher levels add more along the way
 - Shops with rerolls that start at 1g and double in price: three items, two foods and one wildcard; the wildcard is always food or a spell, never an item, and one random offer is always 50% off. When your item slots are full, one item offer is replaced by food. **Shop Upgrade** permanently adds two more wildcards: one item/food/spell and one item/food
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel
@@ -174,7 +174,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Non-English keyboard layouts fall back to physical QWERTY key positions and show a one-time notice
 - Soundtrack opens every run on Dark Synthwave and rerolls to a random regular track every 7 levels (repeats allowed). Click the **MUSIC** control to cycle manually. More Power is reserved for bosses and is not in the carousel. Music sits below the SFX mix.
 
-Not in this version: daily seeds, Ascension above A10, dordle grids, Antiwordle, liar clues, Green Warden. The state and seed plumbing is already there for those.
+Not in this version: daily seeds, Ascension above A20, dordle grids, Antiwordle, liar clues, Green Warden. The state and seed plumbing is already there for those.
 
 ---
 
@@ -225,7 +225,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Gourmand** unlocks after eating 3 **Double Cheeseburgers** across any runs. They start with **Potluck**, the **Evil Parrot**, **Porcupine's Dilemma** curse, **Shop Upgrade** already eaten, 25 HP, 4 armor and 6 gold.
 - **Evil Parrot** is a 16g item that cannot be bought and sells for 8. It suggests a possible word once per round; the suggestion will not be the answer word unless it is the only one left. Bribe it for more with a cracker costing 🪙. Only The Soldier's parrot steals idle gold.
 - **Purgamanual** is a free one-slot glossary tool carried by The Purgamist. While equipped, open it any time to count how many answers avoid a set of ruled-out letters and see two sample words.
-- **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Short Fuse** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start, starts at 3g sell value, and gains 1g per shop visit.
+- **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Clumsy** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start, starts at 3g sell value, and gains 1g per shop visit.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the character-only **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Thorn Crown**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 13 HP, 5 armor and 10 gold.
@@ -265,15 +265,15 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 
 ### Ascension
 
-Ascension is only starting curses.
+Ascension adds extra curse drafts during the run. It does not change stats or add curses before level 1.
 
 | Level | Modifier |
 |---|---|
-| A1 | Draft 1 extra curse before level 1 |
-| A2 | Draft 2 extra curses before level 1 |
-| A3–A10 | Draft 3–10 extra curses before level 1 |
+| A1 | Draft an extra curse at level 4 |
+| A2 | Draft an extra curse at level 4 and level 8 |
+| A3-A20 | Draft 3-20 extra curses along the way |
 
-Beating a run unlocks the next Ascension, up to A10.
+Beating a run unlocks the next Ascension, up to A20.
 
 The answer pool excludes the blacklist, already-used answers and purged letters. If purging would leave no legal answer, the game restores a random purged letter and explains why.
 
