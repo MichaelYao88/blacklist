@@ -2986,7 +2986,11 @@ function syncMobileVitals(view: RunView | null): void {
     updateMobileVitalsVisibility();
     return;
   }
-  const target = document.querySelector<HTMLElement>('.mini-player .big-hp');
+  // Only float the HP/armor readout during a fight. Shops and other phases
+  // have their own layout, so a combat float would just cover the shop panel.
+  const target = view?.phase.kind === 'round'
+    ? document.querySelector<HTMLElement>('.mini-player .big-hp')
+    : null;
   mobileVitalsTarget = target;
   if (!target || !view) {
     if (mobileVitalsRoot.innerHTML) mobileVitalsRoot.innerHTML = '';

@@ -252,6 +252,28 @@ describe('mobile parrot and Necronomicon tabs', () => {
     expect(usedNecro?.disabled).toBe(true);
     expect(usedNecro?.textContent).toContain('USED');
   });
+
+  it('keeps the floating HP and armor box out of shops', async () => {
+    const root = await boot(true, 'mobile-shop-vitals', (state) => {
+      state.phase = 'shop';
+      state.shop = {
+        offers: [{ id: 'o0', kind: 'item', def: 'bloom', price: 7 }],
+        rerollCost: 1,
+        rerolls: 0,
+        purchases: 0,
+        visit: 1,
+        foodOffers: 0,
+        foodsBought: 0,
+      };
+    });
+    expect(root.querySelector('.shop-rail')).not.toBeNull();
+    const floatRoot = document.getElementById('mobile-vitals-root') as HTMLElement;
+    expect(floatRoot.querySelector('.mobile-vitals')).toBeNull();
+    expect(floatRoot.textContent).not.toContain('ARMOR');
+
+    window.dispatchEvent(new Event('scroll'));
+    expect(floatRoot.classList.contains('is-visible')).toBe(false);
+  });
 });
 
 describe('mobile item tabs only render for owned items', () => {

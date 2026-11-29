@@ -2100,6 +2100,19 @@ export function createCore(content: Content): Core {
       gauntletTotal: round.gauntletTotal,
     });
 
+    runRoundStartEffects(rt);
+  }
+
+  /**
+   * Start-of-round abilities. Runs once for the first puzzle of an encounter
+   * and again for each additional gauntlet puzzle. One-shot queues clear as
+   * they are consumed, so they never repeat; every-round effects re-fire.
+   */
+  function runRoundStartEffects(rt: Runtime): void {
+    const state = rt.state;
+    const round = state.round;
+    if (!round || state.phase !== 'round') return;
+
     // Reveal foods are permanent. Legacy queued reveals are folded into the
     // permanent list so an old save keeps its hint too.
     const watched = new Set<string>([
@@ -2124,8 +2137,8 @@ export function createCore(content: Content): Core {
     }
 
     runHook(rt, 'onRoundStart', {
-      boss: boss?.id,
-      timerMs: remaining,
+      boss: round.boss,
+      timerMs: round.remainingMs,
       roundNumber: state.stats.rounds + 1,
       baseDamage: round.baseDamage,
     });
@@ -2474,11 +2487,6 @@ export function createCore(content: Content): Core {
       round.damageTaken = 0;
       round.frozenUntilGuess = false;
       round.answer = chooseAnswer(rt, boss);
-      // Knowledge foods promise a reveal every round, including Second Wind's
-      // extra word in the same encounter.
-      for (const letter of state.permanentReveals ?? []) {
-        hintLetter(rt, letter, round.answer.includes(letter) ? 'present' : 'absent');
-      }
       // Second Wind's extra word starts with one free guess. Each boss puzzle
       // also resets to the normal free-guess allowance for its word.
       if (round.boss) {
@@ -2486,6 +2494,11 @@ export function createCore(content: Content): Core {
       } else {
         round.freeLeft += 1;
       }
+      // Every start-of-round ability also fires on the extra word, without
+      // rebuilding the encounter (armor, clock and queues stay as they are).
+      runRoundStartEffects(rt);
+      // Autoguess / autocast can solve or end the run before this returns.
+      if (isOver(state) || state.phase !== 'round') return;
       emit(rt, {
         type: 'gauntletAdvanced',
         index: round.gauntletIndex,
