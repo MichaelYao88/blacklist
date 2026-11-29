@@ -212,6 +212,15 @@ export const FOODS: FoodDef[] = [
     effects: [{ type: 'visionCounts', rounds: 2 }],
   }),
   defineFood({
+    id: 'golden-carrot',
+    name: 'Golden Carrot',
+    description: 'Vision curses probability down 20%: 50% becomes 30% and 80% becomes 50%. No slot.',
+    price: 14,
+    rarity: 'rare',
+    unique: true,
+    effects: [{ type: 'weakenVisionCurses' }],
+  }),
+  defineFood({
     id: 'taco-pizza-party',
     name: 'Taco Pizza Party',
     description: 'Heal 12 HP and +1 max armor. No slot.',

@@ -152,6 +152,7 @@ const FOOD_ICONS: Record<string, string> = {
   'knafeh': '🍮',
   'king-mushroom': '🍄',
   'midnight-snack': '🌙',
+  'golden-carrot': '🥕',
   'taco-pizza-party': '🌮',
   'coveted-cake': '🍰',
   'cheeseburger': '🍔',

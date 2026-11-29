@@ -386,6 +386,59 @@ describe('vision curses and Counter-Intelligence', () => {
     expect(shown).toBeGreaterThan(0);
   });
 
+  it('Golden Carrot is a 14g rare food that weakens vision curses', () => {
+    const carrot = FOOD_BY_ID.get('golden-carrot');
+    expect(carrot?.name).toBe('Golden Carrot');
+    expect(carrot?.price).toBe(14);
+    expect(carrot?.rarity).toBe('rare');
+    expect(carrot?.unique).toBe(true);
+    expect(carrot?.description).toContain('Vision curses probability down 20%');
+    expect(carrot?.effects).toContainEqual({ type: 'weakenVisionCurses' });
+
+    const { state } = start('golden-carrot-eat');
+    state.phase = 'shop';
+    state.gold = 20;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'golden-carrot', price: 14 }]);
+    const eaten = act(state, { type: 'buy', offerId: 'f0' });
+    expect(eaten.state.visionCurseChanceReduced).toBe(true);
+    expect(eaten.state.gold).toBe(6);
+  });
+
+  it('Golden Carrot lowers position hides from 50% to 30% and letter hides from 80% to 50%', () => {
+    const hiddenCount = (
+      weakened: boolean,
+      curse: 'censor' | 'hard-r',
+      word: string,
+      tile: number,
+    ): number => {
+      let hidden = 0;
+      for (let index = 0; index < 100; index++) {
+        const { state } = start(`golden-carrot-${curse}-${weakened ? 'w' : 'n'}-${index}`);
+        setAnswer(state, 'crane');
+        state.curses.push({ id: curse, stacks: 1 });
+        state.visionCurseChanceReduced = weakened;
+        state.round!.freeLeft = 0;
+        const guess = act(state, { type: 'guess', word });
+        const view = game.view(guess.state).phase;
+        if (view.kind !== 'round') throw new Error('expected round');
+        if (view.board.guesses[0].tiles[tile] === 'hidden') hidden++;
+      }
+      return hidden;
+    };
+
+    const normalPosition = hiddenCount(false, 'censor', 'slate', 0);
+    const weakenedPosition = hiddenCount(true, 'censor', 'slate', 0);
+    expect(normalPosition).toBeGreaterThan(35);
+    expect(weakenedPosition).toBeLessThan(normalPosition);
+    expect(weakenedPosition).toBeGreaterThan(10);
+
+    const normalLetter = hiddenCount(false, 'hard-r', 'trade', 1);
+    const weakenedLetter = hiddenCount(true, 'hard-r', 'trade', 1);
+    expect(normalLetter).toBeGreaterThan(65);
+    expect(weakenedLetter).toBeLessThan(normalLetter);
+    expect(weakenedLetter).toBeGreaterThan(25);
+  });
+
   it('Silver STD makes S, T and D ambiguous', () => {
     const { state } = start('silver-std');
     setAnswer(state, 'stand');

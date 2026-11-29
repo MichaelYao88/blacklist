@@ -416,6 +416,7 @@ export type Effect =
   | { type: 'queueNextRoundWord'; word: string }
   | { type: 'queueNextRoundReveal'; letters: Letter[] }
   | { type: 'disableVisionThisRound' }
+  | { type: 'weakenVisionCurses' }
   | { type: 'friendGuesses'; count: number }
   | { type: 'autoGuess'; word: string }
   | { type: 'eatBurst'; count: number }
@@ -717,6 +718,8 @@ export interface RunState {
   unarmoredHalfCharges: number;
   /** Midnight Snack: show correct/misplaced counts for this many rounds. */
   visionCountsRounds?: number;
+  /** Golden Carrot: vision curse effect chances are reduced for the rest of the run. */
+  visionCurseChanceReduced?: boolean;
   /** Spell Pepper: the next player-cast spell resolves twice. */
   nextSpellDouble?: boolean;
   /** Chilaquiles: the number of upcoming sold items that pay double. */

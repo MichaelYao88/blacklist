@@ -1368,6 +1368,15 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'message', text: 'Vision curses fade for the rest of the round.' });
         }
         break;
+      case 'weakenVisionCurses':
+        if (!state.visionCurseChanceReduced) {
+          state.visionCurseChanceReduced = true;
+          emit(rt, {
+            type: 'message',
+            text: 'Vision curses weaken: 50% becomes 30%, and 80% becomes 50%.',
+          });
+        }
+        break;
       case 'friendGuesses':
         playFriendGuesses(rt, effect.count);
         break;
@@ -2646,12 +2655,16 @@ export function createCore(content: Content): Core {
     const truth = scoreGuess(round.answer, word);
     const positionHides: number[] = [];
     const letterHides: number[] = [];
+    // Golden Carrot lowers vision-curse trigger rates from 50% to 30% and
+    // from 80% to 50% for the rest of the run.
+    const positionChance = state.visionCurseChanceReduced ? 30 : 50;
+    const letterChance = state.visionCurseChanceReduced ? 50 : 80;
     if (!unobscured && !round.visionDisabled) {
       for (const entry of curseDefs(state)) {
         for (const effect of entry.def.vision ?? []) {
           if (
             effect.kind === 'hidePosition'
-            && rngChance(state, 50)
+            && rngChance(state, positionChance)
             && !positionHides.includes(effect.index)
           ) {
             positionHides.push(effect.index);
@@ -2661,7 +2674,7 @@ export function createCore(content: Content): Core {
               if (
                 letters.has(word[index])
                 && !letterHides.includes(index)
-                && rngChance(state, 80)
+                && rngChance(state, letterChance)
               ) {
                 letterHides.push(index);
               }

@@ -139,6 +139,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Enoki** is a 4g food: +3 max HP and one autoguess next round
 - **Corn** is a 3g food: +2 max HP and learns whether C, O, R and N are in the word for the next round only
 - **Iron Ration** is a 12g rare food: +2 max armor. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon; **Taco Pizza Party** is rare
+- **Golden Carrot** is a 14g rare food: vision curse trigger chances drop from 50% to 30% and from 80% to 50%. No slot
 - **Clean Slate** gives +1 max HP or +1 max armor at random when its condition triggers, once per round
 - **Double Dip** is Kase's new name; it keeps the +1 max armor and queued-answer effect
 - **The Naked Curse** is a level-20+ curse that removes all max armor; curse drafts offer two choices
