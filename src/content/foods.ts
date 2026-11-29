@@ -511,7 +511,7 @@ export const FOODS: FoodDef[] = [
     id: 'jumbo-hot-dog',
     name: 'Jumbo Hot Dog',
     description: '+1 item slot, -10 max HP. No slot.',
-    price: 3,
+    price: 6,
     rarity: 'uncommon',
     effects: [
       { type: 'slots', delta: 1 },

@@ -341,6 +341,18 @@ export const CURSES: CurseDef[] = [
     slotDelta: -2,
   }),
   defineCurse({
+    id: 'wasting',
+    name: 'Wasting',
+    description: 'Current max HP is multiplied by 0.4 per stack.',
+    rules: ['Each stack multiplies current max HP by 0.4.'],
+    art: 'sleeper',
+    tags: ['body'],
+    rarity: 'uncommon',
+    maxStacks: Infinity,
+    maxHpMult: 0.4,
+    startingEligible: false,
+  }),
+  defineCurse({
     id: 'tax',
     name: 'The Tax',
     description: 'Encounter gold is reduced by 40%.',

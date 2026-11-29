@@ -557,9 +557,21 @@ describe('damage and curses', () => {
     expect(CURSE_BY_ID.get('heavy-hand')?.description).toContain('50%');
   });
 
-  it('removes Piercing and Wasting from the curse pool', () => {
+  it('keeps Piercing removed and restores Wasting at 0.4 max HP', () => {
     expect(CURSE_BY_ID.get('piercing')).toBeUndefined();
-    expect(CURSE_BY_ID.get('wasting')).toBeUndefined();
+    const wasting = CURSE_BY_ID.get('wasting');
+    expect(wasting?.maxHpMult).toBe(0.4);
+    expect(wasting?.description).toContain('0.4');
+
+    const { state } = start('wasting');
+    state.curse = { options: ['wasting'], starting: false };
+    state.phase = 'curse';
+    state.maxHp = 20;
+    state.hp = 20;
+    const chosen = act(state, { type: 'chooseCurse', curseId: 'wasting' });
+    expect(chosen.state.maxHp).toBe(8);
+    expect(chosen.state.hp).toBe(8);
+    expect(chosen.state.curses).toContainEqual({ id: 'wasting', stacks: 1 });
   });
 
   it('raises base damage by 1.3 per curse stack, rounded down', () => {
@@ -2848,7 +2860,7 @@ describe('latest balance pass', () => {
     expect(FOOD_BY_ID.get('big-eggplant')?.rarity).toBe('uncommon');
     expect(FOOD_BY_ID.get('big-eggplant')?.effects)
       .toContainEqual({ type: 'maxArmor', delta: -3 });
-    expect(FOOD_BY_ID.get('jumbo-hot-dog')?.price).toBe(3);
+    expect(FOOD_BY_ID.get('jumbo-hot-dog')?.price).toBe(6);
     expect(FOOD_BY_ID.get('jumbo-hot-dog')?.rarity).toBe('uncommon');
     expect(FOOD_BY_ID.get('juicy-peach')?.price).toBe(4);
     expect(FOOD_BY_ID.get('juicy-peach')?.effects)
@@ -3108,7 +3120,7 @@ describe('latest balance pass', () => {
     dog.state.phase = 'shop';
     dog.state.gold = 20;
     dog.state.slots = 5;
-    dog.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'jumbo-hot-dog', price: 3 }]);
+    dog.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'jumbo-hot-dog', price: 6 }]);
     const eaten = act(dog.state, { type: 'buy', offerId: 'o0' });
     expect(eaten.state.slots).toBe(6);
     expect(eaten.state.maxHp).toBe(5); // 15 - 10

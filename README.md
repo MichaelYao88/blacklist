@@ -103,7 +103,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Placebo** is a 4g item that heals exactly 1 HP on each player guess
 - **Pen Club** pays a random 1-5 gold for guesses starting with PEN; **Gourmand** gains +1 max HP on eat or spell cast
 - **Old McDonald's** is a 4g unique food: EIEIO is guessed for free once, at the start of the next round
-- **Big Eggplant** and **Jumbo Hot Dog** are uncommon foods that trade max armor or max HP for an item slot
+- **Big Eggplant** is a 4g uncommon food that trades 3 max armor for an item slot; **Jumbo Hot Dog** is a 6g uncommon food that trades 10 max HP for an item slot
 - **Shop Upgrade** is a 14g rare unique food: future shops gain two wildcard offers, one item/food/spell and one item/food
 - Shops can show up to 2 copies of the same entry; every loadout item has its own sell button
 - Solve gold is a random 4-8 per solve, independent of guess count
@@ -149,6 +149,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Cyrniki** is a 3g food: heal 50% of missing HP, then 50% a spell / 50% a shop reroll
 - **Babification** removes a random curse, but you must choose between resetting item slots or max armor to their starting values
 - **Short Fuse** is a common curse that stacks up to 4 times: each stack starts the damage multiplier 1 guess earlier
+- **Wasting** is an uncommon curse that multiplies current max HP by 0.4 per stack
 - **Triggerless** is a common level-20+ curse: item and food autoguesses and autocasts fail 50% of the time
 - **Regurgitation** is an uncommon level-20+ curse: food reveals fail 50% of the time
 - **The Tax** reduces encounter gold by 40% and is unique; **The Sleeper** adds +2 damage per revealed letter in your first player guess, per stack; **The Curse Broker** charges 12g for a rare item or 15g to remove a random curse; **The Confessional** sells 45/75/100% random curse removal for 5/10/15g
