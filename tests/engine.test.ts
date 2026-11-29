@@ -5508,6 +5508,21 @@ describe('Second Wind and late curse pool', () => {
       expect(options.options).not.toContain('tax');
     }
   });
+
+  it('removes Second Wind from new curse drafts', () => {
+    expect(CURSE_BY_ID.get('second-wind')?.noSpawn).toBe(true);
+    for (let index = 0; index < 20; index++) {
+      const { state } = start(`second-wind-draft-${index}`);
+      state.nodeIndex = 0;
+      state.nodes[1] = { kind: 'curse', level: 21 };
+      state.phase = 'shop';
+      const opened = act(state, { type: 'continue' });
+      if (opened.state.phase !== 'curse') continue;
+      const view = game.view(opened.state).phase;
+      if (view.kind !== 'curse') continue;
+      expect(view.options).not.toContain('second-wind');
+    }
+  });
 });
 
 describe('curse rarity and trigger curses', () => {
