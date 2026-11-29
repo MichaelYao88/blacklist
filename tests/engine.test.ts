@@ -565,18 +565,19 @@ describe('damage and curses', () => {
     }
   });
 
-  it('Turtle Shell halves hits that armor does not soak', () => {
+  it('Turtle Shell reduces hits armor does not soak by 40%', () => {
     const { state } = start('turtle-shell');
     state.items.push({ instance: 'i-shell', id: 'turtle-shell', data: {}, equipped: true });
     state.round!.freeLeft = 0;
+    state.round!.baseDamage = 5;
     setAnswer(state, 'crane');
 
     state.armor = 1;
     const soaked = act(state, { type: 'guess', word: 'slate' });
-    expect(soaked.state.hp).toBe(13); // 1 armor, then 2 HP damage, not halved
+    expect(soaked.state.hp).toBe(11); // 1 armor, then 4 HP damage, not reduced
 
     const unarmored = act(soaked.state, { type: 'guess', word: 'brick' });
-    expect(unarmored.state.hp).toBe(12); // 3 unarmored damage, halved to 1
+    expect(unarmored.state.hp).toBe(8); // 5 unarmored damage, reduced by 40% to 3
   });
 
   it('Pain au Chocolat halves only the first hit armor does not soak', () => {
@@ -614,7 +615,7 @@ describe('damage and curses', () => {
 
   it('adds Turtle Shell and Pain au Chocolat', () => {
     expect(ITEM_BY_ID.get('turtle-shell')?.price).toBe(8);
-    expect(ITEM_BY_ID.get('turtle-shell')?.unarmoredHitMultiplier).toBe(0.5);
+    expect(ITEM_BY_ID.get('turtle-shell')?.unarmoredHitMultiplier).toBe(0.6);
     const food = FOOD_BY_ID.get('pain-au-chocolat');
     expect(food?.price).toBe(14);
     expect(food?.rarity).toBe('rare');

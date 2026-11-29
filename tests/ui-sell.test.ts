@@ -70,17 +70,17 @@ describe('compact shop loadout', () => {
 
   it('keeps item tooltips on the compact rows', () => {
     const turtle = row(root, 'Turtle Shell');
-    expect(turtle?.dataset.tip).toContain('reduced by 50%');
+    expect(turtle?.dataset.tip).toContain('reduced by 40%');
 
     turtle!.dispatchEvent(new Event('pointermove', { bubbles: true }));
     const tip = document.querySelector<HTMLElement>('.kw-tooltip');
     expect(tip?.classList.contains('visible')).toBe(true);
-    expect(tip?.textContent).toContain('reduced by 50%');
+    expect(tip?.textContent).toContain('reduced by 40%');
 
     turtle!.querySelector<HTMLElement>('[data-action="arm-sell"]')!
       .dispatchEvent(new Event('pointermove', { bubbles: true }));
     expect(tip?.classList.contains('visible')).toBe(true);
-    expect(tip?.textContent).toContain('reduced by 50%');
+    expect(tip?.textContent).toContain('reduced by 40%');
   });
 
   it('scrolls the loadout list when it holds more than five items', () => {

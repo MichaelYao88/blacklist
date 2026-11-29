@@ -1565,10 +1565,10 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'turtle-shell',
     name: 'Turtle Shell',
-    description: 'A Hit (HP damage) that armor does not soak is reduced by 50%.',
+    description: 'A Hit (HP damage) that armor does not soak is reduced by 40%.',
     price: 8,
     kind: 'gear',
-    unarmoredHitMultiplier: 0.5,
+    unarmoredHitMultiplier: 0.6,
   }),
   defineItem({
     id: 'palindrome',
