@@ -110,7 +110,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **The Endless Table** fires every on-eat effect 7 times or pays 7 gold
 - **Counter-Intelligence** is a 12g common-rarity unique item with an uncommon shop banner and a 3x appearance weight while a vision curse is active; it is no longer guaranteed in a shop and shows correct/misplaced counts
 - **Encore** is unique and appears three times as often as an average common item; **Poppy Seeds** is a 6g common-rarity food that shows an uncommon shop banner
-- **Without U** is a 3g common-rarity unique food that permanently purges U and shows an uncommon shop banner; **Purge the D** is also common-rarity with an uncommon shop banner
+- **Without U** is a 7g common-rarity unique food that permanently purges U and shows an uncommon shop banner; **Purge the D** is also common-rarity with an uncommon shop banner
 - **Reveal the D** is an 18g rare food; **Pay Respects to F** is an 8g common-rarity food with an uncommon banner that permanently purges F
 - **A-Steak** is a 13g rare food that learns whether A is in the answer every round; all permanent letter-learn foods cost 2g more
 - **Black Market Ledger** is an 8g item: every shop purchase or event arrival has a 50% chance to add a random spell

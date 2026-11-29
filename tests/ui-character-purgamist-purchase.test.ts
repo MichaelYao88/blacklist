@@ -18,7 +18,7 @@ describe('Purgamist unlock purges', () => {
     state.shop = {
       offers: [
         { id: 'o0', kind: 'eat', def: 'snack', price: 3 },
-        { id: 'o1', kind: 'eat', def: 'without-u', price: 3 },
+        { id: 'o1', kind: 'eat', def: 'without-u', price: 7 },
       ],
       rerollCost: 2,
       rerolls: 0,

@@ -19,7 +19,7 @@ describe('shop relic labelling', () => {
         { id: 'o4', kind: 'eat', def: 'poppy-seeds', price: 6 },
         { id: 'o5', kind: 'item', def: 'tally-lens', price: 12 },
         { id: 'o6', kind: 'eat', def: 'a-steak', price: 13 },
-        { id: 'o7', kind: 'eat', def: 'without-u', price: 3 },
+        { id: 'o7', kind: 'eat', def: 'without-u', price: 7 },
         { id: 'o8', kind: 'eat', def: 'purge-the-d', price: 12 },
         { id: 'o9', kind: 'eat', def: 'pay-respects-f', price: 8 },
         { id: 'o10', kind: 'eat', def: 'reveal-the-d', price: 18 },

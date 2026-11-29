@@ -3991,7 +3991,7 @@ describe('spells and foods', () => {
     const withoutU = FOOD_BY_ID.get('without-u');
     expect(uNagi?.price).toBe(14);
     expect(uNagi?.rarity).toBe('rare');
-    expect(withoutU?.price).toBe(3);
+    expect(withoutU?.price).toBe(7);
     expect(withoutU?.rarity).toBe('common');
     expect(withoutU?.shopRarity).toBe('uncommon');
     expect(withoutU?.unique).toBe(true);

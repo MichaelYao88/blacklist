@@ -28,7 +28,7 @@ export const FOODS: FoodDef[] = [
     id: 'without-u',
     name: 'Without U',
     description: 'Permanently purges U. No slot.',
-    price: 3,
+    price: 7,
     rarity: 'common',
     shopRarity: 'uncommon',
     unique: true,
