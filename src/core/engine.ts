@@ -1866,6 +1866,7 @@ export function createCore(content: Content): Core {
       }
     }
     const positionHides = guess.positionHides ? new Set(guess.positionHides) : null;
+    const letterHides = guess.letterHides ? new Set(guess.letterHides) : null;
     const beforeHide = tiles.slice();
     const positionHidden = new Set<number>();
     for (const entry of vision) {
@@ -1880,10 +1881,11 @@ export function createCore(content: Content): Core {
             positionHidden.add(effect.index);
           }
         } else if (effect.kind === 'hideLetters') {
-          const letters = new Set(effect.letters.split(''));
-          tiles = tiles.map((tile, index) =>
-            letters.has(guess.word[index]) ? 'hidden' : tile,
-          );
+          if (letterHides) {
+            tiles = tiles.map((tile, index) =>
+              letterHides.has(index) ? 'hidden' : tile,
+            );
+          }
         }
       }
     }
@@ -2477,9 +2479,13 @@ export function createCore(content: Content): Core {
       for (const letter of state.permanentReveals ?? []) {
         hintLetter(rt, letter, round.answer.includes(letter) ? 'present' : 'absent');
       }
-      // Second Wind's extra word starts with one free guess. Boss gauntlets
-      // keep their normal free-guess state and ignore the curse.
-      if (!round.boss) round.freeLeft += 1;
+      // Second Wind's extra word starts with one free guess. Each boss puzzle
+      // also resets to the normal free-guess allowance for its word.
+      if (round.boss) {
+        round.freeLeft = Math.max(0, 1 + freeGuessPenalty(state) + state.freeGuessBonus);
+      } else {
+        round.freeLeft += 1;
+      }
       emit(rt, {
         type: 'gauntletAdvanced',
         index: round.gauntletIndex,
@@ -2612,6 +2618,7 @@ export function createCore(content: Content): Core {
 
     const truth = scoreGuess(round.answer, word);
     const positionHides: number[] = [];
+    const letterHides: number[] = [];
     if (!unobscured && !round.visionDisabled) {
       for (const entry of curseDefs(state)) {
         for (const effect of entry.def.vision ?? []) {
@@ -2621,6 +2628,17 @@ export function createCore(content: Content): Core {
             && !positionHides.includes(effect.index)
           ) {
             positionHides.push(effect.index);
+          } else if (effect.kind === 'hideLetters') {
+            const letters = new Set(effect.letters.split(''));
+            for (let index = 0; index < word.length; index++) {
+              if (
+                letters.has(word[index])
+                && !letterHides.includes(index)
+                && rngChance(state, 80)
+              ) {
+                letterHides.push(index);
+              }
+            }
           }
         }
       }
@@ -2633,6 +2651,7 @@ export function createCore(content: Content): Core {
       by,
       unobscured,
       positionHides,
+      letterHides,
     };
 
     round.totalGuesses++;

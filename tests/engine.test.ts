@@ -40,6 +40,11 @@ function forcePositionHides(state: RunState, ...indices: number[]): void {
   for (const guess of state.round.guesses) guess.positionHides = indices;
 }
 
+function forceLetterHides(state: RunState, ...indices: number[]): void {
+  if (!state.round) return;
+  for (const guess of state.round.guesses) guess.letterHides = indices;
+}
+
 function eventTypes(events: GameEvent[]): string[] {
   return events.map((event) => event.type);
 }
@@ -372,6 +377,7 @@ describe('vision curses and Counter-Intelligence', () => {
     setAnswer(state, 'crane');
     state.curses.push({ id: 'hard-r', stacks: 1 });
     const guess = act(state, { type: 'guess', word: 'trade' });
+    forceLetterHides(guess.state, 1);
     const view = game.view(guess.state);
     if (view.phase.kind !== 'round') throw new Error('expected round');
     const tiles = view.phase.board.guesses[0].tiles;
@@ -384,6 +390,7 @@ describe('vision curses and Counter-Intelligence', () => {
     setAnswer(state, 'crane');
     state.curses.push({ id: 'e-curse', stacks: 1 });
     const guess = act(state, { type: 'guess', word: 'trade' });
+    forceLetterHides(guess.state, 4);
     const view = game.view(guess.state);
     if (view.phase.kind !== 'round') throw new Error('expected round');
     const tiles = view.phase.board.guesses[0].tiles;
@@ -396,6 +403,7 @@ describe('vision curses and Counter-Intelligence', () => {
     setAnswer(state, 'crane');
     state.curses.push({ id: 'la-curse', stacks: 1 });
     const guess = act(state, { type: 'guess', word: 'salad' });
+    forceLetterHides(guess.state, 2);
     const view = game.view(guess.state);
     if (view.phase.kind !== 'round') throw new Error('expected round');
     const tiles = view.phase.board.guesses[0].tiles;
@@ -409,6 +417,7 @@ describe('vision curses and Counter-Intelligence', () => {
     setAnswer(state, 'crane');
     state.curses.push({ id: 'a-curse', stacks: 1 });
     const guess = act(state, { type: 'guess', word: 'salad' });
+    forceLetterHides(guess.state, 1, 3);
     const view = game.view(guess.state);
     if (view.phase.kind !== 'round') throw new Error('expected round');
     const tiles = view.phase.board.guesses[0].tiles;
@@ -422,6 +431,7 @@ describe('vision curses and Counter-Intelligence', () => {
     setAnswer(state, 'crane');
     state.curses.push({ id: 'ip-theft', stacks: 1 });
     const guess = act(state, { type: 'guess', word: 'prize' });
+    forceLetterHides(guess.state, 0, 2);
     const view = game.view(guess.state);
     if (view.phase.kind !== 'round') throw new Error('expected round');
     const tiles = view.phase.board.guesses[0].tiles;
@@ -430,6 +440,23 @@ describe('vision curses and Counter-Intelligence', () => {
     expect(tiles[1]).toBe('correct');
     expect(tiles[3]).toBe('absent');
     expect(tiles[4]).toBe('correct');
+  });
+
+  it('letter-blind curses hide tiles about 80% of the time', () => {
+    let hidden = 0;
+    let shown = 0;
+    for (let index = 0; index < 100; index++) {
+      const { state } = start(`hide-letter-chance-${index}`);
+      setAnswer(state, 'crane');
+      state.curses.push({ id: 'hard-r', stacks: 1 });
+      const guess = act(state, { type: 'guess', word: 'trade' });
+      const view = game.view(guess.state).phase;
+      if (view.kind !== 'round') throw new Error('expected round');
+      if (view.board.guesses[0].tiles[1] === 'hidden') hidden++;
+      else shown++;
+    }
+    expect(hidden).toBeGreaterThan(50);
+    expect(shown).toBeGreaterThan(0);
   });
 
   it('RIP Curse makes R, I and P silver', () => {
@@ -3597,6 +3624,7 @@ describe('latest balance pass', () => {
     const gold = state.gold;
     // roost hides its one present letter (R), so the board looks all-dark.
     const hidden = act(state, { type: 'guess', word: 'roost' });
+    forceLetterHides(hidden.state, 0);
     expect(hidden.state.gold).toBe(gold);
     expect(hidden.events.some(
       (event) => event.type === 'itemProc' && event.item === 'grey-market',
@@ -5506,7 +5534,7 @@ describe('Second Wind and late curse pool', () => {
     expect(first.state.round?.hints.q).toBeDefined();
   });
 
-  it('does not add a fourth Floor Boss puzzle or a free guess', () => {
+  it('does not add a fourth Floor Boss puzzle and resets the free guess', () => {
     const { state } = start('second-wind-boss');
     state.curses.push({ id: 'second-wind', stacks: 1 });
     let result = enterFloorBoss(state);
@@ -5516,7 +5544,7 @@ describe('Second Wind and late curse pool', () => {
     result.state.round!.freeLeft = 0;
     result = act(result.state, { type: 'guess', word: 'crane' });
     expect(result.state.round?.gauntletIndex).toBe(1);
-    expect(result.state.round?.freeLeft).toBe(0);
+    expect(result.state.round?.freeLeft).toBe(1);
   });
 
   it('stops offering Chained and Tax after level 20 and Toll after level 40', () => {

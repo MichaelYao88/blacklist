@@ -126,6 +126,8 @@ export interface ScoredGuess {
   unobscured?: boolean;
   /** Positional tile indices hidden by vision curses for this guess. */
   positionHides?: number[];
+  /** Tile indices hidden by 80% letter-blind curses for this guess. */
+  letterHides?: number[];
 }
 
 export interface RoundState {

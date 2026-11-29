@@ -46,7 +46,7 @@ describe('Bargain random previews', () => {
     expect(curse.textContent).toContain('40%');
     expect(item.querySelector('.preview-icon')?.textContent?.trim()).toBeTruthy();
     expect(item.dataset.tip).toContain('last solved answer');
-    expect(curse.dataset.tip).toContain('Every D tile is hidden');
+    expect(curse.dataset.tip).toContain('Each D tile is hidden 80% of the time');
 
     item.dispatchEvent(new Event('pointermove', { bubbles: true }));
     const tip = document.querySelector<HTMLElement>('.kw-tooltip');
