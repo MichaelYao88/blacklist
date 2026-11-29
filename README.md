@@ -123,6 +123,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **The Waffle** is a 6g rare food: +24s per round
 - **Momentum** is a 10g uncommon item: every 8 player guesses grants +1 max armor
 - **Ballast** is a 10g uncommon item: every autoguess grants +3 max HP
+- **Ultra Instinct** is a 23g rare item: every autoguess grants +1 armor; **Muscle Memory** is a 12g uncommon item: every autoguess grants +3 max HP
 - **H&P** is an 11g uncommon item: any guess with H or P grants +1 max HP and heals 1
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
 - **Gilded** is a 9g uncommon item: a player guess with G grants +1 gold

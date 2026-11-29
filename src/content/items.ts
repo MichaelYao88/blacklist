@@ -27,6 +27,8 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'necronomicon': ['spell', 'curse'],
   'momentum': ['guess', 'armor'],
   'ballast': ['guess'],
+  'ultra-instinct': ['guess', 'armor'],
+  'muscle-memory': ['guess'],
   'h-and-p': ['guess'],
   'zed-plate': ['guess', 'armor'],
   'gilded': ['guess', 'gold'],
@@ -691,6 +693,30 @@ export const ITEMS: ItemDef[] = [
     name: 'Ballast',
     description: 'Whenever you autoguess: +3 max HP.',
     price: 10,
+    kind: 'gear',
+    rarity: 'uncommon',
+    on: {
+      onGuessScored: (_ctx, p) =>
+        p.guess.by === 'friend' ? [{ type: 'maxHp', delta: 3 }] : [],
+    },
+  }),
+  defineItem({
+    id: 'ultra-instinct',
+    name: 'Ultra Instinct',
+    description: 'Whenever you autoguess: +1 armor.',
+    price: 23,
+    kind: 'gear',
+    rarity: 'rare',
+    on: {
+      onGuessScored: (_ctx, p) =>
+        p.guess.by === 'friend' ? [{ type: 'armor', delta: 1 }] : [],
+    },
+  }),
+  defineItem({
+    id: 'muscle-memory',
+    name: 'Muscle Memory',
+    description: 'Whenever you autoguess: +3 max HP.',
+    price: 12,
     kind: 'gear',
     rarity: 'uncommon',
     on: {

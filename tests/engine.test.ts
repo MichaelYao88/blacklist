@@ -3315,6 +3315,39 @@ describe('latest balance pass', () => {
     expect(next.state.maxHp).toBe(maxHpBefore + 3);
   });
 
+  it('Ultra Instinct and Muscle Memory reward autoguesses', () => {
+    const ultra = ITEM_BY_ID.get('ultra-instinct');
+    expect(ultra?.price).toBe(23);
+    expect(ultra?.rarity).toBe('rare');
+    expect(ultra?.description).toContain('+1 armor');
+
+    const muscle = ITEM_BY_ID.get('muscle-memory');
+    expect(muscle?.price).toBe(12);
+    expect(muscle?.rarity).toBe('uncommon');
+    expect(muscle?.description).toContain('+3 max HP');
+
+    const armorRun = start('ultra-instinct-guess');
+    armorRun.state.items.push(
+      { instance: 'i-ultra', id: 'ultra-instinct', data: {}, equipped: true },
+      { instance: 'i-onion', id: 'onion', data: {}, equipped: true },
+    );
+    armorRun.state.curses.push({ id: 'weak-plate', stacks: 1 });
+    armorRun.state.maxArmor = 10;
+    const armorNext = nextRound(armorRun.state);
+    expect(armorNext.state.round?.guesses.some((guess) => guess.by === 'friend')).toBe(true);
+    expect(armorNext.state.armor).toBe(6);
+
+    const hpRun = start('muscle-memory-guess');
+    hpRun.state.items.push(
+      { instance: 'i-muscle', id: 'muscle-memory', data: {}, equipped: true },
+      { instance: 'i-onion-2', id: 'onion', data: {}, equipped: true },
+    );
+    const maxHpBefore = hpRun.state.maxHp;
+    const hpNext = nextRound(hpRun.state);
+    expect(hpNext.state.round?.guesses.some((guess) => guess.by === 'friend')).toBe(true);
+    expect(hpNext.state.maxHp).toBe(maxHpBefore + 3);
+  });
+
   it('letter-payoff items trigger on guesses containing their letters', () => {
     const hpRun = start('h-and-p');
     hpRun.state.items.push({ instance: 'i-hp', id: 'h-and-p', data: {}, equipped: true });
@@ -5136,7 +5169,7 @@ describe('relic uniqueness', () => {
     .map((item) => item.id);
 
   it('never offers a relic already in the player inventory', () => {
-    expect(relicIds).toHaveLength(13);
+    expect(relicIds).toHaveLength(14);
     let sawOtherRelic = false;
     for (let index = 0; index < 60; index++) {
       const { state } = start(`relic-owned-${index}`);
