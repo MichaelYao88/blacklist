@@ -2069,6 +2069,8 @@ export function createCore(content: Content): Core {
       gauntletIndex: 0,
       gauntletTotal: boss?.gauntlet ? boss.gauntlet.puzzles : secondPuzzle ? 2 : 1,
       gauntletAnswers: [],
+      lastSolveMs: 0,
+      solveGold: 0,
       totalGuesses: 0,
       playerGuesses: 0,
       unobscuredGuesses: 0,
@@ -2210,40 +2212,16 @@ export function createCore(content: Content): Core {
     if (!round) return;
 
     state.stats.playMs += round.elapsedMs;
-    if (outcome === 'solved') {
-      state.stats.solves++;
-      state.stats.solveMs += round.elapsedMs;
-    }
 
-    if (outcome === 'solved') {
-      if (round.gauntletTotal > 1) round.gauntletAnswers.push(round.answer);
-      state.lastAnswer = round.answer;
-      if (round.boss) state.stats.bosses++;
-    }
+    if (outcome === 'solved' && round.boss) state.stats.bosses++;
 
-    // Every finished encounter pays a prize. Solve gold drops with each guess:
-    // 8 for a one-guess solve, then 7, 6, 5 and 4. Solve-gold bonuses still
-    // add on top.
-    let baseGold = 0;
-    if (outcome === 'solved') {
-      baseGold = 4 + rngInt(state, 5) + state.bonusSolveGold;
-    } else if (outcome === 'timeout') {
-      baseGold = 1;
-    }
-    const goldAward = Math.max(0, Math.floor(baseGold * goldMultiplier(state)));
-    if (goldAward > 0) changeGold(rt, goldAward, RULES);
-
-    if (outcome === 'solved') {
-      const countedGuesses = round.playerGuesses - round.unobscuredGuesses;
-      runHook(rt, 'onSolve', {
-        guesses: countedGuesses,
-        elapsedMs: round.elapsedMs,
-        remainingMs: round.remainingMs,
-        damageTaken: round.damageTaken,
-        ruledOut: ruledOutLetters(state, round).size,
-        boss: round.boss,
-      });
-      if (isOver(state)) return;
+    // Solve gold is paid per solved word in recordSolve. A timeout still pays
+    // its small consolation prize once, as before.
+    let goldAward = round.solveGold ?? 0;
+    if (outcome === 'timeout') {
+      const timeoutGold = Math.max(0, Math.floor(1 * goldMultiplier(state)));
+      if (timeoutGold > 0) changeGold(rt, timeoutGold, RULES);
+      goldAward += timeoutGold;
     }
 
     if (outcome === 'timeout') state.stats.timeouts++;
@@ -2413,28 +2391,69 @@ export function createCore(content: Content): Core {
 
   // ── guessing ─────────────────────────────────────────────────────────────
 
+  /**
+   * Record one solved word. Gauntlet encounters (Second Wind, bosses) call
+   * this for every word, so solve-count effects and solve gold fire per word.
+   */
+  function recordSolve(rt: Runtime): void {
+    const state = rt.state;
+    const round = state.round;
+    if (!round) return;
+    const solvedIndex = round.gauntletIndex + 1;
+    const wordElapsed = Math.max(0, round.elapsedMs - (round.lastSolveMs ?? 0));
+    round.lastSolveMs = round.elapsedMs;
+    round.gauntletIndex = solvedIndex;
+
+    state.stats.solves++;
+    state.stats.solveMs += wordElapsed;
+    state.lastAnswer = round.answer;
+    if (round.gauntletTotal > 1) round.gauntletAnswers.push(round.answer);
+
+    const baseGold = 4 + rngInt(state, 5) + state.bonusSolveGold;
+    const goldAward = Math.max(0, Math.floor(baseGold * goldMultiplier(state)));
+    if (goldAward > 0) {
+      changeGold(rt, goldAward, RULES);
+      round.solveGold = (round.solveGold ?? 0) + goldAward;
+    }
+
+    if (round.gauntletTotal > 1) {
+      emit(rt, {
+        type: 'puzzleSolved',
+        index: solvedIndex,
+        total: round.gauntletTotal,
+        answer: round.answer,
+        elapsedMs: wordElapsed,
+      });
+      runHook(rt, 'onPuzzleSolved', {
+        index: solvedIndex,
+        total: round.gauntletTotal,
+        elapsedMs: wordElapsed,
+      });
+    }
+
+    const countedGuesses = round.guesses.filter(
+      (guess) => guess.by === 'player' && !guess.unobscured,
+    ).length;
+    runHook(rt, 'onSolve', {
+      guesses: countedGuesses,
+      elapsedMs: wordElapsed,
+      remainingMs: round.remainingMs,
+      damageTaken: round.damageTaken,
+      ruledOut: ruledOutLetters(state, round).size,
+      boss: round.boss,
+    });
+  }
+
   function handleSolved(rt: Runtime): void {
     const state = rt.state;
     const round = state.round;
     if (!round) return;
     const boss = round.boss ? bossById.get(round.boss) : undefined;
 
-    if (round.gauntletIndex + 1 < round.gauntletTotal) {
-      const solvedIndex = round.gauntletIndex + 1;
-      emit(rt, {
-        type: 'puzzleSolved',
-        index: solvedIndex,
-        total: round.gauntletTotal,
-        answer: round.answer,
-        elapsedMs: round.elapsedMs,
-      });
-      runHook(rt, 'onPuzzleSolved', {
-        index: solvedIndex,
-        total: round.gauntletTotal,
-        elapsedMs: round.elapsedMs,
-      });
-      round.gauntletIndex++;
-      round.gauntletAnswers.push(round.answer);
+    recordSolve(rt);
+    if (isOver(state)) return;
+
+    if (round.gauntletIndex < round.gauntletTotal) {
       const seen = new Set<string>(round.seenPresent ?? []);
       for (const guess of round.guesses) {
         guess.truth.forEach((tile, i) => {

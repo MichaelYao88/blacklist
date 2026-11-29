@@ -1712,6 +1712,11 @@ describe('scaling gold items', () => {
     state.items.push({ instance: 'i-hat', id: 'hat-trick', data: { gold: 5 }, equipped: true });
     if (!state.round) throw new Error('expected round');
     setAnswer(state, 'crane');
+    state.round.guesses = [
+      { word: 'slate', truth: ['absent', 'absent', 'absent', 'absent', 'absent'], index: 0, free: false, by: 'player' },
+      { word: 'brick', truth: ['absent', 'absent', 'absent', 'absent', 'absent'], index: 1, free: false, by: 'player' },
+      { word: 'plumb', truth: ['absent', 'absent', 'absent', 'absent', 'absent'], index: 2, free: false, by: 'player' },
+    ];
     state.round.totalGuesses = 3;
     state.round.playerGuesses = 3;
 
@@ -4297,6 +4302,21 @@ describe('Floor Boss', () => {
     expect(['a', 'e']).not.toContain(hint);
     expect(['t', 'r', 'c']).toContain(hint);
   });
+
+  it('counts each boss word as a separate solve', () => {
+    const { state } = start('boss-solve-count');
+    let result = enterFloorBoss(state);
+    result = act(result.state, { type: 'continue' });
+    expect(result.state.round?.gauntletTotal).toBe(3);
+
+    for (let index = 0; index < 3; index++) {
+      expect(result.state.phase).toBe('round');
+      result = act(result.state, { type: 'guess', word: result.state.round!.answer });
+    }
+
+    expect(result.state.stats.solves).toBe(3);
+    expect(result.state.summary?.answers).toHaveLength(3);
+  });
 });
 
 describe('Mysterious Room', () => {
@@ -5449,6 +5469,27 @@ describe('Second Wind and late curse pool', () => {
     expect(second.state.phase).toBe('summary');
     expect(second.state.summary?.answers).toEqual(['crane', 'trace']);
     expect(second.state.summary?.rewardPending).toBe(true);
+  });
+
+  it('counts both Second Wind words as separate solves', () => {
+    const { state } = start('second-wind-solves');
+    state.curses.push({ id: 'second-wind', stacks: 1 });
+    state.items.push({ instance: 'i-hat', id: 'hat-trick', data: { gold: 5 }, equipped: true });
+    const started = nextRound(state);
+    const solvesBefore = started.state.stats.solves;
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const first = act(started.state, { type: 'guess', word: 'crane' });
+    expect(first.state.stats.solves).toBe(solvesBefore + 1);
+    expect(first.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(7);
+
+    setAnswer(first.state, 'trace');
+    first.state.round!.freeLeft = 0;
+    const second = act(first.state, { type: 'guess', word: 'trace' });
+    expect(second.state.stats.solves).toBe(solvesBefore + 2);
+    expect(second.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(9);
+    expect(second.state.summary?.answers).toEqual(['crane', 'trace']);
   });
 
   it('reapplies knowledge food reveals to the second word', () => {

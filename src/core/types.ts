@@ -164,6 +164,10 @@ export interface RoundState {
   gauntletIndex: number;
   gauntletTotal: number;
   gauntletAnswers: string[];
+  /** Encounter time at the last solved word, used to split multi-word gauntlets. */
+  lastSolveMs?: number;
+  /** Solve gold already awarded during this encounter. */
+  solveGold?: number;
   totalGuesses: number;
   /** Player guesses, excluding friend and auto-guesses. */
   playerGuesses: number;
