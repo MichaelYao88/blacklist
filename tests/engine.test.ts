@@ -211,7 +211,8 @@ describe('cursed run setup', () => {
     expect(werewolf.slots).toBe(2);
     expect(werewolf.gold).toBe(6);
     expect(werewolf.items.some((item) => item.id === 'dark-echo' && item.equipped)).toBe(true);
-    expect(werewolf.items.some((item) => item.id === 'thorn-crown' && item.equipped)).toBe(true);
+    expect(werewolf.items.some((item) => item.id === 'doggy-bag' && item.equipped)).toBe(true);
+    expect(werewolf.items.some((item) => item.id === 'thorn-crown')).toBe(false);
     expect(werewolf.curses.some((curse) => curse.id === 'weak-plate')).toBe(true);
     expect(werewolf.curses.some((curse) => curse.id === 'tight-slots')).toBe(true);
 
@@ -1970,7 +1971,7 @@ describe('new item and event batch', () => {
     }
   });
 
-  it('Doggy Bag reveals 2 absent letters and queues 1 after eating', () => {
+  it('Doggy Bag reveals 2 absent letters and queues 1 after eating for two rounds', () => {
     const { state } = start('doggy-bag');
     state.items.push({ instance: 'i-dog', id: 'doggy-bag', data: {}, equipped: true });
     state.phase = 'shop';
@@ -1978,6 +1979,7 @@ describe('new item and event batch', () => {
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'snack', price: 3 }]);
     const eaten = act(state, { type: 'buy', offerId: 'o0' });
     expect(eaten.state.pendingAbsent).toBe(1);
+    expect(eaten.state.pendingAbsentLater).toBe(1);
 
     const next = nextRound(eaten.state);
     const round = next.state.round;

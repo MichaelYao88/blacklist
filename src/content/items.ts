@@ -1063,12 +1063,12 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'doggy-bag',
     name: 'Doggy Bag',
-    description: 'Round start: Rule Out 2 letters guaranteed not in the word. Eating food: 1 more next round.',
+    description: 'Round start: Rule Out 2 letters guaranteed not in the word. Eating food: Rule Out 1 more for the next 2 rounds.',
     price: 11,
     kind: 'gear',
     on: {
       onRoundStart: () => [{ type: 'revealAbsent', count: 2 }],
-      onEat: () => [{ type: 'pendingAbsent', count: 1 }],
+      onEat: () => [{ type: 'pendingAbsent', count: 1, rounds: 2 }],
     },
   }),
   defineItem({

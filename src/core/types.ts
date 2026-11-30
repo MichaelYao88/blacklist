@@ -399,7 +399,7 @@ export type Effect =
   | { type: 'revealPermanentRandom' }
   | { type: 'revealRandom'; count: number }
   | { type: 'revealAbsent'; count: number }
-  | { type: 'pendingAbsent'; count: number }
+  | { type: 'pendingAbsent'; count: number; rounds?: number }
   | { type: 'purgeLetter'; letter: Letter }
   | { type: 'purgeRandomLetter' }
   | { type: 'clearBlacklist' }
@@ -731,6 +731,8 @@ export interface RunState {
   pendingPurge: number;
   /** Absent letters queued to reveal at the start of the next round. */
   pendingAbsent: number;
+  /** Absent letters queued for the round after the next one. */
+  pendingAbsentLater: number;
   /** Letter reveals queued outside a round, applied when the next round starts. */
   pendingReveals: Letter[];
   /** Letters that are re-revealed for every round for the rest of the run. */

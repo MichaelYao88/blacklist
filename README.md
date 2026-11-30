@@ -56,7 +56,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
 - **Hat Trick** is a common item: solve in 3 guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
-- **Field Kit** Rules Out exactly 4 letters guaranteed not in the word; **Doggy Bag** Rules Out 2 and queues another after every food
+- **Field Kit** Rules Out exactly 4 letters guaranteed not in the word; **Doggy Bag** Rules Out 2 and queues another for the next 2 rounds after every food
 - Letter foods cover A, B, C, D, E, F, G, H, I, J, K, L, O, P, Q, T, U, W, X, and Y+N; every letter food is rare, unique, and stops appearing once all its letters are permanently revealed. A-Steak and B-Fsteak reveal whether their letter is in the answer
 - New solve rewards: **Brace** (6g, +1 max armor), **Bloom** (+5 max HP, +1 per trigger), **Patch Kit** (heal 30% of max HP +1)
 - **Four-Leaf Clover** has a 20% chance of a random spell when you eat or cast
@@ -231,7 +231,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **Purgamanual** is a free one-slot glossary tool carried by The Purgamist. While equipped, open it any time to count how many answers avoid a set of ruled-out letters and see two sample words.
 - **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Clumsy** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start, starts at 3g sell value, and gains 1g per shop visit.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the character-only **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
-- **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Thorn Crown**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
+- **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 11 HP, 6 armor and 10 gold.
 - Once any character is unlocked, the title screen shows all nine character cards in a 3-by-3 desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 

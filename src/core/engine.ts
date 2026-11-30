@@ -1214,6 +1214,7 @@ export function createCore(content: Content): Core {
         break;
       case 'pendingAbsent':
         state.pendingAbsent += effect.count;
+        if ((effect.rounds ?? 1) > 1) state.pendingAbsentLater += effect.count;
         break;
       case 'purgeLetter':
         purgeLetterNow(rt, effect.letter);
@@ -1618,6 +1619,7 @@ export function createCore(content: Content): Core {
     freeGuessBonus: number;
     pendingPurge: number;
     pendingAbsent: number;
+    pendingAbsentLater: number;
     pendingCurseRemoval: number;
     visionCountsRounds: number;
     blacklist: number;
@@ -1665,6 +1667,7 @@ export function createCore(content: Content): Core {
       freeGuessBonus: state.freeGuessBonus,
       pendingPurge: state.pendingPurge,
       pendingAbsent: state.pendingAbsent,
+      pendingAbsentLater: state.pendingAbsentLater,
       pendingCurseRemoval: state.pendingCurseRemoval,
       visionCountsRounds: state.visionCountsRounds ?? 0,
       blacklist: state.blacklist.length,
@@ -1791,7 +1794,12 @@ export function createCore(content: Content): Core {
     const pendingPurge = state.pendingPurge - before.pendingPurge;
     if (pendingPurge > 0) parts.push(`+${pendingPurge} purge`);
     const pendingAbsent = state.pendingAbsent - before.pendingAbsent;
-    if (pendingAbsent > 0) parts.push(`+${pendingAbsent} reveal next round`);
+    const pendingAbsentLater = state.pendingAbsentLater - before.pendingAbsentLater;
+    if (pendingAbsentLater > 0) {
+      parts.push(`+${pendingAbsentLater} reveal for 2 rounds`);
+    } else if (pendingAbsent > 0) {
+      parts.push(`+${pendingAbsent} reveal next round`);
+    }
     const pendingRemoval = state.pendingCurseRemoval - before.pendingCurseRemoval;
     if (pendingRemoval > 0) parts.push('curse removal');
     if ((state.visionCountsRounds ?? 0) > before.visionCountsRounds) {
@@ -2178,6 +2186,10 @@ export function createCore(content: Content): Core {
     if (state.pendingAbsent > 0) {
       revealAbsentLetters(rt, state.pendingAbsent);
       state.pendingAbsent = 0;
+    }
+    if (newEncounter && state.pendingAbsentLater > 0) {
+      state.pendingAbsent = state.pendingAbsentLater;
+      state.pendingAbsentLater = 0;
     }
 
     runHook(rt, 'onRoundStart', {
@@ -4793,6 +4805,7 @@ export function createCore(content: Content): Core {
       usedAnswers: [],
       pendingPurge: 0,
       pendingAbsent: 0,
+      pendingAbsentLater: 0,
       pendingReveals: [],
       permanentReveals: [],
       unarmoredHalfCharges: 0,
@@ -4954,6 +4967,7 @@ export function createCore(content: Content): Core {
       if (!Array.isArray(state.mysteriousBrought)) state.mysteriousBrought = [];
       if (typeof state.pendingCurseRemoval !== 'number') state.pendingCurseRemoval = 0;
       if (typeof state.pendingAbsent !== 'number') state.pendingAbsent = 0;
+      if (typeof state.pendingAbsentLater !== 'number') state.pendingAbsentLater = 0;
       if (typeof state.unarmoredHalfCharges !== 'number') state.unarmoredHalfCharges = 0;
       if (!Array.isArray(state.pendingReveals)) state.pendingReveals = [];
       if (!Array.isArray(state.permanentReveals)) {
