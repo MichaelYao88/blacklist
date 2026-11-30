@@ -3041,6 +3041,16 @@ describe('latest balance pass', () => {
     expect(FOOD_BY_ID.get('arepa')?.price).toBe(2);
     expect(FOOD_BY_ID.get('arepa')?.effects)
       .toContainEqual({ type: 'healPercent', percent: 20 });
+    expect(FOOD_BY_ID.get('arepa')?.effects)
+      .toContainEqual({ type: 'heal', amount: 2 });
+
+    const arepa = start('arepa-heal');
+    arepa.state.phase = 'shop';
+    arepa.state.gold = 10;
+    arepa.state.hp = 5;
+    arepa.state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'arepa', price: 2 }]);
+    const fed = act(arepa.state, { type: 'buy', offerId: 'f0' });
+    expect(fed.state.hp).toBe(10); // 20% of 15 max HP (3) + 2
     expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('plov')?.effects)
       .toContainEqual({ type: 'healPercent', percent: 30 });
