@@ -130,6 +130,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
 - **Gilded** is a 9g uncommon item: a player guess with G grants +1 gold
 - **X Marks** is an 8g uncommon item: a player guess with X grants +1 gold and +1 max armor
+- **Trailblazer** is a 7g item: round start reveals 2 letters, and the first player guess pays 1 gold for every 4 letters revealed
 - **Onion**, **Beets** and **Chard**, **Empty Mouth**, **Empty Orb**, **Empty Phone**, **Detour**, **Dark Echo**, **Black Eye**, **Palindrome**, **Oasis 15**, **Shellshock**, **Echo Chamber**, **Panic Button**, and **Wild Magic** are the new autoguess/autocast items
 - **Detour** is a 10g item that autoguesses once per round after a guess sharing no letters with the previous guess
 - **Black Eye** is an 8g item: a hit that deals HP damage has an 80% chance to autoguess a random word; **Thorn Crown** is a 14g item with an 80% chance to autocast a free random spell instead
@@ -139,7 +140,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Empty Orb** is a 7g item that autocasts a free Omen when a round starts with no spells; **Empty Phone** is the 9g Phone a Friend version that does the same
 - **Enoki** is a 4g food: +3 max HP and one autoguess next round
 - **Corn** is a 3g food: +2 max HP and learns whether C, O, R and N are in the word for the next two rounds
-- **Iron Ration** is a 12g rare food: +2 max armor and learns whether I, R, O and N are in the word for the next two rounds. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon; **Taco Pizza Party** is rare
+- **Iron Ration** is a 12g rare food: +2 max armor. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon and learns whether P, L, A, T and E are in the word for the next two rounds; **Taco Pizza Party** is rare
 - **Gravy** is a 5g food: learns whether G, R, A, V and Y are in the word for the next two rounds, with a 5% chance to remove a random curse
 - **Golden Carrot** is a 14g rare food: vision curse trigger chances drop from 50% to 30% and from 80% to 50%. No slot
 - **Clean Slate** gives +1 max HP or +1 max armor at random when its condition triggers, once per round

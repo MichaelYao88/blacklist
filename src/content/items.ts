@@ -53,7 +53,7 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'field-kit': ['vision'],
   'doggy-bag': ['vision', 'food'],
   'pen-club': ['guess', 'gold'],
-  'trailblazer': ['guess', 'spell', 'vision'],
+  'trailblazer': ['guess', 'gold', 'vision'],
   'bulwark': ['armor', 'spell'],
   'ricochet': ['armor', 'guess'],
   'guardian-angel': ['spell', 'armor'],
@@ -1096,12 +1096,18 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'trailblazer',
     name: 'Trailblazer',
-    description: 'On solve with 15+ ruled-out letters: random spell.',
+    description: 'Round start: Reveal 2 letters. On first player guess: gain 1 gold for every 4 letters that have been revealed.',
     price: 7,
     kind: 'gear',
     on: {
-      onSolve: (_ctx, p) =>
-        p.ruledOut >= 15 ? [{ type: 'giveSpell', spell: 'random' }] : [],
+      onRoundStart: () => [{ type: 'revealRandom', count: 2 }],
+      onGuessScored: (ctx, p) => {
+        if (p.guess.by !== 'player') return [];
+        if ((ctx.state.round?.playerGuesses ?? 0) !== 1) return [];
+        const revealed = Object.keys(ctx.state.round?.hints ?? {}).length;
+        const gold = Math.floor(revealed / 4);
+        return gold > 0 ? [{ type: 'gold', amount: gold }] : [];
+      },
     },
   }),
   defineItem({

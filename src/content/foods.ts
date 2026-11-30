@@ -411,13 +411,10 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'iron-ration',
     name: 'Iron Ration',
-    description: '+2 max armor. Next 2 rounds: Learn whether the answer has I, R, O and N. No slot.',
+    description: '+2 max armor. No slot.',
     price: 12,
     rarity: 'rare',
-    effects: [
-      { type: 'maxArmor', delta: 2 },
-      { type: 'queueNextRoundReveal', letters: ['i', 'r', 'o', 'n'], rounds: 2 },
-    ],
+    effects: [{ type: 'maxArmor', delta: 2 }],
   }),
   defineFood({
     id: 'gravy',
@@ -487,10 +484,13 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'plating',
     name: 'Plating',
-    description: '+1 max armor. No slot.',
+    description: '+1 max armor. Next 2 rounds: Learn whether the answer has P, L, A, T and E. No slot.',
     price: 4,
     rarity: 'uncommon',
-    effects: [{ type: 'maxArmor', delta: 1 }],
+    effects: [
+      { type: 'maxArmor', delta: 1 },
+      { type: 'queueNextRoundReveal', letters: ['p', 'l', 'a', 't', 'e'], rounds: 2 },
+    ],
   }),
   defineFood({
     id: 'chronos',

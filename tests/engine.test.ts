@@ -3326,9 +3326,29 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('ticking-fee')).toBeUndefined();
     expect(ITEM_BY_ID.get('metronome')).toBeUndefined();
     expect(ITEM_BY_ID.get('trailblazer')?.price).toBe(7);
-    expect(ITEM_BY_ID.get('trailblazer')?.description).toContain('15+');
+    expect(ITEM_BY_ID.get('trailblazer')?.description).toContain('Reveal 2 letters');
+    expect(ITEM_BY_ID.get('trailblazer')?.description).toContain('every 4 letters');
     expect(ITEM_BY_ID.get('double-blind')?.name).toBe('Yellow1');
     expect(ITEM_BY_ID.get('empty-armor')?.price).toBe(8);
+  });
+
+  it('Trailblazer reveals two letters and pays on the first player guess', () => {
+    const { state } = start('trailblazer-pay');
+    state.items.push({ instance: 'i-trail', id: 'trailblazer', data: {}, equipped: true });
+    state.permanentReveals = ['a', 'e'];
+    const started = nextRound(state);
+    const revealed = Object.keys(started.state.round?.hints ?? {}).length;
+    expect(revealed).toBeGreaterThanOrEqual(4);
+    expect(Math.floor(revealed / 4)).toBe(1);
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const startingGold = started.state.gold;
+    const first = act(started.state, { type: 'guess', word: 'slate' });
+    expect(first.state.gold).toBe(startingGold + 1);
+
+    const second = act(first.state, { type: 'guess', word: 'trace' });
+    expect(second.state.gold).toBe(startingGold + 1);
   });
 
   it('Head Start makes early guesses free and late guesses paid', () => {
@@ -5274,31 +5294,31 @@ describe('content and rules batch', () => {
     expect(FOOD_BY_ID.get('corn')?.price).toBe(3);
   });
 
-  it('Iron Ration adds +2 max armor and reveals I, R, O and N for two rounds', () => {
-    const ration = FOOD_BY_ID.get('iron-ration');
-    expect(ration?.price).toBe(12);
-    expect(ration?.rarity).toBe('rare');
-    expect(ration?.effects).toContainEqual({
+  it('Plating adds +1 max armor and reveals P, L, A, T and E for two rounds', () => {
+    const plating = FOOD_BY_ID.get('plating');
+    expect(plating?.price).toBe(4);
+    expect(plating?.rarity).toBe('uncommon');
+    expect(plating?.effects).toContainEqual({
       type: 'queueNextRoundReveal',
-      letters: ['i', 'r', 'o', 'n'],
+      letters: ['p', 'l', 'a', 't', 'e'],
       rounds: 2,
     });
 
-    const { state } = start('iron-ration-reveals');
+    const { state } = start('plating-reveals');
     state.phase = 'shop';
-    state.gold = 20;
-    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'iron-ration', price: 12 }]);
+    state.gold = 10;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'plating', price: 4 }]);
     const armor = state.maxArmor;
     const bought = act(state, { type: 'buy', offerId: 'f0' });
-    expect(bought.state.maxArmor).toBe(armor + 2);
+    expect(bought.state.maxArmor).toBe(armor + 1);
     expect(bought.state.timedReveals).toEqual([
-      { letters: ['i', 'r', 'o', 'n'], rounds: 2 },
+      { letters: ['p', 'l', 'a', 't', 'e'], rounds: 2 },
     ]);
 
     const next = nextRound(bought.state);
-    expect(Object.keys(next.state.round?.hints ?? {}).sort()).toEqual(['i', 'n', 'o', 'r']);
+    expect(Object.keys(next.state.round?.hints ?? {}).sort()).toEqual(['a', 'e', 'l', 'p', 't']);
     expect(next.state.timedReveals).toEqual([
-      { letters: ['i', 'r', 'o', 'n'], rounds: 1 },
+      { letters: ['p', 'l', 'a', 't', 'e'], rounds: 1 },
     ]);
   });
 
