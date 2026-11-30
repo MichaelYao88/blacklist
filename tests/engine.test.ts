@@ -6192,6 +6192,7 @@ describe('balance pass', () => {
   it('applies the food prices and Head Start tuning', () => {
     expect(FOOD_BY_ID.get('xiaolongbao')?.price).toBe(2);
     expect(FOOD_BY_ID.get('overtime-tea')?.price).toBe(2);
+    expect(FOOD_BY_ID.get('snack')?.price).toBe(1);
     expect(FOOD_BY_ID.get('taco-pizza-party')?.price).toBe(6);
     expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('fortune-cookie')?.price).toBe(2);
