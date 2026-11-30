@@ -35,6 +35,8 @@ export interface Meta {
   ascension: number;
   /** Ascension level currently selected on the title screen. */
   selectedAscension: number;
+  /** True once the player has explicitly picked an Ascension on the title screen. */
+  ascensionPicked: boolean;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -72,6 +74,7 @@ const DEFAULT_META: Meta = {
   bestLevel: 0,
   ascension: 0,
   selectedAscension: 0,
+  ascensionPicked: false,
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -133,9 +136,10 @@ export function readMeta(): Meta {
     if (!raw) return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts } };
     const parsed = JSON.parse(raw) as Partial<Meta>;
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Number(parsed.ascension) || 0));
-    const selectedAscension = parsed.selectedAscension === undefined
-      ? ascension
-      : Math.max(0, Math.min(ascension, Math.floor(Number(parsed.selectedAscension)) || 0));
+    const ascensionPicked = Boolean(parsed.ascensionPicked);
+    const selectedAscension = ascensionPicked
+      ? Math.max(0, Math.min(ascension, Math.floor(Number(parsed.selectedAscension)) || 0))
+      : ascension;
     return {
       runs: Number(parsed.runs) || 0,
       wins: Number(parsed.wins) || 0,
@@ -145,6 +149,7 @@ export function readMeta(): Meta {
       bestLevel: Number(parsed.bestLevel) || (Number(parsed.bestAct) || 0) * 10,
       ascension,
       selectedAscension,
+      ascensionPicked,
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -254,6 +259,7 @@ function writeMeta(meta: Meta): void {
 export function setSelectedAscension(level: number): void {
   const meta = readMeta();
   const max = Math.max(0, Math.min(ASCENSION_MAX, meta.ascension));
+  meta.ascensionPicked = true;
   meta.selectedAscension = Math.max(0, Math.min(max, Math.floor(level) || 0));
   writeMeta(meta);
 }
@@ -278,11 +284,10 @@ export interface RunRecordInput {
 
 export function recordRun(input: RunRecordInput): void {
   const meta = readMeta();
-  const previousAscension = meta.ascension;
   if (input.result === 'victory') {
     meta.wins += 1;
     meta.ascension = Math.max(meta.ascension, Math.min(ASCENSION_MAX, input.ascension + 1));
-    if (meta.ascension > previousAscension) {
+    if (!meta.ascensionPicked) {
       meta.selectedAscension = meta.ascension;
     }
     if (input.character) {

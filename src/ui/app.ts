@@ -505,7 +505,7 @@ const spritesStartedAt = performance.now();
 let countdownUntil = 0;
 let setupPurge = false;
 const COUNTDOWN_MS = 2_400;
-let selectedAscension = 0;
+let selectedAscension = readMeta().selectedAscension;
 let selectedCharacter = 'runner';
 let characterTip: 'pathfinder' | 'purgamist' | null = null;
 let characterTipMute = false;
@@ -1298,6 +1298,7 @@ function dispatchCommand(command: Command): GameEvent[] {
 function startNewRun(preferredCharacter?: string): void {
   characterTip = null;
   characterTipMute = false;
+  selectedAscension = readMeta().selectedAscension;
   if (hasSave() && !host.current?.over) {
     const ok = window.confirm('Start a new run? Your active run will be lost.');
     if (!ok) return;
@@ -1638,8 +1639,7 @@ app.addEventListener('click', (event) => {
       characterTipMute = false;
       screen = host.hasRun ? 'run' : 'title';
       if (!host.hasRun) {
-        selectedAscension = 0;
-        setSelectedAscension(0);
+        selectedAscension = readMeta().selectedAscension;
       }
       paused = false;
       lastTick = performance.now();
@@ -1649,8 +1649,7 @@ app.addEventListener('click', (event) => {
       characterTip = null;
       characterTipMute = false;
       screen = 'title';
-      selectedAscension = 0;
-      setSelectedAscension(0);
+      selectedAscension = readMeta().selectedAscension;
       lastTick = performance.now();
       render();
       break;
@@ -1668,8 +1667,7 @@ app.addEventListener('click', (event) => {
       characterTip = null;
       characterTipMute = false;
       screen = 'title';
-      selectedAscension = 0;
-      setSelectedAscension(0);
+      selectedAscension = readMeta().selectedAscension;
       input = '';
       damageFx = null;
       if (damageTimer) window.clearTimeout(damageTimer);
@@ -2164,8 +2162,7 @@ function render(): void {
   const view = host.view();
   if (screen === 'run' && !view) {
     screen = 'title';
-    selectedAscension = 0;
-    setSelectedAscension(0);
+    selectedAscension = readMeta().selectedAscension;
   }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
   const savedScroll = epoch === renderedEpoch ? captureScrollPositions() : null;

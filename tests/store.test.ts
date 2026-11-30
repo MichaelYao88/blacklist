@@ -236,6 +236,40 @@ describe('run history store', () => {
     expect(readMeta().selectedAscension).toBe(0);
   });
 
+  it('keeps an explicit ascension choice when a higher level unlocks', () => {
+    recordRun({
+      result: 'victory',
+      level: 50,
+      act: 4,
+      ascension: 0,
+      character: 'runner',
+      curses: [],
+      items: [],
+      equippedItems: [],
+      stats: stats(),
+    });
+    expect(readMeta().selectedAscension).toBe(1);
+
+    setSelectedAscension(0);
+    expect(readMeta().ascensionPicked).toBe(true);
+    expect(readMeta().selectedAscension).toBe(0);
+
+    recordRun({
+      result: 'victory',
+      level: 50,
+      act: 4,
+      ascension: 1,
+      character: 'runner',
+      curses: [],
+      items: [],
+      equippedItems: [],
+      stats: stats(),
+    });
+    const meta = readMeta();
+    expect(meta.ascension).toBe(2);
+    expect(meta.selectedAscension).toBe(0);
+  });
+
   it('falls back to the highest unlocked ascension for legacy saves and clamps picks', () => {
     localStorage.setItem('blacklist.meta.v1', JSON.stringify({ ascension: 4 }));
     expect(readMeta().selectedAscension).toBe(4);
