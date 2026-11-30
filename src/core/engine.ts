@@ -1179,9 +1179,6 @@ export function createCore(content: Content): Core {
         for (const [letter, status] of Object.entries(round.hints ?? {})) {
           if (status === 'present') known.add(letter);
         }
-        // In the final boss gauntlet the board resets between words. Do not
-        // spend an Omen re-revealing a letter the player already saw yellow.
-        for (const letter of round.seenPresent ?? []) known.add(letter);
         const letters = round.answer.split('').filter((ch) => !known.has(ch));
         if (letters.length > 0) {
           hintLetter(rt, rngPick(state, letters), 'present');

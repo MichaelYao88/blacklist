@@ -4572,7 +4572,7 @@ describe('Floor Boss', () => {
     expect(result.state.round?.baseDamage).toBe(13);
   });
 
-  it('resets hints and skips letters seen in an earlier gauntlet puzzle', () => {
+  it('resets hints and lets Omen use letters from the current gauntlet word', () => {
     const { state } = start('omen-gauntlet');
     let result = enterFloorBoss(state);
     result = act(result.state, { type: 'continue' });
@@ -4587,12 +4587,15 @@ describe('Floor Boss', () => {
     expect(result.state.round!.hints).toEqual({});
     expect(result.state.round!.seenPresent).toEqual(expect.arrayContaining(['a', 'e']));
 
-    result.state.round!.answer = 'trace';
+    // All of the next answer's letters were already seen in the previous word.
+    // Omen should still surface one of them for the current word.
+    result.state.round!.answer = 'eerie';
+    result.state.round!.seenPresent = ['e', 'r', 'i'];
     result.state.spells = [{ instance: 's-omen', id: 'omen' }];
     const cast = act(result.state, { type: 'castSpell', instance: 's-omen' });
     const hint = Object.keys(cast.state.round!.hints ?? {})[0];
-    expect(['a', 'e']).not.toContain(hint);
-    expect(['t', 'r', 'c']).toContain(hint);
+    expect(hint).toBeDefined();
+    expect('eerie').toContain(hint);
   });
 
   it('counts each boss word as a separate solve', () => {
