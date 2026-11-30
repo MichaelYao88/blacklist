@@ -394,6 +394,7 @@ describe('vision curses and Counter-Intelligence', () => {
     expect(carrot?.rarity).toBe('rare');
     expect(carrot?.unique).toBe(true);
     expect(carrot?.description).toContain('Vision curses probability down 20%');
+    expect(carrot?.description).toContain('80% becomes 60%');
     expect(carrot?.effects).toContainEqual({ type: 'weakenVisionCurses' });
 
     const { state } = start('golden-carrot-eat');
@@ -405,7 +406,7 @@ describe('vision curses and Counter-Intelligence', () => {
     expect(eaten.state.gold).toBe(6);
   });
 
-  it('Golden Carrot lowers position hides from 50% to 30% and letter hides from 80% to 50%', () => {
+  it('Golden Carrot lowers position hides from 50% to 30% and letter hides from 80% to 60%', () => {
     const hiddenCount = (
       weakened: boolean,
       curse: 'censor' | 'hard-r',
@@ -437,7 +438,7 @@ describe('vision curses and Counter-Intelligence', () => {
     const weakenedLetter = hiddenCount(true, 'hard-r', 'trade', 1);
     expect(normalLetter).toBeGreaterThan(65);
     expect(weakenedLetter).toBeLessThan(normalLetter);
-    expect(weakenedLetter).toBeGreaterThan(25);
+    expect(weakenedLetter).toBeGreaterThan(45);
   });
 
   it('Silver STD makes S, T and D ambiguous', () => {

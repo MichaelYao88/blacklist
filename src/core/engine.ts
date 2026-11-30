@@ -1381,7 +1381,7 @@ export function createCore(content: Content): Core {
           state.visionCurseChanceReduced = true;
           emit(rt, {
             type: 'message',
-            text: 'Vision curses weaken: 50% becomes 30%, and 80% becomes 50%.',
+            text: 'Vision curses weaken: 50% becomes 30%, and 80% becomes 60%.',
           });
         }
         break;
@@ -2707,9 +2707,9 @@ export function createCore(content: Content): Core {
     const positionHides: number[] = [];
     const letterHides: number[] = [];
     // Golden Carrot lowers vision-curse trigger rates from 50% to 30% and
-    // from 80% to 50% for the rest of the run.
+    // from 80% to 60% for the rest of the run.
     const positionChance = state.visionCurseChanceReduced ? 30 : 50;
-    const letterChance = state.visionCurseChanceReduced ? 50 : 80;
+    const letterChance = state.visionCurseChanceReduced ? 60 : 80;
     if (!unobscured && !round.visionDisabled) {
       for (const entry of curseDefs(state)) {
         for (const effect of entry.def.vision ?? []) {

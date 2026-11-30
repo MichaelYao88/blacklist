@@ -214,7 +214,7 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'golden-carrot',
     name: 'Golden Carrot',
-    description: 'Vision curses probability down 20%: 50% becomes 30% and 80% becomes 50%. No slot.',
+    description: 'Vision curses probability down 20%: 50% becomes 30% and 80% becomes 60%. No slot.',
     price: 14,
     rarity: 'rare',
     unique: true,
