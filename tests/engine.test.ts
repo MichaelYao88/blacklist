@@ -3043,7 +3043,7 @@ describe('latest balance pass', () => {
       .toContainEqual({ type: 'healPercent', percent: 20 });
     expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('plov')?.effects)
-      .toContainEqual({ type: 'healMissingPercent', percent: 40 });
+      .toContainEqual({ type: 'healPercent', percent: 30 });
     expect(FOOD_BY_ID.get('cheeseburger')?.effects)
       .toContainEqual({ type: 'maxHp', delta: 3 });
     expect(FOOD_BY_ID.get('cheeseburger')?.effects)
