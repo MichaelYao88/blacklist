@@ -1418,8 +1418,8 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'contrapuntal',
     name: 'Contrapuntal',
-    description: 'Cast each of the six spell types once. On the last, become a random rare item.',
-    price: 7,
+    description: 'Cast each of the six spell types once. On the last, gain 1 item slot and become a random rare item.',
+    price: 8,
     kind: 'gear',
     initial: { _mask: 0, types: 0 },
     on: {
@@ -1435,7 +1435,11 @@ export const ITEMS: ItemDef[] = [
           { type: 'setItemData', stat: 'types', value: types },
         ];
         if (types >= 6) {
-          effects.push({ type: 'consumeSelf' }, { type: 'addRandomRelic' });
+          effects.push(
+            { type: 'slots', delta: 1 },
+            { type: 'consumeSelf' },
+            { type: 'addRandomRelic' },
+          );
         }
         return effects;
       },

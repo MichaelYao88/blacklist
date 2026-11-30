@@ -3041,7 +3041,7 @@ describe('latest balance pass', () => {
     expect(FOOD_BY_ID.get('arepa')?.price).toBe(2);
     expect(FOOD_BY_ID.get('arepa')?.effects)
       .toContainEqual({ type: 'healPercent', percent: 20 });
-    expect(FOOD_BY_ID.get('plov')?.price).toBe(3);
+    expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('plov')?.effects)
       .toContainEqual({ type: 'healMissingPercent', percent: 40 });
     expect(FOOD_BY_ID.get('cheeseburger')?.effects)
@@ -3384,7 +3384,8 @@ describe('latest balance pass', () => {
   it('applies the new prices and text', () => {
     expect(ITEM_BY_ID.get('bloom')?.price).toBe(7);
     expect(ITEM_BY_ID.get('bloom')?.initial).toMatchObject({ hp: 3 });
-    expect(ITEM_BY_ID.get('contrapuntal')?.price).toBe(7);
+    expect(ITEM_BY_ID.get('contrapuntal')?.price).toBe(8);
+    expect(ITEM_BY_ID.get('contrapuntal')?.description).toContain('gain 1 item slot');
     expect(ITEM_BY_ID.get('growth-chart')?.price).toBe(8);
     expect(ITEM_BY_ID.get('growth-spurt')?.price).toBe(6);
     expect(ITEM_BY_ID.get('growth-spurt')?.description).toContain('+3 max HP');
@@ -3405,6 +3406,31 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('trailblazer')?.description).toContain('every 4 letters');
     expect(ITEM_BY_ID.get('double-blind')?.name).toBe('Yellow1');
     expect(ITEM_BY_ID.get('empty-armor')?.price).toBe(8);
+  });
+
+  it('Contrapuntal grants a slot before becoming a rare item', () => {
+    const { state } = start('contrapuntal-slot');
+    state.items.push({
+      instance: 'i-counter',
+      id: 'contrapuntal',
+      data: { _mask: 0, types: 0 },
+      equipped: true,
+    });
+    state.spells = [
+      { instance: 's-tf', id: 'time-freeze' },
+      { instance: 's-omen', id: 'omen' },
+      { instance: 's-heal', id: 'heal' },
+      { instance: 's-restore', id: 'restore' },
+      { instance: 's-imm', id: 'immunity' },
+      { instance: 's-phone', id: 'phone-friend' },
+    ];
+    const slots = state.slots;
+    let current = state;
+    for (const spell of state.spells) {
+      current = act(current, { type: 'castSpell', instance: spell.instance }).state;
+    }
+    expect(current.slots).toBe(slots + 1);
+    expect(current.items.some((item) => item.id === 'contrapuntal')).toBe(false);
   });
 
   it('Trailblazer reveals two letters and pays on the first player guess', () => {
@@ -6167,7 +6193,7 @@ describe('balance pass', () => {
     expect(FOOD_BY_ID.get('xiaolongbao')?.price).toBe(2);
     expect(FOOD_BY_ID.get('overtime-tea')?.price).toBe(2);
     expect(FOOD_BY_ID.get('taco-pizza-party')?.price).toBe(6);
-    expect(FOOD_BY_ID.get('plov')?.price).toBe(3);
+    expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('fortune-cookie')?.price).toBe(2);
     expect(ITEM_BY_ID.get('head-start')?.price).toBe(14);
     expect(ITEM_BY_ID.get('head-start')?.rarity).toBe('rare');

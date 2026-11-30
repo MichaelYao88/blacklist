@@ -41,7 +41,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel
 - **Loose Tongue**, a 12g uncommon item that lets you guess five-letter nonsense for free-form probes
 - Spells stack by type and come from food, item triggers and the shop wildcard slot
-- **Restore** clears the blacklist, refills armor, and ignores vision curses — including position curses — for the rest of the round; **Contrapuntal** turns into a random rare item if you cast all six spell types
+- **Restore** clears the blacklist, refills armor, and ignores vision curses - including position curses - for the rest of the round; **Contrapuntal** gains 1 item slot and turns into a random rare item if you cast all six spell types
 - Happenings with visible odds and persistent consequences
 - **Purge the Letter** offers two random letters: the first has a 100% chance to purge and the second has an 80% chance; you may also leave
 - Short item, spell and offer text with hover tooltips for keywords like autocast, autoguess, player guess, free guess, reveal, learn, rule out, purged, incoming damage, hit, armor, blacklist, rare item and timeout
