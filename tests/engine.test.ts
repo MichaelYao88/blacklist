@@ -2889,6 +2889,16 @@ describe('latest balance pass', () => {
     )).toBe(true);
   });
 
+  it('random autoguesses prefer words without ruled-out or purged letters', () => {
+    const { state } = start('autoguess-clean');
+    state.permanentRandomGuesses = 1;
+    state.purged = ['z', 'q', 'x', 'j'];
+    const next = nextRound(state);
+    const guess = next.state.round?.guesses.find((entry) => entry.by === 'friend');
+    expect(guess).toBeDefined();
+    expect(guess!.word.split('').some((ch) => 'zqxj'.includes(ch))).toBe(false);
+  });
+
   it('manual guesses still reject purged letters', () => {
     const { state } = start('manual-purged');
     state.purged = ['s'];

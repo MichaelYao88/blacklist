@@ -2653,9 +2653,16 @@ export function createCore(content: Content): Core {
     for (let index = 0; index < count; index++) {
       if (state.phase !== 'round') break;
       const taken = used();
-      let pool = content.nonnative.filter((word) => available(word, taken));
+      const avoided = ruledOutLetters(state, round);
+      const prefersClean = (word: string): boolean =>
+        !word.split('').some((ch) => avoided.has(ch));
+      const nonnative = content.nonnative.filter((word) => available(word, taken));
+      let pool = nonnative.filter(prefersClean);
+      if (pool.length === 0) pool = nonnative;
       if (pool.length === 0 && blocked.size === 0) {
-        pool = content.answers.filter((word) => available(word, taken));
+        const answers = content.answers.filter((word) => available(word, taken));
+        pool = answers.filter(prefersClean);
+        if (pool.length === 0) pool = answers;
       }
       if (pool.length === 0) break;
       const word = rngPick(state, pool);
