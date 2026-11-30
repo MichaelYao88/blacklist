@@ -152,7 +152,7 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     pattern: /\bPhone a Friend\b/g,
-    tip: 'Spell: he says a one- or two-word catchphrase.',
+    tip: 'Spell: he says a one-, two-, or three-word catchphrase.',
   },
   {
     pattern: /\bImmunity\b/g,

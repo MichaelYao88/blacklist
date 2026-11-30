@@ -1,58 +1,21 @@
 /** Five-letter tokens the Phone a Friend guy thinks are helpful. */
 export const FRIEND_WORDS: readonly string[] = [
-  'fatty',
-  'fatso',
-  'chubs',
-  'pzazz',
-  'xylyl',
-  'qajaq',
-  'puppy',
-  'jujus',
-  'diddy',
-  'gucci',
   'gyatt',
-  'baddy',
-  'smely',
-  'glizz',
-  'qilin',
-  'sicks',
-  'seven',
-  'youre',
   'ratio',
-  'skill',
-  'issue',
-  'grass',
-  'touch',
-  'yikes',
-  'based',
-  'copes',
-  'susss',
-  'weare',
-  'sigma',
-  'ohiio',
-  'skibz',
-  'rizzs',
-  'capin',
-  'noooo',
-  'lmaoo',
-  'bruhh',
-  'sheee',
-  'yasss',
-  'girly',
-  'dripp',
-  'slaps',
-  'vibes',
-  'poggy',
 ];
 
 /**
- * The only two-word calls the friend is allowed to make. He never pairs
- * random bucket words together, no matter how funny the result would be.
+ * The only catchphrases the friend is allowed to make. He never pairs random
+ * bucket words together, no matter how funny the result would be.
  */
-export const FRIEND_PHRASES: readonly (readonly [string, string])[] = [
+export const FRIEND_PHRASES: readonly (readonly string[])[] = [
   ['sicks', 'seven'],
   ['skill', 'issue'],
   ['touch', 'grass'],
   ['pizza', 'pzazz'],
-  ['idiot', 'moron'],
+  ['sussy', 'vibes'],
+  ['yasss', 'girly'],
+  ['based', 'sigma'],
+  ['lmaoo', 'bruhh'],
+  ['weare', 'chili', 'kirck'],
 ];

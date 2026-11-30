@@ -660,8 +660,8 @@ export interface Content {
   /** Five-letter words that are unusually hard for non-native speakers. */
   nonnative: readonly string[];
   friendWords: readonly string[];
-  /** Curated two-word catchphrases the Phone a Friend guy can deliver. */
-  friendPhrases: readonly (readonly [string, string])[];
+  /** Curated one-, two- or three-word catchphrases the Phone a Friend guy can deliver. */
+  friendPhrases: readonly (readonly string[])[];
 }
 
 export interface RunState {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { game } from '../src/game';
+import { createCore, game } from '../src/game';
 import type {
   Command,
   Effect,
@@ -1101,6 +1101,56 @@ describe('timer curses', () => {
       }
     }
     expect(seen).toBe(true);
+  });
+
+  it('calls gyatt and ratio when the friend uses single words', () => {
+    const core = createCore({
+      ...CONTENT,
+      friendWords: ['gyatt', 'ratio'],
+      friendPhrases: [],
+    });
+    const { state } = core.newRun({ seed: 'phone-singles', character: 'runner' });
+    state.spells = [{ instance: 's-phone', id: 'phone-friend' }];
+    state.round!.answer = 'zzzzz';
+    const cast = core.step(state, { type: 'castSpell', instance: 's-phone' });
+    const words = cast.events.flatMap((event) =>
+      event.type === 'guessScored' && event.by === 'friend' ? [event.word] : [],
+    );
+    expect(words.sort()).toEqual(['gyatt', 'ratio']);
+  });
+
+  it('sometimes calls the gyatt and ratio singles with the normal content', () => {
+    let seen = false;
+    for (let index = 0; index < 40 && !seen; index++) {
+      const { state } = start(`phone-real-singles-${index}`);
+      state.spells.push({ instance: 's-phone', id: 'phone-friend' });
+      state.round!.answer = 'zzzzz';
+      const cast = act(state, { type: 'castSpell', instance: 's-phone' });
+      const words = cast.events.flatMap((event) =>
+        event.type === 'guessScored' && event.by === 'friend' ? [event.word] : [],
+      );
+      if (words.includes('gyatt') || words.includes('ratio')) {
+        seen = true;
+        expect(words.every((word) => word === 'gyatt' || word === 'ratio')).toBe(true);
+      }
+    }
+    expect(seen).toBe(true);
+  });
+
+  it('can deliver the three-word weare chili kirck call', () => {
+    const core = createCore({
+      ...CONTENT,
+      friendWords: [],
+      friendPhrases: [['weare', 'chili', 'kirck']],
+    });
+    const { state } = core.newRun({ seed: 'phone-three-words', character: 'runner' });
+    state.spells = [{ instance: 's-phone', id: 'phone-friend' }];
+    state.round!.answer = 'zzzzz';
+    const cast = core.step(state, { type: 'castSpell', instance: 's-phone' });
+    const words = cast.events.flatMap((event) =>
+      event.type === 'guessScored' && event.by === 'friend' ? [event.word] : [],
+    );
+    expect(words).toEqual(['weare', 'chili', 'kirck']);
   });
 });
 
@@ -2635,9 +2685,10 @@ describe('latest balance pass', () => {
     next.state.spells = [{ instance: 's-phone', id: 'phone-friend' }];
     setAnswer(next.state, 'crane');
     const cast = act(next.state, { type: 'castSpell', instance: 's-phone' });
-    expect(cast.state.round?.guesses.filter((guess) => guess.by === 'friend')).toHaveLength(2);
+    expect(cast.state.round?.guesses.filter((guess) => guess.by === 'friend').length)
+      .toBeGreaterThanOrEqual(2);
     const solved = act(cast.state, { type: 'guess', word: 'crane' });
-    expect(solved.state.maxHp).toBe(18); // one player guess, despite two friend guesses
+    expect(solved.state.maxHp).toBe(18); // one player guess, despite multiple friend guesses
   });
 
   it('Bookend pays 2 gold for matching first and last letters', () => {
@@ -5066,8 +5117,16 @@ describe('autocast and random-guess batch', () => {
     expect(casts).toContain('phone-friend');
   });
 
-  it('adds Idiot Moron to the friend phrase list and wharf to the guess pool', () => {
-    expect(CONTENT.friendPhrases).toContainEqual(['idiot', 'moron']);
+  it('uses the new friend call list and keeps wharf in the guess pool', () => {
+    expect(CONTENT.friendWords).toEqual(['gyatt', 'ratio']);
+    expect(CONTENT.friendPhrases).not.toContainEqual(['idiot', 'moron']);
+    expect(CONTENT.friendPhrases).toEqual(expect.arrayContaining([
+      ['sussy', 'vibes'],
+      ['yasss', 'girly'],
+      ['based', 'sigma'],
+      ['lmaoo', 'bruhh'],
+      ['weare', 'chili', 'kirck'],
+    ]));
     expect(CONTENT.nonnative).toContain('wharf');
   });
 });

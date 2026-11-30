@@ -51,7 +51,7 @@ export const SPELLS: SpellDef[] = [
   defineSpell({
     id: 'phone-friend',
     name: 'Phone a Friend',
-    description: 'He says a one- or two-word catchphrase.',
+    description: 'He says a one-, two-, or three-word catchphrase.',
     price: 8,
     usable: 'round',
     cast: () => [
