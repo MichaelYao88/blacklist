@@ -138,8 +138,9 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Moon Cake** is a 25g rare unique food: autocast a free Omen at the start of every round
 - **Empty Orb** is a 7g item that autocasts a free Omen when a round starts with no spells; **Empty Phone** is the 9g Phone a Friend version that does the same
 - **Enoki** is a 4g food: +3 max HP and one autoguess next round
-- **Corn** is a 3g food: +2 max HP and learns whether C, O, R and N are in the word for the next round only
-- **Iron Ration** is a 12g rare food: +2 max armor. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon; **Taco Pizza Party** is rare
+- **Corn** is a 3g food: +2 max HP and learns whether C, O, R and N are in the word for the next two rounds
+- **Iron Ration** is a 12g rare food: +2 max armor and learns whether I, R, O and N are in the word for the next two rounds. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon; **Taco Pizza Party** is rare
+- **Gravy** is a 5g food: learns whether G, R, A, V and Y are in the word for the next two rounds, with a 5% chance to remove a random curse
 - **Golden Carrot** is a 14g rare food: vision curse trigger chances drop from 50% to 30% and from 80% to 50%. No slot
 - **Clean Slate** gives +1 max HP or +1 max armor at random when its condition triggers, once per round
 - **Double Dip** is Kase's new name; it keeps the +1 max armor and queued-answer effect

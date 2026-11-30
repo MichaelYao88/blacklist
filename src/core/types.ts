@@ -414,7 +414,7 @@ export type Effect =
   | { type: 'permanentRoundStartSpell'; spell: SpellId }
   | { type: 'permanentRoundStartWord'; word: string }
   | { type: 'queueNextRoundWord'; word: string }
-  | { type: 'queueNextRoundReveal'; letters: Letter[] }
+  | { type: 'queueNextRoundReveal'; letters: Letter[]; rounds?: number }
   | { type: 'disableVisionThisRound' }
   | { type: 'weakenVisionCurses' }
   | { type: 'friendGuesses'; count: number }
@@ -712,6 +712,8 @@ export interface RunState {
   permanentRoundStartWord?: string;
   /** Corn: letters revealed once at the start of the next round. */
   nextRoundReveals: Letter[];
+  /** Food reveals that repeat for several upcoming encounters. */
+  timedReveals?: Array<{ letters: Letter[]; rounds: number }>;
   /** King Mushroom: cap the next round's wrong-guess damage. */
   nextRoundDamageCap?: number;
   /** Pain au Chocolat: halve this many hits that armor does not soak. */

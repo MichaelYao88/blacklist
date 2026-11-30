@@ -5246,7 +5246,7 @@ describe('content and rules batch', () => {
     expect(FOOD_BY_ID.get('enoki')?.price).toBe(4);
   });
 
-  it('Corn gives +2 max HP and reveals C, O, R and N for one round', () => {
+  it('Corn gives +2 max HP and reveals C, O, R and N for two rounds', () => {
     const { state } = start('corn');
     state.phase = 'shop';
     state.gold = 10;
@@ -5254,15 +5254,76 @@ describe('content and rules batch', () => {
     const hp = state.maxHp;
     const bought = act(state, { type: 'buy', offerId: 'f0' });
     expect(bought.state.maxHp).toBe(hp + 2);
-    expect(bought.state.nextRoundReveals.sort()).toEqual(['c', 'n', 'o', 'r']);
+    expect(bought.state.nextRoundReveals).toEqual([]);
+    expect(bought.state.timedReveals).toEqual([
+      { letters: ['c', 'o', 'r', 'n'], rounds: 2 },
+    ]);
 
     const next = nextRound(bought.state);
-    expect(next.state.nextRoundReveals).toEqual([]);
     expect(Object.keys(next.state.round?.hints ?? {}).sort()).toEqual(['c', 'n', 'o', 'r']);
+    expect(next.state.timedReveals).toEqual([
+      { letters: ['c', 'o', 'r', 'n'], rounds: 1 },
+    ]);
 
-    const after = nextRound(next.state);
-    expect(after.state.round?.hints.c).toBeUndefined();
+    const second = nextRound(next.state);
+    expect(Object.keys(second.state.round?.hints ?? {}).sort()).toEqual(['c', 'n', 'o', 'r']);
+    expect(second.state.timedReveals).toEqual([]);
+
+    const third = nextRound(second.state);
+    expect(third.state.round?.hints.c).toBeUndefined();
     expect(FOOD_BY_ID.get('corn')?.price).toBe(3);
+  });
+
+  it('Iron Ration adds +2 max armor and reveals I, R, O and N for two rounds', () => {
+    const ration = FOOD_BY_ID.get('iron-ration');
+    expect(ration?.price).toBe(12);
+    expect(ration?.rarity).toBe('rare');
+    expect(ration?.effects).toContainEqual({
+      type: 'queueNextRoundReveal',
+      letters: ['i', 'r', 'o', 'n'],
+      rounds: 2,
+    });
+
+    const { state } = start('iron-ration-reveals');
+    state.phase = 'shop';
+    state.gold = 20;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'iron-ration', price: 12 }]);
+    const armor = state.maxArmor;
+    const bought = act(state, { type: 'buy', offerId: 'f0' });
+    expect(bought.state.maxArmor).toBe(armor + 2);
+    expect(bought.state.timedReveals).toEqual([
+      { letters: ['i', 'r', 'o', 'n'], rounds: 2 },
+    ]);
+
+    const next = nextRound(bought.state);
+    expect(Object.keys(next.state.round?.hints ?? {}).sort()).toEqual(['i', 'n', 'o', 'r']);
+    expect(next.state.timedReveals).toEqual([
+      { letters: ['i', 'r', 'o', 'n'], rounds: 1 },
+    ]);
+  });
+
+  it('Gravy is a 5g food that reveals G, R, A, V and Y and can remove a curse', () => {
+    const gravy = FOOD_BY_ID.get('gravy');
+    expect(gravy?.name).toBe('Gravy');
+    expect(gravy?.price).toBe(5);
+    expect(gravy?.effects).toContainEqual({
+      type: 'queueNextRoundReveal',
+      letters: ['g', 'r', 'a', 'v', 'y'],
+      rounds: 2,
+    });
+    expect(gravy?.effects).toContainEqual({ type: 'removeRandomCurse', chancePct: 5 });
+
+    const { state } = start('gravy-reveals');
+    state.phase = 'shop';
+    state.gold = 10;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'gravy', price: 5 }]);
+    const bought = act(state, { type: 'buy', offerId: 'f0' });
+    expect(bought.state.timedReveals).toEqual([
+      { letters: ['g', 'r', 'a', 'v', 'y'], rounds: 2 },
+    ]);
+
+    const next = nextRound(bought.state);
+    expect(Object.keys(next.state.round?.hints ?? {}).sort()).toEqual(['a', 'g', 'r', 'v', 'y']);
   });
 
   it('applies the new food tiers and removals', () => {

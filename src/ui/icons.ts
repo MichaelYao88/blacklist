@@ -198,6 +198,8 @@ const FOOD_ICONS: Record<string, string> = {
   'fortune-cookie': '🥠',
   enoki: '🍄',
   corn: '🌽',
+  'iron-ration': '🥫',
+  gravy: '🥣',
   'moon-cake': '🥮',
   'e-fu-noodles': '🍜',
   't-bone': '🥩',

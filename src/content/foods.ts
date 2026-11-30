@@ -172,11 +172,11 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'corn',
     name: 'Corn',
-    description: '+2 max HP. Next round: Learn whether the answer has C, O, R and N. No slot.',
+    description: '+2 max HP. Next 2 rounds: Learn whether the answer has C, O, R and N. No slot.',
     price: 3,
     effects: [
       { type: 'maxHp', delta: 2 },
-      { type: 'queueNextRoundReveal', letters: ['c', 'o', 'r', 'n'] },
+      { type: 'queueNextRoundReveal', letters: ['c', 'o', 'r', 'n'], rounds: 2 },
     ],
   }),
   defineFood({
@@ -411,10 +411,23 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'iron-ration',
     name: 'Iron Ration',
-    description: '+2 max armor. No slot.',
+    description: '+2 max armor. Next 2 rounds: Learn whether the answer has I, R, O and N. No slot.',
     price: 12,
     rarity: 'rare',
-    effects: [{ type: 'maxArmor', delta: 2 }],
+    effects: [
+      { type: 'maxArmor', delta: 2 },
+      { type: 'queueNextRoundReveal', letters: ['i', 'r', 'o', 'n'], rounds: 2 },
+    ],
+  }),
+  defineFood({
+    id: 'gravy',
+    name: 'Gravy',
+    description: 'Next 2 rounds: Learn whether the answer has G, R, A, V and Y. 5% chance to remove a random curse. No slot.',
+    price: 5,
+    effects: [
+      { type: 'queueNextRoundReveal', letters: ['g', 'r', 'a', 'v', 'y'], rounds: 2 },
+      { type: 'removeRandomCurse', chancePct: 5 },
+    ],
   }),
   defineFood({
     id: 'honey-cake',

@@ -1357,12 +1357,21 @@ export function createCore(content: Content): Core {
       case 'queueNextRoundWord':
         state.nextRoundWord = effect.word;
         break;
-      case 'queueNextRoundReveal':
+      case 'queueNextRoundReveal': {
         if (foodRevealFails(state, source)) break;
-        for (const letter of effect.letters) {
-          if (!state.nextRoundReveals.includes(letter)) state.nextRoundReveals.push(letter);
+        const rounds = Math.max(1, Math.floor(effect.rounds ?? 1));
+        if (rounds === 1) {
+          for (const letter of effect.letters) {
+            if (!state.nextRoundReveals.includes(letter)) state.nextRoundReveals.push(letter);
+          }
+        } else {
+          state.timedReveals = [
+            ...(state.timedReveals ?? []),
+            { letters: [...effect.letters], rounds },
+          ];
         }
         break;
+      }
       case 'disableVisionThisRound':
         if (state.round && !state.round.visionDisabled) {
           state.round.visionDisabled = true;
@@ -2124,15 +2133,16 @@ export function createCore(content: Content): Core {
       gauntletTotal: round.gauntletTotal,
     });
 
-    runRoundStartEffects(rt);
+    runRoundStartEffects(rt, true);
   }
 
   /**
    * Start-of-round abilities. Runs once for the first puzzle of an encounter
    * and again for each additional gauntlet puzzle. One-shot queues clear as
    * they are consumed, so they never repeat; every-round effects re-fire.
+   * Multi-round food reveals last for whole encounters, not gauntlet words.
    */
-  function runRoundStartEffects(rt: Runtime): void {
+  function runRoundStartEffects(rt: Runtime, newEncounter = false): void {
     const state = rt.state;
     const round = state.round;
     if (!round || state.phase !== 'round') return;
@@ -2153,6 +2163,19 @@ export function createCore(content: Content): Core {
       state.nextRoundReveals = [];
       for (const letter of letters) {
         hintLetter(rt, letter, round.answer.includes(letter) ? 'present' : 'absent');
+      }
+    }
+    if ((state.timedReveals ?? []).length > 0) {
+      const entries = state.timedReveals ?? [];
+      for (const entry of entries) {
+        for (const letter of entry.letters) {
+          hintLetter(rt, letter, round.answer.includes(letter) ? 'present' : 'absent');
+        }
+      }
+      if (newEncounter) {
+        state.timedReveals = entries
+          .map((entry) => ({ ...entry, rounds: entry.rounds - 1 }))
+          .filter((entry) => entry.rounds > 0);
       }
     }
     if (state.pendingAbsent > 0) {
@@ -4769,6 +4792,7 @@ export function createCore(content: Content): Core {
       permanentRandomGuesses: 0,
       permanentRoundStartSpells: [],
       nextRoundReveals: [],
+      timedReveals: [],
       curses: [],
       seenCurses: [],
       upgradedCommonCurses: [],
@@ -4910,6 +4934,7 @@ export function createCore(content: Content): Core {
       if (typeof state.permanentRandomGuesses !== 'number') state.permanentRandomGuesses = 0;
       if (!Array.isArray(state.permanentRoundStartSpells)) state.permanentRoundStartSpells = [];
       if (!Array.isArray(state.nextRoundReveals)) state.nextRoundReveals = [];
+      if (!Array.isArray(state.timedReveals)) state.timedReveals = [];
       if (!Array.isArray(state.firstGuesses)) state.firstGuesses = state.blacklist.slice();
       if (typeof state.level !== 'number') {
         state.level = state.nodes[state.nodeIndex]?.level ?? 1;
