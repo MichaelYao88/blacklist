@@ -1956,6 +1956,15 @@ describe('new item and event batch', () => {
     expect(patched.state.hp).toBe(15);
   });
 
+  it('says player guess on items that ignore autoguesses', () => {
+    for (const id of [
+      'hat-trick', 'brace', 'bloom', 'patch-kit', 'growth-spurt',
+      'double-blind', 'green1', 'detour', 'palindrome', 'crisis-15',
+    ]) {
+      expect(ITEM_BY_ID.get(id)?.description, id).toContain('player guess');
+    }
+  });
+
   it('Hearty Stew grants one or two casts of Heal', () => {
     for (const seed of ['stew-a', 'stew-b', 'stew-c', 'stew-d', 'stew-e', 'stew-f']) {
       const { state } = start(seed);

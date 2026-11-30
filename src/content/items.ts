@@ -364,9 +364,9 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'hat-trick',
     name: 'Hat Trick',
-    description: 'Solve in 3 guesses: gain 1 gold. +2 more gold each time this triggers.',
+    description: 'Solve in 3 player guesses: gain 1 gold. +2 more gold each time this triggers.',
     dynamicDescription: (data) =>
-      `Solve in 3 guesses: gain ${data.gold ?? 1} gold. +2 more gold each time this triggers.`,
+      `Solve in 3 player guesses: gain ${data.gold ?? 1} gold. +2 more gold each time this triggers.`,
     price: 9,
     kind: 'gear',
     initial: { gold: 1 },
@@ -383,7 +383,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'brace',
     name: 'Brace',
-    description: 'Solve in 3 guesses: +1 max armor.',
+    description: 'Solve in 3 player guesses: +1 max armor.',
     price: 6,
     kind: 'gear',
     on: {
@@ -393,9 +393,9 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'bloom',
     name: 'Bloom',
-    description: 'Solve in 3 guesses: +3 max HP. +1 more each time.',
+    description: 'Solve in 3 player guesses: +3 max HP. +1 more each time.',
     dynamicDescription: (data) =>
-      `Solve in 3 guesses: +${data.hp ?? 3} max HP. +1 more each time.`,
+      `Solve in 3 player guesses: +${data.hp ?? 3} max HP. +1 more each time.`,
     price: 7,
     kind: 'gear',
     initial: { hp: 3 },
@@ -412,7 +412,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'patch-kit',
     name: 'Patch Kit',
-    description: 'Solve in 3 guesses: heal 30% of max HP +1.',
+    description: 'Solve in 3 player guesses: heal 30% of max HP +1.',
     price: 10,
     kind: 'gear',
     on: {
@@ -1368,7 +1368,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'double-blind',
     name: 'Yellow1',
-    description: 'Once per round: a guess with exactly one yellow and no green autoguesses a random word.',
+    description: 'Once per round: a player guess with exactly one yellow and no green autoguesses a random word.',
     price: 14,
     kind: 'gear',
     rarity: 'rare',
@@ -1389,7 +1389,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'green1',
     name: 'Green1',
-    description: 'Once per round: a guess with exactly one green and no yellow autoguesses a random word.',
+    description: 'Once per round: a player guess with exactly one green and no yellow autoguesses a random word.',
     price: 14,
     kind: 'gear',
     rarity: 'uncommon',
@@ -1594,7 +1594,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'detour',
     name: 'Detour',
-    description: 'Once per round: a guess sharing no letters with the previous guess autoguesses a random word.',
+    description: 'Once per round: a player guess sharing no letters with the previous guess autoguesses a random word.',
     price: 10,
     kind: 'gear',
     initial: { used: 0 },
@@ -1652,7 +1652,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'palindrome',
     name: 'Palindrome',
-    description: 'Once per round: a guess whose first and last letters match autoguesses a random word.',
+    description: 'Once per round: a player guess whose first and last letters match autoguesses a random word.',
     price: 10,
     kind: 'gear',
     rarity: 'rare',
@@ -1672,7 +1672,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'crisis-15',
     name: 'Oasis 15',
-    description: 'Guess a word ending in IS: autoguess a random word.',
+    description: 'A player guess ending in IS: autoguess a random word.',
     price: 5,
     kind: 'gear',
     on: {
@@ -1785,7 +1785,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'growth-spurt',
     name: 'Growth Spurt',
-    description: 'Solve in 4 guesses or fewer: +3 max HP.',
+    description: 'Solve in 4 player guesses or fewer: +3 max HP.',
     price: 6,
     kind: 'gear',
     on: {

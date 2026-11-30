@@ -55,10 +55,10 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - 103 items (89 shop items + 12 rare items + 2 character-only items), 6 spells, 81 foods and 34 happenings
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
-- **Hat Trick** is a common item: solve in 3 guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
+- **Hat Trick** is a common item: solve in 3 player guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
 - **Field Kit** Rules Out exactly 4 letters guaranteed not in the word; **Doggy Bag** Rules Out 2 and queues another for the next 2 rounds after every food
 - Letter foods cover A, B, C, D, E, F, G, H, I, J, K, L, O, P, Q, T, U, W, X, and Y+N; every letter food is rare, unique, and stops appearing once all its letters are permanently revealed. A-Steak and B-Fsteak reveal whether their letter is in the answer
-- New solve rewards: **Brace** (6g, +1 max armor), **Bloom** (+5 max HP, +1 per trigger), **Patch Kit** (heal 30% of max HP +1)
+- New solve rewards (3 player guesses or fewer): **Brace** (6g, +1 max armor), **Bloom** (+5 max HP, +1 per trigger), **Patch Kit** (heal 30% of max HP +1)
 - **Four-Leaf Clover** has a 20% chance of a random spell when you eat or cast
 - **Nest Egg** pays 3 gold whenever a shop opens
 - **Frozen Durian** grants +1 Time Freeze every 3 foods eaten or solves
@@ -96,7 +96,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Mending Plate** is a rare item: +1 max armor per 8 HP healed
 - **Heartstone** is a 15g rare item: autocast a free Heal at the start of every round
 - **Necronomicon** is a rare item: use it during a fight to lose 13% of your max HP for a random gift. It can only be used once per round, and it grows stronger as you feed it: fed thresholds unlock at 0, 13, 39, 79, 129, 189 and 259 max HP paid. Whisper and Twin Whispers autoguess Mythos words such as RYLEH, CTHUL and DAGON. If you stay silent for 66 seconds in a fight, the book sometimes whispers a clue and takes 6% of your max HP.
-- **Growth Spurt** gives +3 max HP when you solve in 4 guesses or fewer
+- **Growth Spurt** gives +3 max HP when you solve in 4 player guesses or fewer
 - **Growth Chart** is an 8g item: every 3 max HP gained grants +1 Time Freeze, at most once per max HP gain
 - **Midas Touch** has a 30% chance to double every gold gain
 - **Oracle Skull** is a 12g uncommon item: every heal autocasts a free Omen
@@ -132,7 +132,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **X Marks** is an 8g uncommon item: a player guess with X grants +1 gold and +1 max armor
 - **Trailblazer** is a 7g item: round start reveals 2 letters, and the first player guess pays 1 gold for every 4 letters revealed
 - **Onion**, **Beets** and **Chard**, **Empty Mouth**, **Empty Orb**, **Empty Phone**, **Detour**, **Dark Echo**, **Black Eye**, **Palindrome**, **Oasis 15**, **Shellshock**, **Echo Chamber**, **Panic Button**, and **Wild Magic** are the new autoguess/autocast items
-- **Detour** is a 10g item that autoguesses once per round after a guess sharing no letters with the previous guess
+- **Detour** is a 10g item that autoguesses once per round after a player guess sharing no letters with the previous guess
 - **Black Eye** is an 8g item: a hit that deals HP damage has an 80% chance to autoguess a random word; **Thorn Crown** is a 14g item with an 80% chance to autocast a free random spell instead
 - **Turtle Shell** is an 8g item that reduces every hit armor does not soak by 40%; **Pain au Chocolat** is a 14g rare unique food that halves only the first such hit
 - **Second Skin** is a 9g uncommon item: the first time armor hits 0 each round, restore half your max armor
