@@ -302,7 +302,7 @@ export const CURSES: CurseDef[] = [
     art: 'gauntlet',
     tags: ['body'],
     rarity: 'uncommon',
-    maxStacks: Infinity,
+    maxStacks: 2,
     armorRefillMult: 0.5,
   }),
   defineCurse({

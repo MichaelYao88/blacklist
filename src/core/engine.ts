@@ -45,6 +45,7 @@ import { itemHasTag, itemTags } from './itemTags';
 
 const VERSION = 6;
 const WORD_LENGTH = 5;
+const MAX_GUESSES = 20;
 export const MAX_LEVEL = 40;
 export const HAPPENING_CHANCE = 42;
 const MINIBOSS_LEVEL = 23;
@@ -2704,6 +2705,7 @@ export function createCore(content: Content): Core {
     if (by === 'player' && round.lockedSpells.length > 0) round.lockedSpells = [];
     round.guesses.push(guess);
     const solved = word === round.answer;
+    const reachedGuessLimit = !solved && round.guesses.length >= MAX_GUESSES;
 
     const mark = rt.events.length;
     rt.pendingFree = false;
@@ -2747,6 +2749,14 @@ export function createCore(content: Content): Core {
       });
     }
     rt.events.push(...hookEvents);
+    // An item's onGuessScored autoguess may have already solved the puzzle.
+    if (state.phase !== 'round') return;
+    if (reachedGuessLimit) {
+      emit(rt, {
+        type: 'message',
+        text: 'Guess limit reached. The round is solved.',
+      });
+    }
 
     // Remember the first guess of every round even before The List exists, so
     // taking the curse can seed the blacklist with all previous rounds. The
@@ -2759,8 +2769,9 @@ export function createCore(content: Content): Core {
     if (isOver(state)) return;
 
     // A correct guess never hurts you. A wrong paid guess takes the fixed
-    // encounter hit plus any curse scaling from eligible letters.
-    if (!solved && !guess.free && by === 'player') {
+    // encounter hit plus any curse scaling from eligible letters. The 20th
+    // guess solves the round before it can deal damage.
+    if (!solved && !reachedGuessLimit && !guess.free && by === 'player') {
       const boss = round.boss ? bossById.get(round.boss) : undefined;
       if (!boss?.noGuessDamage) {
         round.paidGuesses++;
@@ -2780,13 +2791,13 @@ export function createCore(content: Content): Core {
     }
 
     if (isOver(state)) return;
-    if (!solved && round.guesses.length >= damageSafeGuesses(state)) {
+    if (!solved && !reachedGuessLimit && round.guesses.length >= damageSafeGuesses(state)) {
       const nextMultiplier = guessDamageMultiplier(state, round, true);
       if (nextMultiplier > 1) {
         emit(rt, { type: 'damageMultiplier', multiplier: nextMultiplier });
       }
     }
-    if (solved) handleSolved(rt);
+    if (solved || reachedGuessLimit) handleSolved(rt);
   }
 
   // ── reward / shop / happening ────────────────────────────────────────────

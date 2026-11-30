@@ -645,6 +645,12 @@ describe('damage and curses', () => {
     expect(chosen.state.curses).toContainEqual({ id: 'wasting', stacks: 1 });
   });
 
+  it('caps Weak Plate at two stacks without changing its description', () => {
+    const weakPlate = CURSE_BY_ID.get('weak-plate');
+    expect(weakPlate?.maxStacks).toBe(2);
+    expect(weakPlate?.description).toBe('Armor refills at half strength per stack.');
+  });
+
   it('raises base damage by 1.3 per curse stack, rounded down', () => {
     const { state } = start('curse-damage');
     state.curses.push({ id: 'censor', stacks: 1 });
@@ -6024,6 +6030,39 @@ describe('damage doubling and slots', () => {
       current = result.state;
     }
     expect(damages).toEqual([3, 3, 3, 3, 3, 6, 9, 12, 15]);
+  });
+
+  it('solves the round on the 20th guess without taking damage', () => {
+    const { state } = start('guess-limit');
+    setAnswer(state, 'crane');
+    state.round!.baseDamage = 3;
+    state.round!.freeLeft = 0;
+    state.armor = 0;
+    state.maxArmor = 0;
+    state.hp = 1_000;
+    state.maxHp = 1_000;
+
+    const words = [
+      'slate', 'brick', 'plumb', 'chunk', 'vamps', 'fizzy', 'jumpy', 'waltz',
+      'jumbo', 'pious', 'tiger', 'mango', 'lemon', 'berry', 'adieu', 'pride',
+      'crony', 'climb', 'spent', 'trace',
+    ];
+    let current = state;
+    for (const word of words.slice(0, 19)) {
+      current = act(current, { type: 'guess', word }).state;
+    }
+    expect(current.phase).toBe('round');
+    expect(current.round?.guesses).toHaveLength(19);
+
+    const hpBefore = current.hp;
+    const capped = act(current, { type: 'guess', word: words[19] });
+    expect(capped.state.phase).toBe('summary');
+    expect(capped.state.summary?.outcome).toBe('solved');
+    expect(capped.state.summary?.guesses).toBe(20);
+    expect(capped.state.hp).toBe(hpBefore);
+    expect(capped.events.some(
+      (event) => event.type === 'message' && event.text.includes('Guess limit'),
+    )).toBe(true);
   });
 
   it('keeps remaining free guesses when the safe guess limit is reached', () => {
