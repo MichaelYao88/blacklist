@@ -1116,7 +1116,8 @@ describe('timer curses', () => {
     const words = cast.events.flatMap((event) =>
       event.type === 'guessScored' && event.by === 'friend' ? [event.word] : [],
     );
-    expect(words.sort()).toEqual(['gyatt', 'ratio']);
+    expect(words).toHaveLength(1);
+    expect(['gyatt', 'ratio']).toContain(words[0]);
   });
 
   it('sometimes calls the gyatt and ratio singles with the normal content', () => {
@@ -1131,7 +1132,8 @@ describe('timer curses', () => {
       );
       if (words.includes('gyatt') || words.includes('ratio')) {
         seen = true;
-        expect(words.every((word) => word === 'gyatt' || word === 'ratio')).toBe(true);
+        expect(words).toHaveLength(1);
+        expect(['gyatt', 'ratio']).toContain(words[0]);
       }
     }
     expect(seen).toBe(true);
@@ -2686,7 +2688,7 @@ describe('latest balance pass', () => {
     setAnswer(next.state, 'crane');
     const cast = act(next.state, { type: 'castSpell', instance: 's-phone' });
     expect(cast.state.round?.guesses.filter((guess) => guess.by === 'friend').length)
-      .toBeGreaterThanOrEqual(2);
+      .toBeGreaterThanOrEqual(1);
     const solved = act(cast.state, { type: 'guess', word: 'crane' });
     expect(solved.state.maxHp).toBe(18); // one player guess, despite multiple friend guesses
   });

@@ -2575,8 +2575,7 @@ export function createCore(content: Content): Core {
 
     // A catchphrase only ever delivers one of the friend's curated lines. He
     // never improvises a pair from the random word bucket. Phrase calls can be
-    // two or three words; a singles call spends the available guesses on the
-    // short list instead.
+    // two or three words; a singles call is one guess from the short list.
     if (count >= 2) {
       const taken = used();
       const phrases = content.friendPhrases.filter(
@@ -2585,10 +2584,14 @@ export function createCore(content: Content): Core {
       const singles = content.friendWords.filter((word) => available(word, taken));
       // Keep single words in the mix. The old code always returned a phrase
       // whenever three phrases were available, so the single-word list was
-      // never reached. Only take the singles route when it can fill the call.
+      // never reached.
       const useSingles = singles.length > 0
-        && (phrases.length === 0 || (singles.length >= count && rngChance(state, 40)));
-      if (!useSingles && phrases.length > 0) {
+        && (phrases.length === 0 || rngChance(state, 40));
+      if (useSingles) {
+        scorePlayerGuess(rt, rngPick(state, singles), 'friend');
+        return;
+      }
+      if (phrases.length > 0) {
         const phrase = rngPick(state, phrases);
         if (phrase.length === 2 && phrase[0] === 'pizza' && phrase[1] === 'pzazz') {
           emit(rt, { type: 'friendSaid', text: 'Pizza Pzazz 🍕✨' });
