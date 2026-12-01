@@ -142,6 +142,15 @@ describe('cursed run setup', () => {
     expect(soldier.maxArmor).toBe(7);
     expect(soldier.gold).toBe(12);
 
+    const shotcaller = game.newRun({ seed: 'preset-shotcaller', character: 'shotcaller' }).state;
+    expect(shotcaller.character).toBe('shotcaller');
+    expect(shotcaller.maxHp).toBe(6);
+    expect(shotcaller.maxArmor).toBe(1);
+    expect(shotcaller.armor).toBe(1);
+    expect(shotcaller.gold).toBe(0);
+    expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
+    expect(shotcaller.curses).toEqual([{ id: 'short-fuse', stacks: 3 }]);
+
     const pathfinder = game.newRun({ seed: 'preset-pathfinder', character: 'pathfinder' }).state;
     expect(pathfinder.character).toBe('pathfinder');
     expect(pathfinder.maxHp).toBe(21);
@@ -149,6 +158,7 @@ describe('cursed run setup', () => {
     expect(pathfinder.armor).toBe(3);
     expect(pathfinder.gold).toBe(9);
     expect(pathfinder.items.some((item) => item.id === 'head-start' && item.equipped)).toBe(true);
+    expect(pathfinder.items.some((item) => item.id === 'long-fuse' && item.equipped)).toBe(true);
     expect(pathfinder.curses.some((curse) => curse.id === 'the-list')).toBe(true);
 
     const necro = game.newRun({ seed: 'preset-necro', character: 'necromancer' }).state;
@@ -3748,6 +3758,7 @@ describe('latest balance pass', () => {
     for (const [id, price] of Object.entries(prices)) {
       expect(ITEM_BY_ID.get(id)?.price, id).toBe(price);
     }
+    expect(ITEM_BY_ID.get('x-marks')?.rarity).toBe('rare');
   });
 
   it('Mending Plate starts with no armor bonus and pays per 8 HP healed', () => {
@@ -5547,7 +5558,7 @@ describe('relic uniqueness', () => {
     .map((item) => item.id);
 
   it('never offers a relic already in the player inventory', () => {
-    expect(relicIds).toHaveLength(14);
+    expect(relicIds).toHaveLength(15);
     let sawOtherRelic = false;
     for (let index = 0; index < 60; index++) {
       const { state } = start(`relic-owned-${index}`);

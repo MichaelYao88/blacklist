@@ -7,6 +7,8 @@ const ITEM_ICONS: Record<string, string> = {
   'patch-kit': '🩹',
   'four-leaf-clover': '🍀',
   'doggy-bag': '🐶',
+  curseblade: '🗡️',
+  'long-fuse': '🧨',
   'head-start': '🏃',
   encore: '🔁',
   scattershot: '🎯',

@@ -40,6 +40,7 @@ import type {
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
+import { chooseCursebladeWord } from './curseblade';
 import { ASCENSION_MAX, ascensionExtraCurseCounts } from './ascension';
 import { itemHasTag, itemTags } from './itemTags';
 
@@ -228,13 +229,20 @@ export function createCore(content: Content): Core {
       0,
     );
 
-  const damageRampEarly = (state: RunState): number =>
-    curseDefs(state).reduce((sum, entry) => {
+  const damageRampEarly = (state: RunState): number => {
+    const curseRamp = curseDefs(state).reduce((sum, entry) => {
       const first = entry.def.damageRampEarly ?? 0;
       if (first === 0) return sum;
       const perExtra = entry.def.damageRampEarlyPerStack ?? first;
       return sum + first + Math.max(0, entry.stacks - 1) * perExtra;
     }, 0);
+    const itemRamp = state.items.reduce((sum, item) => {
+      const def = itemById.get(item.id);
+      if (!def || item.equipped === false) return sum;
+      return sum + (def.damageRampEarly ?? 0);
+    }, 0);
+    return curseRamp + itemRamp;
+  };
 
   /** Guesses made before the damage multiplier starts. */
   const damageSafeGuesses = (state: RunState): number =>
@@ -1331,6 +1339,26 @@ export function createCore(content: Content): Core {
         if (effect.chancePct !== undefined && !rngChance(state, effect.chancePct)) break;
         playRandomGuesses(rt, effect.count, effect.excludeLetters);
         break;
+      case 'curseblade': {
+        const round = state.round;
+        if (!round || state.phase !== 'round') break;
+        if (autoguessFails(state)) {
+          emit(rt, { type: 'message', text: 'Triggerless swallows the autoguess.' });
+          break;
+        }
+        const word = chooseCursebladeWord({
+          answers: content.answers,
+          valid: content.valid,
+          answer: round.answer,
+          excluded: new Set([
+            ...state.blacklist,
+            ...round.guesses.map((guess) => guess.word),
+          ]),
+          pick: (items) => rngPick(state, [...items]),
+        });
+        if (word) scorePlayerGuess(rt, word, 'friend');
+        break;
+      }
       case 'queueRandomGuesses':
         state.nextRoundRandomGuesses += effect.count;
         break;

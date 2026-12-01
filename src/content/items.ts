@@ -52,6 +52,8 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'waste-basket': ['gold', 'spell'],
   'field-kit': ['vision'],
   'doggy-bag': ['vision', 'food'],
+  'curseblade': ['guess', 'curse'],
+  'long-fuse': ['guess'],
   'pen-club': ['guess', 'gold'],
   'trailblazer': ['guess', 'gold', 'vision'],
   'bulwark': ['armor', 'spell'],
@@ -818,7 +820,7 @@ export const ITEMS: ItemDef[] = [
     description: 'A player guess with X: +1 gold and +1 max armor.',
     price: 10,
     kind: 'gear',
-    rarity: 'uncommon',
+    rarity: 'rare',
     on: {
       onGuessScored: (_ctx, p) =>
         p.guess.by === 'player' && p.guess.word.includes('x')
@@ -1065,6 +1067,31 @@ export const ITEMS: ItemDef[] = [
       onRoundStart: () => [{ type: 'revealAbsent', count: 2 }],
       onEat: () => [{ type: 'pendingAbsent', count: 1, rounds: 2 }],
     },
+  }),
+  defineItem({
+    id: 'curseblade',
+    name: 'Curseblade',
+    description: 'Round start: autoguess a word that leaves only one possible answer, preferring the farthest. If none exists, autoguess a low-scoring word.',
+    price: 0,
+    kind: 'gear',
+    unique: true,
+    noSpawn: true,
+    sellValue: () => 0,
+    on: {
+      onRoundStart: () => [{ type: 'curseblade' }],
+    },
+  }),
+  defineItem({
+    id: 'long-fuse',
+    name: 'Long Fuse',
+    description: 'The damage multiplier starts 1 guess later.',
+    price: 0,
+    kind: 'gear',
+    rarity: 'uncommon',
+    unique: true,
+    noSpawn: true,
+    sellValue: () => 0,
+    damageRampEarly: -1,
   }),
   defineItem({
     id: 'pen-club',

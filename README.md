@@ -53,7 +53,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Rarity uses cumulative floors: 40% pulls from rare, uncommon or common, 45% pulls from uncommon or common, and 15% pulls from common only. If a tier is empty, it falls back to the entire pool
 - Rare items you currently own will not appear again in shops or rewards. They are ordinary item finds, no longer boss-only rewards
 - Defeat reveals the answer you missed (all of them, on bosses)
-- 102 items (88 shop items + 12 rare items + 2 character-only items), 6 spells, 81 foods and 34 happenings
+- 104 items (87 shop items + 13 rare items + 4 character-only items), 6 spells, 81 foods and 34 happenings
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
 - **Hat Trick** is a common item: solve in 3 player guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
@@ -127,10 +127,12 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Ballast** is a 10g uncommon item: every autoguess grants +3 max HP
 - **Ultra Instinct** is a 23g rare item: every autoguess grants +1 armor; **Muscle Memory** is a 14g uncommon item: every autoguess or overheal grants +2 max HP
 - **Firebreak** and **Phoenix Ashes** are The Phoenix's character-only items. Firebreak reduces damage by 1 for each green or yellow letter in the current guess. Phoenix Ashes heals to full and pays 2 gold for each trigger whenever The Phoenix solves at exactly 1 HP
+- **Curseblade** is The Shotcaller's character-only item: round start autoguesses a word whose own feedback leaves only one possible answer, preferring the farthest such word. If no one-word clue exists, it uses the full accepted dictionary and picks the lowest 3/1/0 score above 1
+- **Long Fuse** is an uncommon character-only item: the damage multiplier starts 1 guess later
 - **H&P** is an 11g uncommon item: any guess with H or P grants +1 max HP and heals 1
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
 - **Gilded** is a 9g uncommon item: a player guess with G grants +1 gold
-- **X Marks** is a 10g uncommon item: a player guess with X grants +1 gold and +1 max armor
+- **X Marks** is a 10g rare item: a player guess with X grants +1 gold and +1 max armor
 - **Trailblazer** is a 7g item: round start reveals 2 letters, and the first player guess pays 1 gold for every 4 letters revealed
 - **Onion**, **Beets** and **Chard**, **Empty Mouth**, **Empty Orb**, **Empty Phone**, **Detour**, **Dark Echo**, **Black Eye**, **Palindrome**, **Oasis 15**, **Shellshock**, **Echo Chamber**, **Panic Button**, and **Wild Magic** are the new autoguess/autocast items
 - **Detour** is a 10g item that autoguesses once per round after a player guess sharing no letters with the previous guess
@@ -224,7 +226,8 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 ## Characters
 
 - **The Soldier** is the default: 15 HP, 7 armor, 12 gold, the **Evil Parrot**, and no starting curses.
-- **The Pathfinder** unlocks when The Soldier reaches the first curse screen. They start with **Head Start**, **The List** curse, 21 HP, 3 armor and 9 gold.
+- **The Shotcaller** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **Short Fuse ×3**, 6 HP, 1 armor and 0 gold.
+- **The Pathfinder** unlocks after making **5 player guesses in under a minute**. They start with **Head Start**, **Long Fuse**, **The List** curse, 21 HP, 3 armor and 9 gold.
 - **The Purgamist** unlocks after purging **6 letters** across any runs. They start with the **Purgamanual** glossary, a **Travel Inkwell**, a **Soapstone**, the **Without the D** curse, 18 HP, 4 armor and 17 gold. Resting at an inn purges a random letter; the Soapstone is consumed to purge a letter of your choice. They no longer start with free purges.
 - **The Necromancer** unlocks after buying the **Necronomicon** once from a shop. They start with the **Necronomicon**, **The Sleeper** curse, 31 HP, 4 armor and 16 gold.
 - **The Gourmand** unlocks after eating 3 **Double Cheeseburgers** across any runs. They start with **Potluck**, the **Evil Parrot**, **Porcupine's Dilemma** curse, **Shop Upgrade** already eaten, 25 HP, 5 armor and 6 gold.
@@ -234,11 +237,11 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 11 HP, 6 armor and 10 gold.
-- Once any character is unlocked, the title screen shows all nine character cards in a 3-by-3 desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
+- Once any character is unlocked, the title screen shows all ten character cards in a 5-by-2 desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Sprites
 
-The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Zerie](https://zerie.itch.io/tiny-rpg-character-asset-pack), used under the pack's free asset license. The Pathfinder (Maze Runner) uses the **Sci-Fi Hero** pack by [Printer Not Found](https://printer-not-found.itch.io/sci-fi-hero) (CC0). The Necromancer is from [CreativeKind's Necromancer (Free)](https://creativekind.itch.io/necromancer-free), and the Farmer is from [Kettoman's free farmer base pack](https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations). The Purgamist uses the **Kitsune** sprite and the Gourmand uses the **Karasu** (Tengu) sprite from **Free Yokai Pixel Sprite Sheets** by [Free Game Assets / CraftPix](https://free-game-assets.itch.io/free-yokai-pixel-sprite-sheets), used under the pack's free asset license. The Empty Armor uses the silver knight from [Fantasy Knight](https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character) by aamatniekss, and The Phoenix uses the [Evil Wizard](https://luizmelo.itch.io/evil-wizard) pack by LuizMelo (CC0). The Werewolf uses the dark blue non-default variant from [Free Werewolf Sprite Sheets](https://free-game-assets.itch.io/free-werewolf-sprite-sheets-pixel-art) by Free Game Assets / CraftPix under its free asset license. The character assets are included only as part of this game and may not be extracted or redistributed as standalone assets.
+The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Zerie](https://zerie.itch.io/tiny-rpg-character-asset-pack), used under the pack's free asset license. The Pathfinder (Maze Runner) uses the **Sci-Fi Hero** pack by [Printer Not Found](https://printer-not-found.itch.io/sci-fi-hero) (CC0). The Necromancer is from [CreativeKind's Necromancer (Free)](https://creativekind.itch.io/necromancer-free), and the Farmer is from [Kettoman's free farmer base pack](https://kettoman.itch.io/free-pixel-character-base-pack-32x32-top-down-farmer-animations). The Purgamist uses the **Kitsune** sprite and the Gourmand uses the **Karasu** (Tengu) sprite from **Free Yokai Pixel Sprite Sheets** by [Free Game Assets / CraftPix](https://free-game-assets.itch.io/free-yokai-pixel-sprite-sheets), used under the pack's free asset license. The Empty Armor uses the silver knight from [Fantasy Knight](https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character) by aamatniekss, The Phoenix uses the [Evil Wizard](https://luizmelo.itch.io/evil-wizard) pack by LuizMelo (CC0), and The Shotcaller uses the [FemaleKnight](https://retsuto.itch.io/femaleknight) pack by Retsuto under its free asset license. The Werewolf uses the dark blue non-default variant from [Free Werewolf Sprite Sheets](https://free-game-assets.itch.io/free-werewolf-sprite-sheets-pixel-art) by Free Game Assets / CraftPix under its free asset license. The character assets are included only as part of this game and may not be extracted or redistributed as standalone assets.
 
 ---
 

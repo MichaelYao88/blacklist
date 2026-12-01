@@ -409,6 +409,7 @@ export type Effect =
   | { type: 'removeRandomSpell' }
   | { type: 'castSpell'; spell: SpellId | 'random'; chancePct?: number }
   | { type: 'randomGuesses'; count: number; chancePct?: number; excludeLetters?: string }
+  | { type: 'curseblade' }
   | { type: 'queueRandomGuesses'; count: number }
   | { type: 'permanentRandomGuesses'; count: number }
   | { type: 'permanentRoundStartSpell'; spell: SpellId }
@@ -548,6 +549,8 @@ export interface ItemDef {
   /** Activated abilities only work during a fight. */
   useOnlyInRound?: boolean;
   modifyDamage?: (ctx: ItemCtx, amount: number) => number;
+  /** Positive values start the damage multiplier earlier; negative values delay it. */
+  damageRampEarly?: number;
   /** Multiplies hits that armor does not soak at all (for example, 0.5). */
   unarmoredHitMultiplier?: number;
   sellValue?: (ctx: ItemCtx) => number;

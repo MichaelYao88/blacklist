@@ -2363,8 +2363,14 @@ button {
 
 .character-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .character-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 620px) {
@@ -3452,6 +3458,16 @@ button {
   animation: sprite-attack 800ms steps(7) 1 both;
 }
 
+.character-sprite.shotcaller {
+  background-size: 600% 100%;
+  animation: sprite-walk 1000ms steps(5) infinite;
+}
+
+.character-sprite.shotcaller.attacking {
+  background-size: 600% 100%;
+  animation: sprite-attack 800ms steps(5) 1 both;
+}
+
 .character-sprite.werewolf.attacking {
   background-size: 600% 100%;
   animation: sprite-attack 800ms steps(5) 1 both;
@@ -3496,6 +3512,11 @@ button {
 .character-sprite.phoenix.dead {
   background-size: 500% 100%;
   animation: sprite-death 700ms steps(4) 1 both;
+}
+
+.character-sprite.shotcaller.dead {
+  background-size: 400% 100%;
+  animation: sprite-death 700ms steps(3) 1 both;
 }
 
 .character-sprite.werewolf.dead {

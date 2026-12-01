@@ -115,7 +115,7 @@ export function possibleWords(
  * How far a word is from the answer: shared letters first, then greens.
  * Shared letters count duplicate copies only as often as the answer has them.
  */
-function distanceFromAnswer(word: string, answer: string): { shared: number; greens: number } {
+export function distanceFromAnswer(word: string, answer: string): { shared: number; greens: number } {
   const remaining: Record<string, number> = {};
   for (const letter of answer) {
     remaining[letter] = (remaining[letter] ?? 0) + 1;

@@ -82,6 +82,10 @@ import phoenixWalk from '../assets/sprites/phoenix-walk.png';
 import phoenixAttack from '../assets/sprites/phoenix-attack.png';
 import phoenixDeath from '../assets/sprites/phoenix-death.png';
 import phoenixPortrait from '../assets/sprites/phoenix-portrait.png';
+import shotcallerWalk from '../assets/sprites/shotcaller-walk.png';
+import shotcallerAttack from '../assets/sprites/shotcaller-attack.png';
+import shotcallerDeath from '../assets/sprites/shotcaller-death.png';
+import shotcallerPortrait from '../assets/sprites/shotcaller-portrait.png';
 import werewolfWalk from '../assets/sprites/werewolf-walk.png';
 import werewolfAttack from '../assets/sprites/werewolf-attack.png';
 import werewolfDeath from '../assets/sprites/werewolf-death.png';
@@ -145,6 +149,11 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
     walk: phoenixWalk, attack: phoenixAttack, death: phoenixDeath, portrait: phoenixPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
     deathFrames: 5, deathSteps: 4, aspect: 1, width: 1,
+  },
+  shotcaller: {
+    walk: shotcallerWalk, attack: shotcallerAttack, death: shotcallerDeath, portrait: shotcallerPortrait,
+    walkFrames: 6, walkSteps: 5, attackFrames: 6, attackSteps: 5,
+    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1,
   },
   werewolf: {
     walk: werewolfWalk, attack: werewolfAttack, death: werewolfDeath, portrait: werewolfPortrait,
@@ -996,9 +1005,21 @@ function processEvents(events: GameEvent[]): void {
   for (const event of events) {
     logGameEvent(event);
     const character = host.current?.character ?? 'runner';
-    if (event.type === 'curseOffered' && character === 'runner' && unlockCharacter('pathfinder')) {
-      queueCharacterUnlock('pathfinder');
+    if (event.type === 'curseOffered' && character === 'runner' && unlockCharacter('shotcaller')) {
+      queueCharacterUnlock('shotcaller');
       sfx.play('win');
+    }
+    if (event.type === 'guessScored' && event.by === 'player') {
+      const round = host.current?.round;
+      if (
+        round
+        && round.playerGuesses >= 5
+        && round.elapsedMs < 60_000
+        && unlockCharacter('pathfinder')
+      ) {
+        queueCharacterUnlock('pathfinder');
+        sfx.play('win');
+      }
     }
     if (event.type === 'offerBought') {
       const count = recordPurchase(event.def);
@@ -1387,9 +1408,9 @@ function resumeRun(): void {
   if (
     resumedView?.phase.kind === 'curse'
     && resumedView.character === 'runner'
-    && unlockCharacter('pathfinder')
+    && unlockCharacter('shotcaller')
   ) {
-    queueCharacterUnlock('pathfinder');
+    queueCharacterUnlock('shotcaller');
     sfx.play('win');
   }
   screen = 'run';
