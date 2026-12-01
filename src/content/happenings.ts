@@ -1,6 +1,8 @@
 import { defineHappening, type HappeningDef } from '../core/types';
+import { INTRO_EVENTS, PERSONAL_EVENTS } from './story';
+import { MEETING_EVENTS } from './meetings';
 
-export const HAPPENINGS: HappeningDef[] = [
+const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'scavenger',
     name: 'The Scavenger',
@@ -977,5 +979,13 @@ export const HAPPENINGS: HappeningDef[] = [
     ],
   }),
 ];
+
+export const STORY_HAPPENINGS: HappeningDef[] = [
+  ...INTRO_EVENTS,
+  ...PERSONAL_EVENTS,
+  ...MEETING_EVENTS,
+];
+
+export const HAPPENINGS: HappeningDef[] = [...NORMAL_HAPPENINGS, ...STORY_HAPPENINGS];
 
 export const HAPPENING_BY_ID = new Map(HAPPENINGS.map((h) => [h.id, h]));

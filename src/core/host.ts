@@ -1,4 +1,4 @@
-import type { Command, Core, GameEvent, RunState, RunView } from './types';
+import type { Command, Core, GameEvent, RunState, RunView, StorySeed } from './types';
 
 /**
  * Storage is injected so the host stays platform-agnostic.
@@ -39,8 +39,8 @@ export class CoreHost {
   }
 
   /** Start a fresh run, replacing any active save. */
-  start(seed: string, ascension = 0, character = 'runner', simpleWords = false, simpleWordsSecret = false): GameEvent[] {
-    const result = this.core.newRun({ seed, ascension, character, simpleWords, simpleWordsSecret });
+  start(seed: string, ascension = 0, character = 'runner', simpleWords = false, simpleWordsSecret = false, story?: StorySeed): GameEvent[] {
+    const result = this.core.newRun({ seed, ascension, character, simpleWords, simpleWordsSecret, story });
     this.state = result.state;
     this.store.save(this.core.serialize(result.state));
     return result.events;

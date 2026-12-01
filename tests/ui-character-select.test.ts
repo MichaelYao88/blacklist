@@ -23,7 +23,7 @@ describe('character select', () => {
         'The Curseblade',
         'The Pathfinder',
         'The Purgamist',
-        'The Necromancer',
+        'The Acolyte',
         'The Gourmand',
         'The Farmer',
         'The Empty Armor',

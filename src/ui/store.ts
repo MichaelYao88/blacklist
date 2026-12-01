@@ -1,6 +1,7 @@
 import type { SaveStore } from '../core/host';
-import type { RunStats } from '../core/types';
+import type { RunStats, StorySeed } from '../core/types';
 import { ASCENSION_MAX } from '../core/ascension';
+import { STORY_CHARACTERS } from '../content/story';
 
 const RUN_KEY = 'blacklist.run.v1';
 const META_KEY = 'blacklist.meta.v1';
@@ -64,6 +65,12 @@ export interface Meta {
   curseCounts: Record<string, number>;
   /** Lore items brought to the Mysterious Room, across all runs. */
   mysteriousCounts: Record<string, number>;
+  /** Personal story ids seen per character. */
+  storyPersonal: Record<string, string[]>;
+  /** Character meeting ids seen across the account. */
+  storyMeetings: string[];
+  /** The finale option chosen per character, used by the Mysterious Room. */
+  storyFinaleChoices: Record<string, string>;
   totalPlayMs: number;
   totalSolveMs: number;
   totalSolves: number;
@@ -96,6 +103,9 @@ const DEFAULT_META: Meta = {
   itemCounts: {},
   curseCounts: {},
   mysteriousCounts: { 'red-amulet': 0, 'silver-key': 0, 'nonsensical-map': 0 },
+  storyPersonal: {},
+  storyMeetings: [],
+  storyFinaleChoices: {},
   totalPlayMs: 0,
   totalSolveMs: 0,
   totalSolves: 0,
@@ -249,6 +259,25 @@ export function readMeta(): Meta {
           Number((parsed.mysteriousCounts as Record<string, unknown> | undefined)?.[id]) || 0,
         ]),
       ),
+      storyPersonal: (() => {
+        const raw = parsed.storyPersonal;
+        if (!raw || typeof raw !== 'object') return {};
+        const out: Record<string, string[]> = {};
+        for (const [character, ids] of Object.entries(raw)) {
+          if (!Array.isArray(ids)) continue;
+          out[character] = [...new Set(ids.filter((id): id is string => typeof id === 'string'))];
+        }
+        return out;
+      })(),
+      storyMeetings: Array.isArray(parsed.storyMeetings)
+        ? [...new Set(parsed.storyMeetings.filter((id): id is string => typeof id === 'string'))]
+        : [],
+      storyFinaleChoices: parsed.storyFinaleChoices && typeof parsed.storyFinaleChoices === 'object'
+        ? Object.fromEntries(
+            Object.entries(parsed.storyFinaleChoices)
+              .filter(([, value]) => typeof value === 'string'),
+          )
+        : {},
       totalPlayMs: Number(parsed.totalPlayMs) || 0,
       totalSolveMs: Number(parsed.totalSolveMs) || 0,
       totalSolves: Number(parsed.totalSolves) || 0,
@@ -258,7 +287,7 @@ export function readMeta(): Meta {
       totalDamage: Number(parsed.totalDamage) || 0,
     };
   } catch {
-    return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts } };
+    return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyMeetings: [], storyFinaleChoices: {} };
   }
 }
 
@@ -297,6 +326,68 @@ export function recordSimpleWordsAsk(): void {
 export function recordStart(): void {
   const meta = readMeta();
   meta.runs += 1;
+  writeMeta(meta);
+}
+
+const SESSION_INTRO_KEY = 'blacklist.session.intros.v1';
+
+function readSessionIntros(): string[] {
+  try {
+    const raw = sessionStorage.getItem(SESSION_INTRO_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeSessionIntros(ids: string[]): void {
+  try {
+    sessionStorage.setItem(SESSION_INTRO_KEY, JSON.stringify([...new Set(ids)]));
+  } catch {
+    // Ignore.
+  }
+}
+
+export function hasSeenIntroThisSession(character: string): boolean {
+  return readSessionIntros().includes(character);
+}
+
+export function markIntroSeenThisSession(character: string): void {
+  writeSessionIntros([...readSessionIntros(), character]);
+}
+
+/** Build the story seed for a fresh run. Undefined for characters without a story yet. */
+export function storySeedFor(character: string, intro?: string): StorySeed | undefined {
+  if (!STORY_CHARACTERS.includes(character)) return undefined;
+  const meta = readMeta();
+  return {
+    seenPersonal: meta.storyPersonal[character] ?? [],
+    seenMeetings: meta.storyMeetings,
+    intro,
+  };
+}
+
+export function recordStoryPersonal(character: string, id: string): void {
+  const meta = readMeta();
+  const seen = new Set(meta.storyPersonal[character] ?? []);
+  seen.add(id);
+  meta.storyPersonal[character] = [...seen];
+  writeMeta(meta);
+}
+
+export function recordStoryMeeting(id: string): void {
+  const meta = readMeta();
+  meta.storyMeetings = [...new Set([...meta.storyMeetings, id])];
+  writeMeta(meta);
+}
+
+export function recordStoryFinale(character: string, optionId: string): void {
+  const meta = readMeta();
+  meta.storyFinaleChoices[character] = optionId;
   writeMeta(meta);
 }
 

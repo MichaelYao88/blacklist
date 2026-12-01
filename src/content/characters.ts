@@ -53,9 +53,9 @@ export const CHARACTERS: CharacterDef[] = [
   }),
   defineCharacter({
     id: 'necromancer',
-    name: 'The Necromancer',
+    name: 'The Acolyte',
     tagline: 'Keep feeding the book.',
-    description: 'A deep health pool, light armor, and a book that keeps taking.',
+    description: 'A devotee of the erased name. A deep health pool, light armor, and a book that keeps taking.',
     maxHp: 31,
     armor: 4,
     startingGold: 16,

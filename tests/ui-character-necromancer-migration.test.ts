@@ -16,9 +16,9 @@ describe('Necromancer unlock migration', () => {
     root = document.getElementById('app') as HTMLElement;
   });
 
-  it('unlocks The Necromancer from an existing purchase', () => {
+  it('unlocks The Acolyte from an existing purchase', () => {
     expect(readMeta().characters).toContain('necromancer');
     expect(root.querySelector<HTMLElement>('.unlock-overlay')?.textContent)
-      .toContain('The Necromancer');
+      .toContain('The Acolyte');
   });
 });

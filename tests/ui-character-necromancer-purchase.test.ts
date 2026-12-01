@@ -32,13 +32,13 @@ describe('Necromancer unlock purchases', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('unlocks The Necromancer on the first Necronomicon purchase', () => {
+  it('unlocks The Acolyte on the first Necronomicon purchase', () => {
     root.querySelector<HTMLElement>('[data-action="buy"][data-id="o0"]')!.click();
     expect(readMeta().purchases.necronomicon).toBe(1);
     expect(readMeta().characters).toContain('necromancer');
 
     const overlay = root.querySelector<HTMLElement>('.unlock-overlay');
-    expect(overlay?.textContent).toContain('The Necromancer');
+    expect(overlay?.textContent).toContain('The Acolyte');
     expect(overlay?.textContent).toContain('Keep feeding the book.');
   });
 });

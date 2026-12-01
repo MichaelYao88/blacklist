@@ -36,6 +36,7 @@ import type {
   Command,
   HookName,
   HookPayloads,
+  StorySeed,
 } from './types';
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
@@ -3410,29 +3411,37 @@ export function createCore(content: Content): Core {
     const rareFoodsAvailable = content.foods.filter(
       (food) => food.rarity === 'rare' && foodAvailable(state, food),
     );
-    const pool = content.happenings.filter(
-      (happening) => (happening.requiresCurseCount ?? 0) <= state.curses.length
-        && (!happening.requiresClock || hasClock(state))
-        && (happening.id !== 'forbidden-feast' || rareFoodsAvailable.length > 0)
-        && (happening.id !== 'flesh-market' || state.maxHp > 1 || state.maxArmor > 0)
-        && (happening.id !== 'peddlers-table'
-          || content.items
-            .filter((item) => itemHasTag(item, 'lore'))
-            .some((item) => !state.items.some((owned) => owned.id === item.id)))
-        && (happening.id !== 'unredaction' || state.purged.length >= 2),
-    );
-    if (pool.length === 0) {
-      advanceNode(rt);
-      return;
-    }
-    const totalWeight = pool.reduce((sum, happening) => sum + (happening.weight ?? 1), 0);
-    let roll = rngNext(state) * totalWeight;
-    let def = pool[pool.length - 1];
-    for (const happening of pool) {
-      roll -= happening.weight ?? 1;
-      if (roll <= 0) {
-        def = happening;
-        break;
+    const storyId = state.nodes[state.nodeIndex]?.storyId;
+    const forced = storyId ? happeningById.get(storyId) : undefined;
+    let def: HappeningDef;
+    if (forced) {
+      def = forced;
+    } else {
+      const pool = content.happenings.filter(
+        (happening) => !happening.story
+          && (happening.requiresCurseCount ?? 0) <= state.curses.length
+          && (!happening.requiresClock || hasClock(state))
+          && (happening.id !== 'forbidden-feast' || rareFoodsAvailable.length > 0)
+          && (happening.id !== 'flesh-market' || state.maxHp > 1 || state.maxArmor > 0)
+          && (happening.id !== 'peddlers-table'
+            || content.items
+              .filter((item) => itemHasTag(item, 'lore'))
+              .some((item) => !state.items.some((owned) => owned.id === item.id)))
+          && (happening.id !== 'unredaction' || state.purged.length >= 2),
+      );
+      if (pool.length === 0) {
+        advanceNode(rt);
+        return;
+      }
+      const totalWeight = pool.reduce((sum, happening) => sum + (happening.weight ?? 1), 0);
+      let roll = rngNext(state) * totalWeight;
+      def = pool[pool.length - 1];
+      for (const happening of pool) {
+        roll -= happening.weight ?? 1;
+        if (roll <= 0) {
+          def = happening;
+          break;
+        }
       }
     }
     const letterEvent = def.id === 'purge-the-letter';
@@ -3862,6 +3871,10 @@ export function createCore(content: Content): Core {
     applyEffects(rt, outcome.effects, { kind: 'happening', happening: def.id });
     // Some options start a battle and leave the happening phase entirely.
     if (state.phase !== 'happening') return;
+    if (def.story && state.story && !state.story.seen.includes(def.id)) {
+      state.story.seen.push(def.id);
+      if (def.story.kind === 'meeting') state.story.metThisRun = true;
+    }
     happening.resolved = {
       option: option.id,
       success,
@@ -4771,6 +4784,32 @@ export function createCore(content: Content): Core {
       nodes.push({ kind: 'round', level });
       if (rngChance(state, HAPPENING_CHANCE)) nodes.push({ kind: 'happening', level });
     };
+    const seen = new Set(state.story?.seen ?? []);
+    const nextPersonal = (() => {
+      if (!state.story) return undefined;
+      for (let chapter = 1; chapter <= 5; chapter++) {
+        if (chapter > state.ascension) return undefined;
+        const id = `story-${state.character}-a${chapter}`;
+        if (seen.has(id)) continue;
+        return content.happenings.find(
+          (happening) => happening.id === id && happening.story?.kind === 'personal',
+        );
+      }
+      return undefined;
+    })();
+    const nextMeeting = (() => {
+      if (!state.story || state.story.metThisRun) return undefined;
+      const eligible = content.happenings.filter(
+        (happening) => happening.story?.kind === 'meeting'
+          && happening.story.pair?.includes(state.character)
+          && !seen.has(happening.id),
+      );
+      if (eligible.length === 0) return undefined;
+      return rngChance(state, 50) ? rngPick(state, eligible) : undefined;
+    })();
+    if (state.story?.intro && happeningById.has(state.story.intro)) {
+      nodes.push({ kind: 'happening', level: 0, storyId: state.story.intro });
+    }
 
     // Every fight, shop and curse is its own floor. Events are inserted after
     // fights but share the fight's floor number, so they do not advance it.
@@ -4794,6 +4833,13 @@ export function createCore(content: Content): Core {
         if (kind === 'round') {
           if (level === MINIBOSS_LEVEL) {
             nodes.push({ kind: 'boss', level, boss: 'miniboss' });
+          } else if (level === 3 && nextPersonal) {
+            nodes.push({ kind: 'round', level });
+            nodes.push({ kind: 'happening', level, storyId: nextPersonal.id });
+          } else if (level === 11 && nextMeeting) {
+            nodes.push({ kind: 'round', level });
+            nodes.push({ kind: 'happening', level, storyId: nextMeeting.id });
+            if (state.story) state.story.metThisRun = true;
           } else {
             addRound(level);
           }
@@ -4817,7 +4863,7 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
@@ -4826,6 +4872,17 @@ export function createCore(content: Content): Core {
       ?? content.characters[0];
     const maxHp = character.maxHp;
     const startArmor = character.armor;
+    const story = opts.story
+      ? {
+          enabled: true,
+          seen: [
+            ...(opts.story.seenPersonal ?? []),
+            ...(opts.story.seenMeetings ?? []),
+          ],
+          intro: opts.story.intro,
+          metThisRun: false,
+        }
+      : undefined;
     const state: RunState = {
       version: VERSION,
       seed,
@@ -4835,6 +4892,7 @@ export function createCore(content: Content): Core {
       ascension,
       simpleWords,
       simpleWordsSecret,
+      story,
       nodes: [],
       nodeIndex: 0,
       level: 1,
@@ -5011,6 +5069,7 @@ export function createCore(content: Content): Core {
       if (typeof state.permanentRandomGuesses !== 'number') state.permanentRandomGuesses = 0;
       if (!Array.isArray(state.permanentRoundStartSpells)) state.permanentRoundStartSpells = [];
       if (!Array.isArray(state.nextRoundReveals)) state.nextRoundReveals = [];
+      if (state.story && !Array.isArray(state.story.seen)) state.story.seen = [];
       if (!Array.isArray(state.timedReveals)) state.timedReveals = [];
       if (!Array.isArray(state.firstGuesses)) state.firstGuesses = state.blacklist.slice();
       if (typeof state.level !== 'number') {

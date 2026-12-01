@@ -103,6 +103,8 @@ export interface RunNode {
   /** Level shown in the HUD. Curse floors share the same counter. */
   level?: number;
   boss?: BossId;
+  /** A scripted story happening to open instead of a random one. */
+  storyId?: HappeningId;
 }
 
 export interface ItemInstance {
@@ -629,6 +631,20 @@ export interface HappeningOutcomeDef {
   text: string;
   effects: Effect[];
 }
+export type StoryKind = 'intro' | 'personal' | 'meeting';
+export interface StoryEventMeta {
+  kind: StoryKind;
+  /** The character whose story this belongs to. For meetings this is the pair owner. */
+  character: CharacterId;
+  /** Ascension chapter number for personal events. */
+  chapter?: number;
+  /** The pair for a meeting, in alphabetical id order. */
+  pair?: [CharacterId, CharacterId];
+  /** The NPC shown on the right side of a story card. */
+  speaker?: CharacterId;
+  /** A second character shown on the left when the player is not in `pair`. */
+  partner?: CharacterId;
+}
 export interface HappeningOptionDef {
   id: string;
   label: string;
@@ -649,6 +665,16 @@ export interface HappeningDef {
   requiresClock?: boolean;
   weight?: number;
   options: HappeningOptionDef[];
+  /** Scripted story event metadata. Story events never enter the random pool. */
+  story?: StoryEventMeta;
+}
+export interface StorySeed {
+  /** Personal story ids already seen for this character. */
+  seenPersonal?: string[];
+  /** Meeting ids already seen across the account. */
+  seenMeetings?: string[];
+  /** Floor 0 intro happening, chosen by the host. */
+  intro?: HappeningId;
 }
 
 export interface Content {
@@ -762,6 +788,16 @@ export interface RunState {
   mysteriousBrought?: ItemId[];
   /** True once this run has counted its Mysterious Room visit. */
   mysteriousCounted?: boolean;
+  /** Scripted story progress for this run. */
+  story?: {
+    enabled: boolean;
+    /** Personal and meeting story ids seen in this run. */
+    seen: string[];
+    /** Floor 0 intro happening id, when one is queued. */
+    intro?: HappeningId;
+    /** True once a meeting has been injected this run. */
+    metThisRun?: boolean;
+  };
   pendingCurseRemoval: number;
   phase: PhaseKind;
   bossIntro?: { boss: BossId };
@@ -1059,7 +1095,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;

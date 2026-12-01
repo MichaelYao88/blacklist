@@ -24,7 +24,8 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryFinale, recordStoryMeeting, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { STORY_CHARACTERS } from '../content/story';
 import {
   trackBossReached,
   trackEventChoice,
@@ -1114,6 +1115,19 @@ function processEvents(events: GameEvent[]): void {
     if (event.type === 'happeningResolved') {
       notify(event.text, event.success ? 'good' : 'bad');
       const happeningView = host.view();
+      const story = HAPPENING_BY_ID.get(event.happening)?.story;
+      if (story) {
+        const storyCharacter = host.current?.character ?? 'runner';
+        if (story.kind === 'meeting') {
+          recordStoryMeeting(event.happening);
+        } else if (story.kind === 'personal') {
+          recordStoryPersonal(storyCharacter, event.happening);
+        }
+        if (story.kind === 'intro') markIntroSeenThisSession(storyCharacter);
+        if (story.kind === 'personal' && story.chapter === 5) {
+          recordStoryFinale(storyCharacter, event.option);
+        }
+      }
       trackEventChoice({
         runNumber: readMeta().runs,
         happening: event.happening,
@@ -1366,7 +1380,11 @@ function startNewRun(preferredCharacter?: string): void {
   const chosen = preferredCharacter ?? selectedCharacter;
   const character = unlocked.includes(chosen) ? chosen : 'runner';
   selectedCharacter = character;
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret);
+  const intro = firstRun || hasSeenIntroThisSession(character)
+    ? undefined
+    : `intro-${character}`;
+  const story = storySeedFor(character, intro);
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story);
   music.beginRun();
   recordStart();
   trackRunStarted({
@@ -2662,6 +2680,13 @@ function renderTitle(): string {
         ${simpleWordsPicker}
       </div>`
     : '';
+  const storyChapters = STORY_CHARACTERS.includes(selectedCharacter)
+    ? (meta.storyPersonal[selectedCharacter] ?? [])
+        .filter((id) => id.startsWith(`story-${selectedCharacter}-a`)).length
+    : 0;
+  const storyProgress = STORY_CHARACTERS.includes(selectedCharacter)
+    ? `<p class="story-progress">${storyChapters >= 5 ? 'SEARCH COMPLETE' : `SEARCH ${storyChapters} / 5`}${meta.storyMeetings.length > 0 ? ` · ${meta.storyMeetings.length} / 45 MEETINGS` : ''}</p>`
+    : '';
 
   return `
   <div class="title-screen ${titleSplashDone ? 'loaded' : 'splash'}">
@@ -2686,6 +2711,7 @@ function renderTitle(): string {
       </div>
       ${titleOptions}
       ${characterPicker}
+      ${storyProgress}
       ${metaLine}
     </div>
     <p class="title-foot">BLACKLIST · v0.1 · a pure-core word roguelike</p>
@@ -3397,8 +3423,72 @@ function renderMysteriousRail(view: RunView): string {
   </aside>`;
 }
 
+const FINALE_ROOM_LINES: Record<string, Record<string, string>> = {
+  runner: {
+    carve: 'A name is written on the wall in fresh ink. It was not there before.',
+    burn: 'The room smells of ash. Something is missing, and it is not you.',
+  },
+  shotcaller: {
+    finish: 'The omega mark is gone. The room ticks once, then stops.',
+    break: 'A broken blade rests on the shelf. The clock above it is still.',
+  },
+  pathfinder: {
+    finish: 'A route is drawn on the floor. It ends at a door that was not there before.',
+    leave: 'The room is full of torn paper. None of it has a destination.',
+  },
+  purgamist: {
+    restore: 'The alphabet on the wall has one more letter than it did yesterday.',
+    erase: 'The room is very quiet. Every word feels one letter short.',
+  },
+  necromancer: {
+    feed: 'The book is closed. A name is pressed between the pages.',
+    close: 'The book is cold. The margin is blank.',
+  },
+  gourmand: {
+    finish: 'The table is set for one. The plate is warm.',
+    leave: 'The table is empty. The smell stays.',
+  },
+  farmer: {
+    plant: 'A green row crosses the floor. It was not there before.',
+    release: 'The floor is bare. The soil smells like rain.',
+  },
+  'empty-armor': {
+    open: 'The visor is open. Something inside is breathing.',
+    seal: 'The visor is sealed. The room is one body emptier.',
+  },
+  werewolf: {
+    wolf: 'The room smells like the pack. The moon is under the floor.',
+    human: 'A human handprint is on the wall. It is yours.',
+  },
+  phoenix: {
+    rise: 'The room is warm. A feather of ash drifts down.',
+    ash: 'The room is cool. A pile of ash holds a shape.',
+  },
+};
+
+const ROOM_ITEM_AFFINITY: Record<string, { item: string; line: string }> = {
+  runner: { item: 'red-amulet', line: 'The amulet is warm. It remembers the gate.' },
+  shotcaller: { item: 'silver-key', line: 'The key fits a door the blade made.' },
+  pathfinder: { item: 'nonsensical-map', line: 'The map is in your handwriting. It always was.' },
+  purgamist: { item: 'nonsensical-map', line: 'The map is missing a letter. So is the room.' },
+  necromancer: { item: 'red-amulet', line: 'The amulet stirs. The book turns a page by itself.' },
+  gourmand: { item: 'red-amulet', line: 'The amulet smells like the first dish.' },
+  farmer: { item: 'nonsensical-map', line: 'The map’s rows are planted in the floor.' },
+  'empty-armor': { item: 'silver-key', line: 'The key is the right size for the visor.' },
+  werewolf: { item: 'red-amulet', line: 'The amulet beats like a heart under the floor.' },
+  phoenix: { item: 'silver-key', line: 'The key is warm. It has been burned before.' },
+};
+
 function renderMysteriousRoom(): string {
-  const counts = readMeta().mysteriousCounts;
+  const meta = readMeta();
+  const counts = meta.mysteriousCounts;
+  const character = host.current?.character ?? 'runner';
+  const choice = meta.storyFinaleChoices[character];
+  const finaleLine = choice ? FINALE_ROOM_LINES[character]?.[choice] : undefined;
+  const affinity = ROOM_ITEM_AFFINITY[character];
+  const brought = host.current?.loreBrought ?? {};
+  const itemLine = affinity && brought[affinity.item] ? affinity.line : undefined;
+  const sprite = `<i class="character-sprite mysterious-sprite ${characterPortraitClass(character)}" style="${spriteStyle(characterSprite(character))}" aria-hidden="true"></i>`;
   const items = MYSTERIOUS_ITEMS.map((id) => {
     const name = ITEM_BY_ID.get(id)?.name ?? id;
     const count = counts[id] ?? 0;
@@ -3410,7 +3500,10 @@ function renderMysteriousRoom(): string {
   return `<div class="phase-card mysterious-room">
     <p class="panel-kicker">MYSTERIOUS ROOM</p>
     <p class="muted mysterious-intro">You enter a strangely familiar room... Have you been here before?</p>
+    <div class="mysterious-sprite-wrap">${sprite}</div>
     <div class="mysterious-items">${items}</div>
+    ${finaleLine ? `<p class="mysterious-story">${escapeHtml(finaleLine)}</p>` : ''}
+    ${itemLine ? `<p class="mysterious-item-line">${escapeHtml(itemLine)}</p>` : ''}
     <button class="btn primary big" data-action="claim-victory">CLAIM VICTORY</button>
   </div>`;
 }
@@ -4096,6 +4189,55 @@ function happeningPreviews(
 function renderHappening(phase: Extract<PhaseView, { kind: 'happening' }>): string {
   const def = HAPPENING_BY_ID.get(phase.happening);
   const resolved = phase.resolved;
+  if (def?.story) {
+    const story = def.story;
+    const player = host.current?.character;
+    const pair = story.pair;
+    let left = story.character;
+    let right = story.speaker && story.speaker !== left ? story.speaker : story.partner;
+    if (pair) {
+      left = player && pair.includes(player) ? player : pair[0];
+      right = pair[0] === left ? pair[1] : pair[0];
+    }
+    const leftName = CHARACTER_BY_ID.get(left)?.name ?? left;
+    const rightName = right ? CHARACTER_BY_ID.get(right)?.name ?? right : '';
+    const sprite = (id: string | undefined): string => id
+      ? `<i class="character-sprite story-sprite ${characterPortraitClass(id)}" style="${spriteStyle(characterSprite(id))}" aria-hidden="true"></i>`
+      : '';
+    const kicker = story.kind === 'meeting'
+      ? 'AN ENCOUNTER'
+      : story.kind === 'intro'
+        ? 'BEFORE THE FIRST FLOOR'
+        : `CHAPTER ${story.chapter ?? ''}`;
+    return `
+    <div class="phase-card happening story ${story.kind}">
+      <p class="panel-kicker">${kicker}</p>
+      <h2>${escapeHtml(def.name)}</h2>
+      <div class="story-stage ${right ? 'two' : ''}">
+        <div class="story-figure">
+          <span class="story-name">${escapeHtml(leftName)}</span>
+          ${sprite(left)}
+        </div>
+        ${right ? `<div class="story-figure right">
+          <span class="story-name">${escapeHtml(rightName)}</span>
+          ${sprite(right)}
+        </div>` : ''}
+      </div>
+      <p class="story-dialogue">${glossaryText(def.description)}</p>
+      ${resolved
+        ? `<div class="resolution ${resolved.success ? 'good' : 'bad'}">${escapeHtml(resolved.text)}</div><button class="btn primary big" data-action="continue">CONTINUE →</button>`
+        : `<div class="option-list story-options">
+          ${phase.options.map((option) => `
+            <article class="happening-option story-option">
+              <div>
+                <b>${escapeHtml(option.label)}</b>
+                <p>${glossaryText(option.description)}</p>
+              </div>
+              <button class="btn" data-action="choose" data-id="${escapeHtml(option.id)}">${story.kind === 'intro' ? 'BEGIN' : 'CHOOSE'}</button>
+            </article>`).join('')}
+        </div>`}
+    </div>`;
+  }
   return `
   <div class="phase-card happening">
     <p class="panel-kicker">AN INTERRUPTION</p>
