@@ -120,7 +120,7 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
   maze: {
     walk: mazeWalk, attack: mazeAttack, death: mazeDeath, portrait: mazePortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 5, attackSteps: 4,
-    deathFrames: 4, deathSteps: 3, aspect: 4 / 3, width: 1.55,
+    deathFrames: 4, deathSteps: 3, aspect: 4 / 3, width: 1.8,
   },
   necromancer: {
     walk: necroWalk, attack: necroAttack, death: necroDeath, portrait: necroPortrait,
@@ -3396,7 +3396,7 @@ function renderBattleRail(view: RunView, bossId?: string): string {
                   class="character-sprite orc ${orcDead ? 'dead' : enemyAttacking ? 'attacking' : ''}"
                   role="img"
                   aria-label="The Orc"
-                  style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:130%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
+                  style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
                 ></i>`
               : enemySprite(bossId)}
           </div>

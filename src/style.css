@@ -3483,7 +3483,11 @@ button {
 }
 
 .character-sprite.maze {
-  aspect-ratio: 4 / 3;
+  --sprite-y: 100%;
+  aspect-ratio: 40 / 21;
+  align-self: end;
+  background-size: 800% 143%;
+  background-position: 0 100%;
 }
 
 .character-sprite.farmer {
@@ -3492,7 +3496,19 @@ button {
 }
 
 .character-sprite.orc {
+  --sprite-y: 100%;
+  aspect-ratio: 10 / 9;
+  background-size: 800% 111%;
+  background-position: 0 100%;
   transform: scaleX(-1);
+}
+
+.character-sprite.orc.attacking {
+  background-size: 600% 111%;
+}
+
+.character-sprite.orc.dead {
+  background-size: 400% 111%;
 }
 
 .character-sprite.attacking {
@@ -3503,7 +3519,7 @@ button {
 }
 
 .character-sprite.maze.attacking {
-  background-size: 500% 100%;
+  background-size: 500% 143%;
   animation: sprite-attack 800ms steps(4) 1 both;
 }
 
@@ -3560,10 +3576,10 @@ button {
 
 @keyframes sprite-walk {
   from {
-    background-position: 0 0;
+    background-position: 0 var(--sprite-y, 0);
   }
   to {
-    background-position: 100% 0;
+    background-position: 100% var(--sprite-y, 0);
   }
 }
 
@@ -3609,21 +3625,26 @@ button {
   animation: sprite-death 700ms steps(1) 1 both;
 }
 
+.character-sprite.maze.dead {
+  background-size: 400% 143%;
+  animation: sprite-death 700ms steps(3) 1 both;
+}
+
 @keyframes sprite-death {
   from {
-    background-position: 0 0;
+    background-position: 0 var(--sprite-y, 0);
   }
   to {
-    background-position: 100% 0;
+    background-position: 100% var(--sprite-y, 0);
   }
 }
 
 @keyframes sprite-attack {
   from {
-    background-position: 0 0;
+    background-position: 0 var(--sprite-y, 0);
   }
   to {
-    background-position: 100% 0;
+    background-position: 100% var(--sprite-y, 0);
   }
 }
 
