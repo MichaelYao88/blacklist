@@ -327,7 +327,6 @@ export const CURSES: CurseDef[] = [
     rarity: 'uncommon',
     maxStacks: Infinity,
     healMult: 0.5,
-    noSpawn: true,
   }),
   defineCurse({
     id: 'tight-slots',

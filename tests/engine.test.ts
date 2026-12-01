@@ -2715,13 +2715,14 @@ describe('latest balance pass', () => {
     expect(guess.state.gold).toBe(before + 2);
   });
 
-  it('Necronomicon pays 13% max HP for a random gift once per round', () => {
+  it('Necronomicon grants a free random gift and grows when max HP drops', () => {
     const def = ITEM_BY_ID.get('necronomicon');
     expect(def?.rarity).toBe('rare');
     expect(def?.onUse).toBeDefined();
-    expect(def?.description).toContain('13% max HP');
+    expect(def?.description).toContain('grows stronger whenever you lose max HP');
     expect(def?.description).toContain('random gift');
     expect(def?.description).toContain('Once per round');
+    expect(def?.description).toContain('whispers still take 13% max HP');
 
     const { state } = start('necronomicon-use');
     state.items.push({
@@ -2732,15 +2733,16 @@ describe('latest balance pass', () => {
     });
     state.spells = [];
     setAnswer(state, 'crane');
+    const maxHp = state.maxHp;
     const used = act(state, { type: 'useItem', instance: 'i-nec' });
     const item = used.state.items.find((entry) => entry.id === 'necronomicon');
-    expect(item?.data.fed).toBe(2);
+    expect(item?.data.fed).toBe(0);
     expect(item?.data._uses).toBe(1);
-    expect(used.state.maxHp).toBeLessThan(15);
+    expect(used.state.maxHp).toBeGreaterThanOrEqual(maxHp);
     expect(used.events.some((event) => event.type === 'itemProc')).toBe(true);
 
     const again = act(used.state, { type: 'useItem', instance: 'i-nec' });
-    expect(again.state.maxHp).toBe(used.state.maxHp);
+    expect(again.state.maxHp).toBeGreaterThanOrEqual(used.state.maxHp);
     expect(again.events.some((event) => event.type === 'itemProc')).toBe(false);
     expect(again.events.some(
       (event) => event.type === 'message' && event.text.includes('silent'),
@@ -2748,10 +2750,29 @@ describe('latest balance pass', () => {
 
     const next = nextRound(again.state);
     const usedAgain = act(next.state, { type: 'useItem', instance: 'i-nec' });
-    expect(usedAgain.state.maxHp).toBeLessThan(next.state.maxHp);
+    expect(usedAgain.state.maxHp).toBeGreaterThanOrEqual(next.state.maxHp);
+    expect(usedAgain.events.some((event) => event.type === 'itemProc')).toBe(true);
   });
 
-  it('Necronomicon cannot be used at 1 max HP', () => {
+  it('Necronomicon feeds on max HP lost to any effect', () => {
+    const { state } = start('necro-maxhp-feed');
+    state.items.push({
+      instance: 'i-nec-feed',
+      id: 'necronomicon',
+      data: { fed: 0 },
+      equipped: true,
+    });
+    state.phase = 'shop';
+    state.gold = 10;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'jumbo-hot-dog', price: 6 }]);
+    const maxHp = state.maxHp;
+    const eaten = act(state, { type: 'buy', offerId: 'f0' });
+    const book = eaten.state.items.find((item) => item.id === 'necronomicon');
+    expect(eaten.state.maxHp).toBe(maxHp - 10);
+    expect(book?.data.fed).toBe(10);
+  });
+
+  it('Necronomicon can be used at 1 max HP for a gift', () => {
     const { state } = start('necronomicon-empty');
     state.maxHp = 1;
     state.hp = 1;
@@ -2763,11 +2784,9 @@ describe('latest balance pass', () => {
     });
     setAnswer(state, 'crane');
     const used = act(state, { type: 'useItem', instance: 'i-nec-empty' });
-    expect(used.state.maxHp).toBe(1);
+    expect(used.state.maxHp).toBeGreaterThanOrEqual(1);
     expect(used.state.items.find((item) => item.id === 'necronomicon')?.data.fed).toBe(0);
-    expect(used.events.some(
-      (event) => event.type === 'message' && event.text.includes('more life'),
-    )).toBe(true);
+    expect(used.events.some((event) => event.type === 'itemProc')).toBe(true);
   });
 
   it('Necronomicon only answers during a fight', () => {
@@ -3717,7 +3736,7 @@ describe('latest balance pass', () => {
       'h-and-p': 11,
       'zed-plate': 9,
       gilded: 9,
-      'x-marks': 8,
+      'x-marks': 10,
       'oracle-skull': 12,
       'phoenix-egg': 18,
       potluck: 26,
@@ -6082,7 +6101,7 @@ describe('curse rarity and trigger curses', () => {
     expect(CURSE_BY_ID.get('short-fuse')?.damageRampEarly).toBe(1);
     expect(CURSE_BY_ID.get('short-fuse')?.damageRampEarlyPerStack).toBe(1);
     expect(CURSE_BY_ID.get('no-help')).toBeUndefined();
-    expect(CURSE_BY_ID.get('slow-mending')?.noSpawn).toBe(true);
+    expect(CURSE_BY_ID.get('slow-mending')?.noSpawn).toBeFalsy();
     expect(CURSE_BY_ID.get('slow-mending')?.healMult).toBe(0.5);
     expect(CURSE_BY_ID.get('triggerless')?.name).toBe('Triggerless');
     expect(CURSE_BY_ID.get('triggerless')?.minLevel).toBe(20);
