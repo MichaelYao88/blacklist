@@ -239,26 +239,30 @@ describe('cursed run setup', () => {
     expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1 }]);
   });
 
-  it('builds a 40-floor map with the Miniboss on 23, the Floor Boss on 39, and the Mysterious Room on 40', () => {
+  it('builds a 30-floor map with the Miniboss on 15, the Floor Boss on 31, and the Mysterious Room on 34', () => {
     const { state } = start();
     expect(nodeAt(state, (node) => node.kind === 'boss')).toBeGreaterThan(0);
     expect(state.nodes.filter((node) => node.kind === 'boss')).toHaveLength(2);
-    expect(state.nodes.filter((node) => node.kind === 'round')).toHaveLength(18);
-    expect(state.nodes.filter((node) => node.kind === 'shop')).toHaveLength(10);
-    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(12);
+    expect(state.nodes.filter((node) => node.kind === 'round')).toHaveLength(14);
+    expect(state.nodes.filter((node) => node.kind === 'shop')).toHaveLength(8);
+    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(10);
     expect(state.nodes.filter((node) => node.kind === 'mysteriousRoom')).toHaveLength(1);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.boss === 'miniboss')?.level)
-      .toBe(23);
+      .toBe(15);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.boss === 'floor-boss')?.level)
-      .toBe(39);
+      .toBe(31);
     expect(state.nodes.find((node) => node.kind === 'mysteriousRoom')?.level)
-      .toBe(40);
+      .toBe(34);
     expect(state.nodes.some((node) => node.kind === 'boss' && node.level === 27)).toBe(false);
     expect(state.nodes
-      .filter((node) => node.level === 38)
+      .filter((node) => node.level === 30)
       .map((node) => node.kind))
-      .toEqual(['shop', 'curse', 'curse', 'curse']);
-    expect(state.nodes.every((node) => (node.level ?? 0) <= 40)).toBe(true);
+      .toEqual(['shop']);
+    expect(state.nodes
+      .filter((node) => node.level === 31)
+      .map((node) => node.kind))
+      .toEqual(['boss', 'curse']);
+    expect(state.nodes.every((node) => (node.level ?? 0) <= 34)).toBe(true);
 
     const labeled = state.nodes
       .filter((node) => node.kind !== 'happening')
@@ -4658,29 +4662,32 @@ describe('The Unredaction', () => {
 });
 
 describe('Floor Boss', () => {
-  it('puts the final shop and three curse drafts on floor 38, then enters the boss', () => {
+  it('puts the last shop on floor 30, then the boss on 31 followed by three curse drafts', () => {
     const { state } = start('boss-prep');
     const bossIndex = nodeAt(
       state,
       (node) => node.kind === 'boss' && node.boss === 'floor-boss',
     );
-    expect(state.nodes[bossIndex]?.level).toBe(39);
-    expect(state.nodes[bossIndex - 1]).toMatchObject({ kind: 'curse', level: 38 });
+    expect(state.nodes[bossIndex]?.level).toBe(31);
+    expect(state.nodes[bossIndex - 1]).toMatchObject({ kind: 'shop', level: 30 });
     expect(state.nodes
-      .filter((node) => node.level === 38)
+      .filter((node) => node.level === 31)
       .map((node) => node.kind))
-      .toEqual(['shop', 'curse', 'curse', 'curse']);
+      .toEqual(['boss', 'curse']);
+    expect(state.nodes
+      .filter((node) => node.level === 32)
+      .map((node) => node.kind))
+      .toEqual(['curse']);
+    expect(state.nodes
+      .filter((node) => node.level === 33)
+      .map((node) => node.kind))
+      .toEqual(['curse']);
+    expect(state.nodes[bossIndex + 1]).toMatchObject({ kind: 'curse', level: 31 });
 
-    state.nodeIndex = bossIndex - 2;
+    state.nodeIndex = bossIndex - 1;
     state.phase = 'shop';
     state.shop = shopState();
-    let result = act(state, { type: 'continue' });
-    expect(result.state.phase).toBe('curse');
-    expect(result.state.level).toBe(38);
-    expect(result.state.curse?.boss).toBeFalsy();
-    const option = result.state.curse?.options[0];
-    expect(option).toBeDefined();
-    result = act(result.state, { type: 'chooseCurse', curseId: option! });
+    const result = act(state, { type: 'continue' });
     expect(result.state.phase).toBe('bossIntro');
     expect(result.state.bossIntro?.boss).toBe('floor-boss');
   });
@@ -4700,13 +4707,21 @@ describe('Floor Boss', () => {
 
     expect(result.state.phase).toBe('summary');
     expect(result.state.summary?.rewardPending).toBe(false);
-    const room = act(result.state, { type: 'continue' });
-    expect(room.state.phase).toBe('mysteriousRoom');
-    expect(room.state.over).toBeUndefined();
-    expect(room.state.level).toBe(40);
-    expect(room.events.some((event) => event.type === 'runEnded')).toBe(false);
 
-    const won = act(room.state, { type: 'claimVictory' });
+    let current = result.state;
+    for (let draft = 0; draft < 3; draft++) {
+      current = act(current, { type: 'continue' }).state;
+      expect(current.phase).toBe('curse');
+      const option = current.curse?.options[0];
+      expect(option).toBeDefined();
+      current = act(current, { type: 'chooseCurse', curseId: option! }).state;
+    }
+
+    expect(current.phase).toBe('mysteriousRoom');
+    expect(current.over).toBeUndefined();
+    expect(current.level).toBe(34);
+
+    const won = act(current, { type: 'claimVictory' });
     expect(won.state.phase).toBe('over');
     expect(won.state.over?.result).toBe('victory');
     expect(won.events.filter((event) => event.type === 'runEnded')).toHaveLength(1);
@@ -6106,8 +6121,8 @@ describe('Second Wind and late curse pool', () => {
     expect(result.state.round?.freeLeft).toBe(1);
   });
 
-  it('stops offering Chained and Tax after level 20 and Toll after level 40', () => {
-    expect(CURSE_BY_ID.get('toll')?.maxLevel).toBe(40);
+  it('stops offering Chained and Tax after level 20 and Toll after level 34', () => {
+    expect(CURSE_BY_ID.get('toll')?.maxLevel).toBe(34);
     expect(CURSE_BY_ID.get('chained')?.maxLevel).toBe(20);
     expect(CURSE_BY_ID.get('tax')?.maxLevel).toBe(20);
     for (let index = 0; index < 40; index++) {
@@ -6125,7 +6140,7 @@ describe('Second Wind and late curse pool', () => {
     for (let index = 0; index < 40; index++) {
       const { state } = start(`late-toll-${index}`);
       state.nodeIndex = 0;
-      state.nodes[1] = { kind: 'curse', level: 41 };
+      state.nodes[1] = { kind: 'curse', level: 35 };
       state.phase = 'shop';
       const opened = act(state, { type: 'continue' });
       if (opened.state.phase !== 'curse') continue;

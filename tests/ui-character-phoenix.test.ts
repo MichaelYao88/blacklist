@@ -17,8 +17,8 @@ describe('Phoenix final-floor unlock', () => {
     localStorage.clear();
     localStorage.setItem('blacklist.meta.v1', JSON.stringify({ characters: ['runner'] }));
     const { state } = game.newRun({ seed: 'phoenix-final-floor', character: 'runner' });
-    state.nodes[state.nodeIndex] = { kind: 'round', level: 40 };
-    state.level = 40;
+    state.nodes[state.nodeIndex] = { kind: 'round', level: 31 };
+    state.level = 31;
     state.act = 4;
     state.phase = 'round';
     state.hp = 1;

@@ -1,4 +1,5 @@
 import { game, CoreHost } from '../game';
+import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
   BossId,
@@ -1076,11 +1077,11 @@ function processEvents(events: GameEvent[]): void {
       }
     }
     if (event.type === 'runEnded' && event.result === 'defeat') {
-      // The last combat is the Floor Boss on 39; the run's final floor is 40.
-      // Unlocking from either floor keeps the requirement reachable while still
-      // honoring a death on the last floor of the run.
+      // The last combat is the Floor Boss; the Mysterious Room follows after
+      // the final curse drafts. Unlocking from the boss keeps the requirement
+      // reachable while still honoring a death on the run's last fight.
       const level = host.view()?.level ?? 0;
-      if (level >= 39 && unlockCharacter('phoenix')) {
+      if (level >= FLOOR_BOSS_LEVEL && unlockCharacter('phoenix')) {
         queueCharacterUnlock('phoenix');
         sfx.play('win');
       }
@@ -2731,7 +2732,7 @@ function renderHelp(): string {
     <div class="rules-grid">
       <article class="rule-card">
         <h3>The run</h3>
-        <p>Forty floors. The loop cycles <b>fight → shop → fight → curse</b>; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 23 is the <b>Miniboss</b>: see the intro, draft <b>1 curse</b>, then beat two words to gain a slot and a full heal, then choose one reward. Floor 38 is the last shop, followed by the final three curse drafts. Floor 39 is the <b>Floor Boss</b>: beat three words. Floor 40 is the <b>Mysterious Room</b>: claim victory.</p>
+        <p>Thirty floors. The loop cycles <b>fight → shop → fight → curse</b>; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 15 is the <b>Miniboss</b>: see the intro, draft <b>1 curse</b>, then beat two words to gain a slot and a full heal, then choose one reward. Floor 30 is the last shop. Floor 31 is the <b>Floor Boss</b>: beat three words, then take the final three curse drafts on floors 31–33. Floor 34 is the <b>Mysterious Room</b>: claim victory. The counter stays at /30, so the end of a run reads <b>34/30</b>.</p>
       </article>
       <article class="rule-card">
         <h3>Damage</h3>
@@ -3227,10 +3228,12 @@ const RAIL_NODE_POINTS = [
 ];
 
 function renderLevelBadge(view: RunView): string {
-  const maxLevel = view.nodes.reduce((max, node) => Math.max(max, node.level ?? 0), view.level);
+  // The counter always reads x/30. The finale deliberately runs past it, so a
+  // finished run shows 34/30; use the real highest node only for map bounds.
+  const highestLevel = view.nodes.reduce((max, node) => Math.max(max, node.level ?? 0), view.level);
   const slots = [3, 2, 1, 0, -1].map((offset) => {
     const level = view.level + offset;
-    if (level < 0 || level > maxLevel || (level === 0 && view.level !== 0)) return null;
+    if (level < 0 || level > highestLevel || (level === 0 && view.level !== 0)) return null;
     return railFloorAt(view, level);
   });
   const visible = slots.flatMap((floor, slot) => (
@@ -3281,10 +3284,10 @@ function renderLevelBadge(view: RunView): string {
     return [`${railFloorTip(floor)}${state}`];
   }).join(', ');
 
-  return `<div class="rail-level" aria-label="Current level ${view.level} of ${maxLevel}">
+  return `<div class="rail-level" aria-label="Current level ${view.level} of ${MAX_LEVEL}">
     <div class="rail-level-top">
       <span class="rail-level-kicker">FLOOR</span>
-      <span class="rail-level-value">${view.level}<i>/${maxLevel}</i></span>
+      <span class="rail-level-value">${view.level}<i>/${MAX_LEVEL}</i></span>
     </div>
     <svg class="rail-map" viewBox="0 0 252 128" role="group" aria-label="${escapeHtml(`Nearby floors: ${summary}`)}">
       ${segments}
@@ -4327,7 +4330,7 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     <p class="kicker">RUN OVER</p>
     <h1>${victory ? 'THE LIST IS YOURS' : 'THE LIST CLOSES'}</h1>
     <p class="tagline">${victory
-      ? 'Forty floors. Every curse. The words you gave up are the ones that carried you.'
+      ? 'Thirty floors. Every curse. The words you gave up are the ones that carried you.'
       : 'The word that ended you is written below. It will not be so kind next time.'}</p>
     ${ascNote ? `<p class="ascension-result">${ascNote}</p>` : ''}
     ${simpleWordsAsk}

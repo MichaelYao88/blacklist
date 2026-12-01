@@ -96,7 +96,7 @@ describe('Mysterious Room story lines', () => {
   it('shows the finale line, item reaction, and character sprite', async () => {
     const { state } = game.newRun({ seed: 'ui-room-story', character: 'runner' });
     state.phase = 'mysteriousRoom';
-    state.level = 40;
+    state.level = 34;
     state.nodeIndex = state.nodes.findIndex((node) => node.kind === 'mysteriousRoom');
     state.loreBrought = { 'red-amulet': true };
     const root = await renderRun(state, {

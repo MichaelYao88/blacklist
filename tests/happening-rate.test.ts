@@ -5,7 +5,7 @@ import { HAPPENING_CHANCE, MAX_LEVEL } from '../src/core/engine';
 describe('happening rate', () => {
   it('uses the named 42 percent constant', () => {
     expect(HAPPENING_CHANCE).toBe(42);
-    expect(MAX_LEVEL).toBe(40);
+    expect(MAX_LEVEL).toBe(30);
   });
 
   it('produces a happening share near 42 percent after fights over many seeds', () => {
@@ -17,7 +17,7 @@ describe('happening rate', () => {
       happenings += state.nodes.filter((node) => node.kind === 'happening').length;
     }
     const share = happenings / rounds;
-    expect(rounds).toBe(300 * 18);
+    expect(rounds).toBe(300 * 14);
     expect(share).toBeGreaterThan(0.36);
     expect(share).toBeLessThan(0.48);
   });

@@ -48,12 +48,12 @@ import { itemHasTag, itemTags } from './itemTags';
 const VERSION = 6;
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 20;
-export const MAX_LEVEL = 40;
+export const MAX_LEVEL = 30;
 export const HAPPENING_CHANCE = 42;
-const MINIBOSS_LEVEL = 23;
-const FINAL_CURSE_LEVEL = 38;
-const FLOOR_BOSS_LEVEL = 39;
-const MYSTERIOUS_ROOM_LEVEL = 40;
+const MINIBOSS_LEVEL = 15;
+export const FLOOR_BOSS_LEVEL = 31;
+export const MYSTERIOUS_ROOM_LEVEL = 34;
+const FINAL_CURSE_LEVELS = [FLOOR_BOSS_LEVEL, FLOOR_BOSS_LEVEL + 1, FLOOR_BOSS_LEVEL + 2] as const;
 const LEVELS_PER_AREA = 8;
 const STARTING_ITEM_SLOTS = 4;
 const PARROT_STEAL_MS = 195_000;
@@ -4819,36 +4819,22 @@ export function createCore(content: Content): Core {
     const pattern: Array<'round' | 'shop' | 'curse'> = ['round', 'shop', 'round', 'curse'];
     const extraCurses = ascensionExtraCurseCounts(state.ascension);
     for (let level = 1; level <= MAX_LEVEL; level++) {
-      // Floor 38 is the last shop, immediately followed by three mandatory
-      // curse drafts that share its floor number. The Floor Boss waits on 39,
-      // and the Mysterious Room ends the run on 40.
-      if (level === FINAL_CURSE_LEVEL) {
-        nodes.push({ kind: 'shop', level });
-        for (let draft = 0; draft < 3; draft++) {
-          nodes.push({ kind: 'curse', level });
-        }
-      } else if (level === FLOOR_BOSS_LEVEL) {
-        nodes.push({ kind: 'boss', level, boss: 'floor-boss' });
-      } else if (level === MYSTERIOUS_ROOM_LEVEL) {
-        nodes.push({ kind: 'mysteriousRoom', level });
-      } else {
-        const kind = pattern[(level - 1) % pattern.length];
-        if (kind === 'round') {
-          if (level === MINIBOSS_LEVEL) {
-            nodes.push({ kind: 'boss', level, boss: 'miniboss' });
-          } else if (level === 3 && nextPersonal) {
-            nodes.push({ kind: 'round', level });
-            nodes.push({ kind: 'happening', level, storyId: nextPersonal.id });
-          } else if (level === 11 && nextMeeting) {
-            nodes.push({ kind: 'round', level });
-            nodes.push({ kind: 'happening', level, storyId: nextMeeting.id });
-            if (state.story) state.story.metThisRun = true;
-          } else {
-            addRound(level);
-          }
+      const kind = pattern[(level - 1) % pattern.length];
+      if (kind === 'round') {
+        if (level === MINIBOSS_LEVEL) {
+          nodes.push({ kind: 'boss', level, boss: 'miniboss' });
+        } else if (level === 3 && nextPersonal) {
+          nodes.push({ kind: 'round', level });
+          nodes.push({ kind: 'happening', level, storyId: nextPersonal.id });
+        } else if (level === 11 && nextMeeting) {
+          nodes.push({ kind: 'round', level });
+          nodes.push({ kind: 'happening', level, storyId: nextMeeting.id });
+          if (state.story) state.story.metThisRun = true;
         } else {
-          nodes.push({ kind, level });
+          addRound(level);
         }
+      } else {
+        nodes.push({ kind, level });
       }
       // Ascension adds more drafts to the same curse floors.
       const extra = extraCurses.get(level) ?? 0;
@@ -4856,6 +4842,19 @@ export function createCore(content: Content): Core {
         nodes.push({ kind: 'curse', level });
       }
     }
+
+    // The counter stops at 30, but the finale runs past it. Floor 31 is the
+    // Floor Boss; the three final curse drafts follow on 31-33, and the
+    // Mysterious Room waits on 34. A finished run therefore reads 34/30.
+    nodes.push({ kind: 'boss', level: FLOOR_BOSS_LEVEL, boss: 'floor-boss' });
+    for (const level of FINAL_CURSE_LEVELS) {
+      nodes.push({ kind: 'curse', level });
+      const extra = extraCurses.get(level) ?? 0;
+      for (let draft = 0; draft < extra; draft++) {
+        nodes.push({ kind: 'curse', level });
+      }
+    }
+    nodes.push({ kind: 'mysteriousRoom', level: MYSTERIOUS_ROOM_LEVEL });
     state.nodes = nodes;
   }
 
