@@ -4484,6 +4484,30 @@ describe('Miniboss', () => {
     expect(chosen.state.phase).not.toBe('reward');
   });
 
+  it('quietly turns Simple Words off after the Miniboss on the first run', () => {
+    const { state } = game.newRun({
+      seed: 'miniboss-secret-simple',
+      simpleWords: true,
+      simpleWordsSecret: true,
+    });
+    expect(state.simpleWords).toBe(true);
+    expect(state.simpleWordsSecret).toBe(true);
+    expect(game.view(state).simpleWordsSecret).toBe(true);
+
+    let result = enterMiniboss(state);
+    result.state.bossCursesLeft = 0;
+    result = act(result.state, { type: 'continue' });
+    expect(result.state.phase).toBe('round');
+    expect(result.state.round?.boss).toBe('miniboss');
+    result = act(result.state, { type: 'guess', word: result.state.round!.answer });
+    result = act(result.state, { type: 'guess', word: result.state.round!.answer });
+
+    expect(result.state.phase).toBe('summary');
+    expect(result.state.simpleWords).toBe(false);
+    expect(result.state.simpleWordsSecret).toBe(false);
+    expect(game.view(result.state).simpleWords).toBe(false);
+  });
+
   it('orders the intro, then the curse draft, then the fight', () => {
     const { state } = start('miniboss-order');
     let result = enterMiniboss(state);

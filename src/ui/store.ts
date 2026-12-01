@@ -39,6 +39,10 @@ export interface Meta {
   ascensionPicked: boolean;
   /** Simple Words mode: answer pools skip the ESL exclusion list. */
   simpleWords: boolean;
+  /** True once the player has seen the Simple Words option. */
+  simpleWordsUnlocked: boolean;
+  /** Run number when the defeat prompt last asked about Simple Words (0 = never). */
+  simpleWordsAskedRun: number;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -78,6 +82,8 @@ const DEFAULT_META: Meta = {
   selectedAscension: 0,
   ascensionPicked: false,
   simpleWords: false,
+  simpleWordsUnlocked: false,
+  simpleWordsAskedRun: 0,
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -144,6 +150,8 @@ export function readMeta(): Meta {
       ? Math.max(0, Math.min(ascension, Math.floor(Number(parsed.selectedAscension)) || 0))
       : ascension;
     const simpleWords = Boolean(parsed.simpleWords);
+    const simpleWordsAskedRun = Number(parsed.simpleWordsAskedRun) || 0;
+    const simpleWordsUnlocked = Boolean(parsed.simpleWordsUnlocked) || simpleWords || simpleWordsAskedRun > 0;
     return {
       runs: Number(parsed.runs) || 0,
       wins: Number(parsed.wins) || 0,
@@ -155,6 +163,8 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
+      simpleWordsUnlocked,
+      simpleWordsAskedRun,
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -273,6 +283,14 @@ export function setSelectedAscension(level: number): void {
 export function setSimpleWords(enabled: boolean): void {
   const meta = readMeta();
   meta.simpleWords = Boolean(enabled);
+  writeMeta(meta);
+}
+
+/** Mark that the defeat screen introduced or re-offered Simple Words. */
+export function recordSimpleWordsAsk(): void {
+  const meta = readMeta();
+  meta.simpleWordsUnlocked = true;
+  meta.simpleWordsAskedRun = Math.max(1, meta.runs);
   writeMeta(meta);
 }
 

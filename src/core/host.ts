@@ -39,8 +39,8 @@ export class CoreHost {
   }
 
   /** Start a fresh run, replacing any active save. */
-  start(seed: string, ascension = 0, character = 'runner', simpleWords = false): GameEvent[] {
-    const result = this.core.newRun({ seed, ascension, character, simpleWords });
+  start(seed: string, ascension = 0, character = 'runner', simpleWords = false, simpleWordsSecret = false): GameEvent[] {
+    const result = this.core.newRun({ seed, ascension, character, simpleWords, simpleWordsSecret });
     this.state = result.state;
     this.store.save(this.core.serialize(result.state));
     return result.events;

@@ -24,7 +24,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from './store';
 import {
   trackBossReached,
   trackEventChoice,
@@ -517,6 +517,7 @@ const COUNTDOWN_MS = 2_400;
 let selectedAscension = readMeta().selectedAscension;
 let simpleWords = readMeta().simpleWords;
 let simpleWordsPromptDismissed = false;
+let simpleWordsAskOffered = false;
 let selectedCharacter = 'runner';
 let characterTip: 'pathfinder' | 'purgamist' | null = null;
 let characterTipMute = false;
@@ -1238,6 +1239,19 @@ function processEvents(events: GameEvent[]): void {
           .map((item) => item.id) ?? [],
         stats: event.stats,
       });
+      simpleWordsAskOffered = false;
+      if (event.result === 'defeat') {
+        const meta = readMeta();
+        const level = view?.level ?? 0;
+        const askedRecently = meta.simpleWordsAskedRun > 0
+          && meta.runs - meta.simpleWordsAskedRun < 20;
+        // Only introduce or re-offer Simple Words after an early death, and at
+        // most once every 20 runs.
+        if (level > 0 && level < 8 && !simpleWords && !askedRecently) {
+          simpleWordsAskOffered = true;
+          recordSimpleWordsAsk();
+        }
+      }
       notify(
         event.result === 'victory' ? 'THE LIST IS YOURS' : 'THE LIST CLOSES',
         event.result === 'victory' ? 'good' : 'bad',
@@ -1321,9 +1335,17 @@ function dispatchCommand(command: Command): GameEvent[] {
 function startNewRun(preferredCharacter?: string): void {
   characterTip = null;
   characterTipMute = false;
-  selectedAscension = readMeta().selectedAscension;
-  simpleWords = readMeta().simpleWords;
+  const metaBeforeStart = readMeta();
+  selectedAscension = metaBeforeStart.selectedAscension;
+  simpleWords = metaBeforeStart.simpleWords;
   simpleWordsPromptDismissed = false;
+  simpleWordsAskOffered = false;
+  // The very first run quietly starts with easier answer words. This is not
+  // written to the title-screen setting, and it switches itself off after the
+  // first Miniboss.
+  const firstRun = metaBeforeStart.runs === 0;
+  const simpleWordsSecret = firstRun && !simpleWords;
+  const runSimpleWords = simpleWords || simpleWordsSecret;
   if (hasSave() && !host.current?.over) {
     const ok = window.confirm('Start a new run? Your active run will be lost.');
     if (!ok) return;
@@ -1341,7 +1363,7 @@ function startNewRun(preferredCharacter?: string): void {
   const chosen = preferredCharacter ?? selectedCharacter;
   const character = unlocked.includes(chosen) ? chosen : 'runner';
   selectedCharacter = character;
-  const events = host.start(seed, selectedAscension, character, simpleWords);
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret);
   music.beginRun();
   recordStart();
   trackRunStarted({
@@ -1413,6 +1435,8 @@ function resumeRun(): void {
     queueCharacterUnlock('shotcaller');
     sfx.play('win');
   }
+  simpleWordsPromptDismissed = false;
+  simpleWordsAskOffered = false;
   screen = 'run';
   resetChoiceState();
   closeMobileDrawers();
@@ -2602,7 +2626,8 @@ function renderTitle(): string {
       </div>`
     : '';
   const characterPicker = renderCharacterPicker(meta);
-  const simpleWordsPicker = `
+  const simpleWordsPicker = meta.simpleWordsUnlocked
+    ? `
     <div class="simple-words-picker ${simpleWords ? 'active' : ''}">
       <div class="ascension-head">
         <span class="panel-kicker">SIMPLE WORDS</span>
@@ -2610,7 +2635,8 @@ function renderTitle(): string {
       </div>
       <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words">${simpleWords ? 'TURN OFF' : 'TURN ON'}</button>
       <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
-    </div>`;
+    </div>`
+    : '';
 
   return `
   <div class="title-screen">
@@ -2805,7 +2831,7 @@ function renderTopbar(view: RunView): string {
     <div class="top-stats">
       <div class="chip-stat gold" data-hud="gold" title="Gold">🪙 <b>${view.gold}</b></div>
       ${view.ascension > 0 ? `<div class="chip-stat ascension" title="Ascension modifiers are active">A${view.ascension}</div>` : ''}
-      ${view.simpleWords ? `<div class="chip-stat" title="Simple Words mode: rare and irregular answer words are excluded">SIMPLE</div>` : ''}
+      ${view.simpleWords && !view.simpleWordsSecret ? `<div class="chip-stat" title="Simple Words mode: rare and irregular answer words are excluded">SIMPLE</div>` : ''}
       <div class="chip-stat" title="Area">AREA ${roman(view.act + 1)}</div>
     </div>
     <div class="top-actions">
@@ -4120,7 +4146,7 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     : `<div class="over-fighter" aria-hidden="true">
         <i class="character-sprite ${characterPortraitClass(deathCharacter)} dead" aria-label="${escapeHtml(deathLabel)}" style="${spriteStyle(deathSprite)};--death-delay:${deathDelay}ms"></i>
       </div>`;
-  const simpleWordsAsk = !victory && !simpleWords && !simpleWordsPromptDismissed
+  const simpleWordsAsk = !victory && simpleWordsAskOffered && !simpleWords && !simpleWordsPromptDismissed
     ? `<div class="simple-words-ask">
         <p><b>Want easier words next run?</b> Simple Words skips rare, irregular and loanword answers. You can still guess every word.</p>
         <div class="over-actions">

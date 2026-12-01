@@ -19,7 +19,7 @@ describe('Simple Words title toggle', () => {
   it('defaults off, toggles on, and starts the next run with it enabled', async () => {
     stopAppIntervals();
     localStorage.clear();
-    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ simpleWords: false }));
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ simpleWords: false, simpleWordsUnlocked: true }));
     document.body.innerHTML = '<div id="app"></div>';
     vi.resetModules();
     await import('../src/ui/app');

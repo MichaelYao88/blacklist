@@ -2358,6 +2358,12 @@ export function createCore(content: Content): Core {
         type: 'message',
         text: 'The Miniboss falls. +1 item slot. You are fully healed.',
       });
+      // The first run starts with Simple Words hidden. Beating the Miniboss is
+      // the point where the training wheels come off, without announcing it.
+      if (state.simpleWordsSecret) {
+        state.simpleWords = false;
+        state.simpleWordsSecret = false;
+      }
       const amulet = state.items.find((item) => item.id === 'red-amulet');
       if (amulet) {
         emit(rt, {
@@ -4608,6 +4614,7 @@ export function createCore(content: Content): Core {
       ascension: state.ascension,
       character: state.character,
       simpleWords: state.simpleWords,
+      simpleWordsSecret: Boolean(state.simpleWordsSecret),
       curses: state.curses.map((entry) => {
         const def = curseById.get(entry.id);
         return {
@@ -4803,10 +4810,11 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
+    const simpleWordsSecret = simpleWords && Boolean(opts.simpleWordsSecret);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -4819,6 +4827,7 @@ export function createCore(content: Content): Core {
       character: character.id,
       ascension,
       simpleWords,
+      simpleWordsSecret,
       nodes: [],
       nodeIndex: 0,
       level: 1,
@@ -4958,6 +4967,7 @@ export function createCore(content: Content): Core {
         ? Math.max(0, Math.min(ASCENSION_MAX, Math.floor(state.ascension)))
         : 0;
       state.simpleWords = Boolean(state.simpleWords);
+      state.simpleWordsSecret = Boolean(state.simpleWordsSecret) && state.simpleWords;
       // Version 5 gives every run one more slot than it had before, because
       // rare items now compete with gear for space.
       if (fromVersion < 5) {

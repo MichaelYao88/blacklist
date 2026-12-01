@@ -678,6 +678,8 @@ export interface RunState {
   ascension: number;
   /** Answer pools skip the Simple Words exclusion list. Guesses still accept them. */
   simpleWords: boolean;
+  /** Simple Words was enabled without telling the player, for their first run. */
+  simpleWordsSecret?: boolean;
   nodes: RunNode[];
   nodeIndex: number;
   level: number;
@@ -892,6 +894,7 @@ export interface RunView {
   ascension: number;
   character: CharacterId;
   simpleWords: boolean;
+  simpleWordsSecret?: boolean;
   curses: Array<{ id: CurseId; name: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
   pendingCurseRemoval: number;
   hp: number;
@@ -1054,7 +1057,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;
