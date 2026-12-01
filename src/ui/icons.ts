@@ -4,7 +4,6 @@ const ITEM_ICONS: Record<string, string> = {
   'hat-trick': '🎩',
   brace: '🦾',
   bloom: '🌱',
-  'patch-kit': '🩹',
   'four-leaf-clover': '🍀',
   'doggy-bag': '🐶',
   curseblade: '🗡️',

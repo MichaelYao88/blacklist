@@ -53,13 +53,14 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Rarity uses cumulative floors: 40% pulls from rare, uncommon or common, 45% pulls from uncommon or common, and 15% pulls from common only. If a tier is empty, it falls back to the entire pool
 - Rare items you currently own will not appear again in shops or rewards. They are ordinary item finds, no longer boss-only rewards
 - Defeat reveals the answer you missed (all of them, on bosses)
-- 104 items (88 shop items + 12 rare items + 4 character-only items), 6 spells, 81 foods and 34 happenings
+- 103 items (87 shop items + 12 rare items + 4 character-only items), 6 spells, 81 foods, 34 random happenings and 105 story events
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
-- **Hat Trick** is a common item: solve in 3 player guesses for 5 gold, then 7, 9, and so on (+2 per trigger); its card shows the live payout
+- **Hat Trick** is a common item: solve in 3 player guesses for 5 gold, then 6, 7, and so on (+1 per trigger); its card shows the live payout
+- **Mimic Mouth** pays 5 gold and autocasts a free random spell on the first wrong guess with 5 revealed letters each round
 - **Field Kit** Rules Out exactly 4 letters guaranteed not in the word; **Doggy Bag** Rules Out 2 and queues another for the next 2 rounds after every food
 - Letter foods cover A, B, C, D, E, F, G, H, I, J, K, L, O, P, Q, T, U, W, X, and Y+N; every letter food is rare, unique, and stops appearing once all its letters are permanently revealed. A-Steak and B-Fsteak reveal whether their letter is in the answer
-- New solve rewards (3 player guesses or fewer): **Brace** (6g, +1 max armor), **Bloom** (+5 max HP, +1 per trigger), **Patch Kit** (heal 30% of max HP +1)
+- New solve rewards (3 player guesses or fewer): **Brace** (6g, +1 max armor), **Bloom** (+5 max HP, +1 per trigger)
 - **Four-Leaf Clover** has a 20% chance of a random spell when you eat or cast
 - **Nest Egg** pays 3 gold whenever a shop opens
 - **Frozen Durian** grants +1 Time Freeze every 3 foods eaten or solves
@@ -226,7 +227,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 ## Characters
 
 - **The Soldier** is the default: 15 HP, 7 armor, 12 gold, the **Evil Parrot**, and no starting curses.
-- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, 6 HP, 1 armor and 0 gold.
+- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, **S already purged**, 6 HP, 1 armor and 0 gold.
 - **The Pathfinder** unlocks after making **5 player guesses in under a minute**. They start with **Head Start**, **Long Fuse**, **The List** curse, 21 HP, 3 armor and 9 gold.
 - **The Purgamist** unlocks after purging **6 letters** across any runs. They start with the **Purgamanual** glossary and a **Soapstone**, the **Without the D** curse, 18 HP, 4 armor and 17 gold. The Soapstone purges a random letter whenever you rest at an inn, or you can use it twice to purge letters of your choice. They no longer start with free purges.
 - **The Acolyte** unlocks after buying the **Necronomicon** once from a shop. They start with the **Necronomicon**, **The Sleeper** curse, 31 HP, 4 armor and 16 gold.

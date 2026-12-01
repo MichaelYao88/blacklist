@@ -296,6 +296,8 @@ export interface CharacterDef {
   startingFoods?: string[];
   /** Letters the player must purge during setup, before the first round. */
   startingPurges?: number;
+  /** Letters already purged before the first round. */
+  startingPurged?: Letter[];
   /** Sprite family used by the battle rail and title portraits. */
   sprite: string;
   unlockHint?: string;

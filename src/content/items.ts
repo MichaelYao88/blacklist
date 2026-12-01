@@ -9,7 +9,6 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'hat-trick': ['gold', 'guess'],
   'brace': ['armor', 'guess'],
   'bloom': ['guess'],
-  'patch-kit': ['guess'],
   'four-leaf-clover': ['spell', 'food'],
   'head-start': ['time', 'armor'],
   'scattershot': ['guess', 'spell'],
@@ -365,9 +364,9 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'hat-trick',
     name: 'Hat Trick',
-    description: 'Solve in 3 player guesses: gain 1 gold. +2 more gold each time this triggers.',
+    description: 'Solve in 3 player guesses: gain 1 gold. +1 more gold each time this triggers.',
     dynamicDescription: (data) =>
-      `Solve in 3 player guesses: gain ${data.gold ?? 1} gold. +2 more gold each time this triggers.`,
+      `Solve in 3 player guesses: gain ${data.gold ?? 1} gold. +1 more gold each time this triggers.`,
     price: 9,
     kind: 'gear',
     initial: { gold: 1 },
@@ -376,7 +375,7 @@ export const ITEMS: ItemDef[] = [
         p.guesses <= 3
           ? [
               { type: 'gold', amount: ctx.self.data.gold },
-              { type: 'grow', stat: 'gold', by: 2 },
+              { type: 'grow', stat: 'gold', by: 1 },
             ]
           : [],
     },
@@ -407,19 +406,6 @@ export const ITEMS: ItemDef[] = [
               { type: 'maxHp', delta: ctx.self.data.hp },
               { type: 'grow', stat: 'hp', by: 1 },
             ]
-          : [],
-    },
-  }),
-  defineItem({
-    id: 'patch-kit',
-    name: 'Patch Kit',
-    description: 'Solve in 3 player guesses: heal 30% of max HP +1.',
-    price: 10,
-    kind: 'gear',
-    on: {
-      onSolve: (ctx, p) =>
-        p.guesses <= 3
-          ? [{ type: 'heal', amount: Math.ceil(ctx.state.maxHp * 0.3) + 1 }]
           : [],
     },
   }),
@@ -901,7 +887,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'mimic-mouth',
     name: 'Mimic Mouth',
-    description: 'A wrong guess with 5 revealed letters: autocast a free random spell. Once per round.',
+    description: 'A wrong guess with 5 revealed letters: gain 5 gold and autocast a free random spell. Once per round.',
     price: 7,
     kind: 'gear',
     initial: { used: 0 },
@@ -913,6 +899,7 @@ export const ITEMS: ItemDef[] = [
         if (solved) return [];
         return p.guess.truth.filter((tile) => tile !== 'absent').length >= 5
           ? [
+              { type: 'gold', amount: 5 },
               { type: 'castSpell', spell: 'random' },
               { type: 'setItemData', stat: 'used', value: 1 },
             ]

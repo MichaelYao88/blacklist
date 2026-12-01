@@ -150,6 +150,8 @@ describe('cursed run setup', () => {
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
     expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1 }]);
+    expect(shotcaller.purged).toEqual(['s']);
+    expect(shotcaller.round?.answer).not.toContain('s');
 
     const pathfinder = game.newRun({ seed: 'preset-pathfinder', character: 'pathfinder' }).state;
     expect(pathfinder.character).toBe('pathfinder');
@@ -1880,7 +1882,7 @@ describe('item and food batch', () => {
 });
 
 describe('scaling gold items', () => {
-  it('pays 5 gold, then 7, then 9 for solves within 3 guesses', () => {
+  it('pays 5 gold, then 6, then 7 for solves within 3 guesses', () => {
     const { state } = start('hat-trick');
     state.items.push({ instance: 'i-hat', id: 'hat-trick', data: { gold: 5 }, equipped: true });
     setAnswer(state, 'crane');
@@ -1888,14 +1890,14 @@ describe('scaling gold items', () => {
     const first = act(state, { type: 'guess', word: 'crane' });
     expect(first.state.gold).toBeGreaterThanOrEqual(21); // 12 start + 5 hat + 4-8 solve
     expect(first.state.gold).toBeLessThanOrEqual(25);
-    expect(first.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(7);
+    expect(first.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(6);
 
     const second = nextRound(first.state);
     setAnswer(second.state, 'crane');
     const secondSolve = act(second.state, { type: 'guess', word: 'crane' });
-    expect(secondSolve.state.gold).toBeGreaterThanOrEqual(first.state.gold + 11);
-    expect(secondSolve.state.gold).toBeLessThanOrEqual(first.state.gold + 15);
-    expect(secondSolve.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(9);
+    expect(secondSolve.state.gold).toBeGreaterThanOrEqual(first.state.gold + 10);
+    expect(secondSolve.state.gold).toBeLessThanOrEqual(first.state.gold + 14);
+    expect(secondSolve.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(7);
   });
 
   it('does not pay on the fourth guess', () => {
@@ -1939,7 +1941,7 @@ describe('new item and event batch', () => {
     }
   });
 
-  it('Brace pays 1 max armor, Bloom grows max HP, Patch Kit heals 30% +1', () => {
+  it('Brace pays 1 max armor and Bloom grows max HP', () => {
     const brace = start('brace');
     brace.state.items.push({ instance: 'i-brace', id: 'brace', data: {}, equipped: true });
     setAnswer(brace.state, 'crane');
@@ -1957,19 +1959,11 @@ describe('new item and event batch', () => {
     setAnswer(bloomNext.state, 'crane');
     const grownAgain = act(bloomNext.state, { type: 'guess', word: 'crane' });
     expect(grownAgain.state.maxHp).toBe(26);
-
-    const patch = start('patch-kit');
-    patch.state.items.push({ instance: 'i-patch', id: 'patch-kit', data: {}, equipped: true });
-    patch.state.maxHp = 15;
-    patch.state.hp = 10;
-    setAnswer(patch.state, 'crane');
-    const patched = act(patch.state, { type: 'guess', word: 'crane' });
-    expect(patched.state.hp).toBe(15);
   });
 
   it('says player guess on items that ignore autoguesses', () => {
     for (const id of [
-      'hat-trick', 'brace', 'bloom', 'patch-kit', 'growth-spurt',
+      'hat-trick', 'brace', 'bloom', 'growth-spurt',
       'double-blind', 'green1', 'detour', 'palindrome', 'crisis-15',
     ]) {
       expect(ITEM_BY_ID.get(id)?.description, id).toContain('player guess');
@@ -2426,20 +2420,24 @@ describe('latest balance pass', () => {
     expect(def?.price).toBe(7);
     expect(def?.description).toContain('5 revealed letters');
     expect(def?.description).toContain('wrong guess');
+    expect(def?.description).toContain('gain 5 gold');
 
     const { state } = start('mimic');
     state.items.push({ instance: 'i-mimic', id: 'mimic-mouth', data: { used: 0 }, equipped: true });
     setAnswer(state, 'crane');
     const spellsBefore = state.spells.length;
+    const goldBefore = state.gold;
     const first = act(state, { type: 'guess', word: 'nacre' }); // wrong, all five letters present
     expect(first.events.some(
       (event) => event.type === 'spellCast' && event.auto,
     )).toBe(true);
     expect(first.state.spells).toHaveLength(spellsBefore);
+    expect(first.state.gold).toBe(goldBefore + 5);
     const second = act(first.state, { type: 'guess', word: 'caner' }); // wrong and five letters again
     expect(second.events.some(
       (event) => event.type === 'spellCast' && event.auto,
     )).toBe(false);
+    expect(second.state.gold).toBe(first.state.gold);
 
     const exact = start('mimic-correct');
     exact.state.items.push({ instance: 'i-mimic', id: 'mimic-mouth', data: { used: 0 }, equipped: true });
@@ -3108,6 +3106,26 @@ describe('latest balance pass', () => {
   it('raises The Toll to 40% per stack', () => {
     expect(CURSE_BY_ID.get('toll')?.shopPriceAdd).toBe(0.4);
     expect(CURSE_BY_ID.get('toll')?.description).toContain('40%');
+  });
+
+  it('does not let The Toll raise sell values', () => {
+    const def = ITEM_BY_ID.get('hat-trick')!;
+    const { state } = start('toll-sell');
+    state.curses.push({ id: 'toll', stacks: 1 });
+    state.items.push({ instance: 'i-hat', id: 'hat-trick', data: {}, equipped: true });
+    const item = game.view(state).items.find((entry) => entry.id === 'hat-trick')!;
+    expect(item.sellValue).toBe(Math.floor(def.price / 2));
+
+    state.phase = 'shop';
+    state.shop = shopState([{
+      id: 'o-hat',
+      kind: 'item',
+      def: 'hat-trick',
+      price: Math.ceil(def.price * 1.4),
+    }]);
+    const goldBefore = state.gold;
+    const sold = act(state, { type: 'sell', instance: 'i-hat' });
+    expect(sold.state.gold).toBe(goldBefore + Math.floor(def.price / 2));
   });
 
   it('Kase inherits Knafeh\'s old armor and previous-answer effect', () => {
@@ -5977,13 +5995,13 @@ describe('Second Wind and late curse pool', () => {
     started.state.round!.freeLeft = 0;
     const first = act(started.state, { type: 'guess', word: 'crane' });
     expect(first.state.stats.solves).toBe(solvesBefore + 1);
-    expect(first.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(7);
+    expect(first.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(6);
 
     setAnswer(first.state, 'trace');
     first.state.round!.freeLeft = 0;
     const second = act(first.state, { type: 'guess', word: 'trace' });
     expect(second.state.stats.solves).toBe(solvesBefore + 2);
-    expect(second.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(9);
+    expect(second.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(7);
     expect(second.state.summary?.answers).toEqual(['crane', 'trace']);
   });
 
@@ -6737,6 +6755,13 @@ describe('phoenix egg and random guesses', () => {
       event.type === 'spellCast' ? [event.spell.id] : []
     )));
     for (const spell of SPELLS) expect(castIds.has(spell.id)).toBe(true);
+  });
+
+  it('includes momma and choir in the possible answers', () => {
+    for (const word of ['momma', 'choir']) {
+      expect(CONTENT.answers, word).toContain(word);
+      expect(CONTENT.valid.has(word), word).toBe(true);
+    }
   });
 
   it('ships a 600+ simple words exclusion list that only affects answers', () => {

@@ -176,6 +176,9 @@ export function createCore(content: Content): Core {
     return Math.max(1, Math.ceil(base * (1 + add)));
   };
 
+  /** Sell value is based on the item's base price, never a shop-price modifier. */
+  const baseSellValue = (def: ItemDef): number => Math.floor(def.price / 2);
+
   const shopItemDelta = (state: RunState): number =>
     curseDefs(state).reduce(
       (sum, entry) => sum + (entry.def.shopItemDelta ?? 0) * entry.stacks,
@@ -315,7 +318,7 @@ export function createCore(content: Content): Core {
       tags: itemTags(def),
       slots: def ? itemSlots(def) : 1,
       equipped: def ? isEquipped(item, def) : false,
-      sellValue: def ? (def.sellValue ? def.sellValue({ state, self: item }) : Math.floor(def.price / 2)) : 0,
+      sellValue: def ? (def.sellValue ? def.sellValue({ state, self: item }) : baseSellValue(def)) : 0,
     };
   };
 
@@ -3392,7 +3395,7 @@ export function createCore(content: Content): Core {
     if (!def) return;
     const value = def.sellValue
       ? def.sellValue({ state, self: item })
-      : Math.floor(def.price / 2);
+      : baseSellValue(def);
     const doublesLeft = state.nextSaleDoubles ?? 0;
     const doubled = doublesLeft > 0;
     const paid = doubled ? value * 2 : value;
@@ -4913,7 +4916,7 @@ export function createCore(content: Content): Core {
       blacklist: [],
       eatenFoods: [],
       firstGuesses: [],
-      purged: [],
+      purged: [...(character.startingPurged ?? [])],
       usedAnswers: [],
       pendingPurge: 0,
       pendingAbsent: 0,
@@ -4964,6 +4967,9 @@ export function createCore(content: Content): Core {
       ascension,
       nodes: clone(state.nodes),
     });
+    for (const letter of character.startingPurged ?? []) {
+      emit(rt, { type: 'letterPurged', letter });
+    }
     if (spellById.has('omen')) addSpell(rt, 'omen');
     for (const item of character.items) addItem(rt, item);
     for (const curse of character.curses) applyCurse(rt, curse, true);
