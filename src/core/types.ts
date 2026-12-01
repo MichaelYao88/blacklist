@@ -659,6 +659,8 @@ export interface Content {
   hardAnswers: readonly string[];
   /** Five-letter words that are unusually hard for non-native speakers. */
   nonnative: readonly string[];
+  /** Answer-only exclusions used by Simple Words mode. Guesses still accept them. */
+  simpleExcluded: ReadonlySet<string>;
   friendWords: readonly string[];
   /** Curated one-, two- or three-word catchphrases the Phone a Friend guy can deliver. */
   friendPhrases: readonly (readonly string[])[];
@@ -671,6 +673,8 @@ export interface RunState {
   nextId: number;
   character: CharacterId;
   ascension: number;
+  /** Answer pools skip the Simple Words exclusion list. Guesses still accept them. */
+  simpleWords: boolean;
   nodes: RunNode[];
   nodeIndex: number;
   level: number;
@@ -884,6 +888,7 @@ export interface RunView {
   act: number;
   ascension: number;
   character: CharacterId;
+  simpleWords: boolean;
   curses: Array<{ id: CurseId; name: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
   pendingCurseRemoval: number;
   hp: number;
@@ -1046,7 +1051,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;

@@ -2101,6 +2101,35 @@ button {
   text-transform: uppercase;
 }
 
+.simple-words-ask {
+  max-width: 520px;
+  margin: 0 auto 22px;
+  padding: 12px 14px;
+  border: 1px solid rgba(231, 184, 90, 0.35);
+  border-radius: 10px;
+  background: rgba(231, 184, 90, 0.06);
+}
+
+.simple-words-ask p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.simple-words-ask .over-actions {
+  margin-top: 12px;
+}
+
+.simple-words-on {
+  margin: -12px auto 20px;
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .over-answer {
   display: flex;
   flex-direction: column;
@@ -2287,6 +2316,24 @@ button {
   border: 1px solid var(--line-2);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
+}
+
+.simple-words-picker {
+  width: min(480px, 100%);
+  margin: 12px auto 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.simple-words-picker.active {
+  border-color: rgba(231, 184, 90, 0.45);
+  background: rgba(231, 184, 90, 0.06);
+}
+
+.simple-words-picker .ascension-btn {
+  margin-top: 9px;
 }
 
 .character-picker {

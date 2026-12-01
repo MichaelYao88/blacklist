@@ -37,6 +37,8 @@ export interface Meta {
   selectedAscension: number;
   /** True once the player has explicitly picked an Ascension on the title screen. */
   ascensionPicked: boolean;
+  /** Simple Words mode: answer pools skip the ESL exclusion list. */
+  simpleWords: boolean;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -75,6 +77,7 @@ const DEFAULT_META: Meta = {
   ascension: 0,
   selectedAscension: 0,
   ascensionPicked: false,
+  simpleWords: false,
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -140,6 +143,7 @@ export function readMeta(): Meta {
     const selectedAscension = ascensionPicked
       ? Math.max(0, Math.min(ascension, Math.floor(Number(parsed.selectedAscension)) || 0))
       : ascension;
+    const simpleWords = Boolean(parsed.simpleWords);
     return {
       runs: Number(parsed.runs) || 0,
       wins: Number(parsed.wins) || 0,
@@ -150,6 +154,7 @@ export function readMeta(): Meta {
       ascension,
       selectedAscension,
       ascensionPicked,
+      simpleWords,
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -261,6 +266,13 @@ export function setSelectedAscension(level: number): void {
   const max = Math.max(0, Math.min(ASCENSION_MAX, meta.ascension));
   meta.ascensionPicked = true;
   meta.selectedAscension = Math.max(0, Math.min(max, Math.floor(level) || 0));
+  writeMeta(meta);
+}
+
+/** Remember whether Simple Words mode is enabled. */
+export function setSimpleWords(enabled: boolean): void {
+  const meta = readMeta();
+  meta.simpleWords = Boolean(enabled);
   writeMeta(meta);
 }
 

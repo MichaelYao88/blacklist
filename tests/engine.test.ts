@@ -6684,6 +6684,47 @@ describe('phoenix egg and random guesses', () => {
     for (const spell of SPELLS) expect(castIds.has(spell.id)).toBe(true);
   });
 
+  it('ships a 600+ simple words exclusion list that only affects answers', () => {
+    const excluded = [...CONTENT.simpleExcluded];
+    expect(excluded.length).toBeGreaterThanOrEqual(600);
+    expect(new Set(excluded).size).toBe(excluded.length);
+    for (const word of excluded) {
+      expect(CONTENT.answers, word).toContain(word);
+      expect(CONTENT.valid.has(word), word).toBe(true);
+    }
+    expect(CONTENT.simpleExcluded.has('aback')).toBe(true);
+    expect(CONTENT.simpleExcluded.has('wharf')).toBe(true);
+    expect(CONTENT.simpleExcluded.has('crane')).toBe(false);
+  });
+
+  it('never chooses an excluded answer in Simple Words mode', () => {
+    for (let index = 0; index < 40; index++) {
+      const { state } = game.newRun({ seed: `simple-answer-${index}`, simpleWords: true });
+      expect(state.simpleWords).toBe(true);
+      expect(CONTENT.simpleExcluded.has(state.round?.answer ?? ''), state.round?.answer).toBe(false);
+    }
+  });
+
+  it('filters the boss hard-answer pool in Simple Words mode', () => {
+    for (let index = 0; index < 12; index++) {
+      const { state } = game.newRun({ seed: `simple-boss-${index}`, simpleWords: true });
+      let result = enterFloorBoss(state);
+      result = act(result.state, { type: 'continue' });
+      expect(CONTENT.simpleExcluded.has(result.state.round?.answer ?? '')).toBe(false);
+    }
+  });
+
+  it('still accepts excluded words as guesses and preserves the mode in saves', () => {
+    const { state } = game.newRun({ seed: 'simple-guess', simpleWords: true });
+    setAnswer(state, 'crane');
+    const guessed = act(state, { type: 'guess', word: 'aback' });
+    expect(guessed.events.some(
+      (event) => event.type === 'guessRejected' && event.reason === 'notAWord',
+    )).toBe(false);
+    const restored = game.deserialize(game.serialize(state));
+    expect(restored?.simpleWords).toBe(true);
+  });
+
   it('adds Gaunt and Wryly to the random guess pool', () => {
     expect(CONTENT.nonnative).toContain('gaunt');
     expect(CONTENT.nonnative).toContain('wryly');

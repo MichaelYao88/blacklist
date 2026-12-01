@@ -1959,9 +1959,12 @@ export function createCore(content: Content): Core {
     const pools = boss?.answerPool === 'hard'
       ? [content.hardAnswers, content.answers]
       : [content.answers];
+    const excluded = state.simpleWords ? content.simpleExcluded : null;
+    const allowed = (word: string): boolean => !excluded || !excluded.has(word);
 
     const clean = (pool: readonly string[], checkBlacklist: boolean): string[] =>
       pool.filter((word) => {
+        if (!allowed(word)) return false;
         if (checkBlacklist && state.blacklist.includes(word)) return false;
         if (state.usedAnswers.includes(word)) return false;
         if (word.split('').some((ch) => state.purged.includes(ch))) return false;
@@ -1983,6 +1986,7 @@ export function createCore(content: Content): Core {
         state.usedAnswers = [];
         candidates = pool.filter(
           (word) =>
+            allowed(word) &&
             !state.blacklist.includes(word) &&
             !word.split('').some((ch) => state.purged.includes(ch)),
         );
@@ -2006,7 +2010,9 @@ export function createCore(content: Content): Core {
     // Extremely late runs can have every legal word blacklisted. Release one
     // legal word rather than using a blacklisted target.
     const legal = content.answers.filter(
-      (word) => !word.split('').some((ch) => state.purged.includes(ch)),
+      (word) =>
+        allowed(word) &&
+        !word.split('').some((ch) => state.purged.includes(ch)),
     );
     if (legal.length > 0) {
       const answer = rngPick(state, legal);
@@ -2021,7 +2027,8 @@ export function createCore(content: Content): Core {
       return answer;
     }
 
-    const fallback = rngPick(state, content.answers);
+    const fallbackPool = content.answers.filter(allowed);
+    const fallback = rngPick(state, fallbackPool.length > 0 ? fallbackPool : content.answers);
     state.usedAnswers.push(fallback);
     return fallback;
   }
@@ -4572,6 +4579,7 @@ export function createCore(content: Content): Core {
       act: state.act,
       ascension: state.ascension,
       character: state.character,
+      simpleWords: state.simpleWords,
       curses: state.curses.map((entry) => {
         const def = curseById.get(entry.id);
         return {
@@ -4767,9 +4775,10 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
+    const simpleWords = Boolean(opts.simpleWords);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -4781,6 +4790,7 @@ export function createCore(content: Content): Core {
       nextId: 1,
       character: character.id,
       ascension,
+      simpleWords,
       nodes: [],
       nodeIndex: 0,
       level: 1,
@@ -4919,6 +4929,7 @@ export function createCore(content: Content): Core {
       state.ascension = typeof state.ascension === 'number'
         ? Math.max(0, Math.min(ASCENSION_MAX, Math.floor(state.ascension)))
         : 0;
+      state.simpleWords = Boolean(state.simpleWords);
       // Version 5 gives every run one more slot than it had before, because
       // rare items now compete with gear for space.
       if (fromVersion < 5) {

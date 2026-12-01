@@ -24,7 +24,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordStart, setSelectedAscension, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from './store';
 import {
   trackBossReached,
   trackEventChoice,
@@ -506,6 +506,8 @@ let countdownUntil = 0;
 let setupPurge = false;
 const COUNTDOWN_MS = 2_400;
 let selectedAscension = readMeta().selectedAscension;
+let simpleWords = readMeta().simpleWords;
+let simpleWordsPromptDismissed = false;
 let selectedCharacter = 'runner';
 let characterTip: 'pathfinder' | 'purgamist' | null = null;
 let characterTipMute = false;
@@ -1299,6 +1301,8 @@ function startNewRun(preferredCharacter?: string): void {
   characterTip = null;
   characterTipMute = false;
   selectedAscension = readMeta().selectedAscension;
+  simpleWords = readMeta().simpleWords;
+  simpleWordsPromptDismissed = false;
   if (hasSave() && !host.current?.over) {
     const ok = window.confirm('Start a new run? Your active run will be lost.');
     if (!ok) return;
@@ -1316,7 +1320,7 @@ function startNewRun(preferredCharacter?: string): void {
   const chosen = preferredCharacter ?? selectedCharacter;
   const character = unlocked.includes(chosen) ? chosen : 'runner';
   selectedCharacter = character;
-  const events = host.start(seed, selectedAscension, character);
+  const events = host.start(seed, selectedAscension, character, simpleWords);
   music.beginRun();
   recordStart();
   trackRunStarted({
@@ -1589,6 +1593,21 @@ app.addEventListener('click', (event) => {
       selectedAscension = readMeta().selectedAscension;
       render();
       break;
+    case 'simple-words':
+      setSimpleWords(!simpleWords);
+      simpleWords = readMeta().simpleWords;
+      render();
+      break;
+    case 'simple-words-yes':
+      setSimpleWords(true);
+      simpleWords = true;
+      simpleWordsPromptDismissed = true;
+      render();
+      break;
+    case 'simple-words-no':
+      simpleWordsPromptDismissed = true;
+      render();
+      break;
     case 'character': {
       const id = target.dataset.id ?? '';
       if (readMeta().characters.includes(id)) {
@@ -1640,6 +1659,7 @@ app.addEventListener('click', (event) => {
       screen = host.hasRun ? 'run' : 'title';
       if (!host.hasRun) {
         selectedAscension = readMeta().selectedAscension;
+        simpleWords = readMeta().simpleWords;
       }
       paused = false;
       lastTick = performance.now();
@@ -1650,6 +1670,7 @@ app.addEventListener('click', (event) => {
       characterTipMute = false;
       screen = 'title';
       selectedAscension = readMeta().selectedAscension;
+      simpleWords = readMeta().simpleWords;
       lastTick = performance.now();
       render();
       break;
@@ -1668,6 +1689,7 @@ app.addEventListener('click', (event) => {
       characterTipMute = false;
       screen = 'title';
       selectedAscension = readMeta().selectedAscension;
+      simpleWords = readMeta().simpleWords;
       input = '';
       damageFx = null;
       if (damageTimer) window.clearTimeout(damageTimer);
@@ -2163,6 +2185,7 @@ function render(): void {
   if (screen === 'run' && !view) {
     screen = 'title';
     selectedAscension = readMeta().selectedAscension;
+    simpleWords = readMeta().simpleWords;
   }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
   const savedScroll = epoch === renderedEpoch ? captureScrollPositions() : null;
@@ -2558,6 +2581,15 @@ function renderTitle(): string {
       </div>`
     : '';
   const characterPicker = renderCharacterPicker(meta);
+  const simpleWordsPicker = `
+    <div class="simple-words-picker ${simpleWords ? 'active' : ''}">
+      <div class="ascension-head">
+        <span class="panel-kicker">SIMPLE WORDS</span>
+        <span class="ascension-current">${simpleWords ? 'ON' : 'OFF'}</span>
+      </div>
+      <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words">${simpleWords ? 'TURN OFF' : 'TURN ON'}</button>
+      <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
+    </div>`;
 
   return `
   <div class="title-screen">
@@ -2578,6 +2610,7 @@ function renderTitle(): string {
       ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
     </div>
     ${ascensionPicker}
+    ${simpleWordsPicker}
     ${characterPicker}
     <div class="title-facts">
       <div><b>40</b><span>levels</span></div>
@@ -2751,6 +2784,7 @@ function renderTopbar(view: RunView): string {
     <div class="top-stats">
       <div class="chip-stat gold" data-hud="gold" title="Gold">🪙 <b>${view.gold}</b></div>
       ${view.ascension > 0 ? `<div class="chip-stat ascension" title="Ascension modifiers are active">A${view.ascension}</div>` : ''}
+      ${view.simpleWords ? `<div class="chip-stat" title="Simple Words mode: rare and irregular answer words are excluded">SIMPLE</div>` : ''}
       <div class="chip-stat" title="Area">AREA ${roman(view.act + 1)}</div>
     </div>
     <div class="top-actions">
@@ -4064,6 +4098,17 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     : `<div class="over-fighter" aria-hidden="true">
         <i class="character-sprite ${characterPortraitClass(deathCharacter)} dead" aria-label="${escapeHtml(deathLabel)}" style="${spriteStyle(deathSprite)};--death-delay:${deathDelay}ms"></i>
       </div>`;
+  const simpleWordsAsk = !victory && !simpleWords && !simpleWordsPromptDismissed
+    ? `<div class="simple-words-ask">
+        <p><b>Want easier words next run?</b> Simple Words skips rare, irregular and loanword answers. You can still guess every word.</p>
+        <div class="over-actions">
+          <button class="btn primary" data-action="simple-words-yes">TURN ON SIMPLE WORDS</button>
+          <button class="btn ghost" data-action="simple-words-no">NO THANKS</button>
+        </div>
+      </div>`
+    : !victory && simpleWords
+      ? `<p class="simple-words-on">SIMPLE WORDS IS ON FOR YOUR NEXT RUN</p>`
+      : '';
   return `
   <div class="over-screen ${victory ? 'victory' : 'defeat'}">
     ${defeatFighter}
@@ -4073,6 +4118,7 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
       ? 'Forty floors. Every curse. The words you gave up are the ones that carried you.'
       : 'The word that ended you is written below. It will not be so kind next time.'}</p>
     ${ascNote ? `<p class="ascension-result">${ascNote}</p>` : ''}
+    ${simpleWordsAsk}
     ${reveal}
     <div class="stats-grid">
       <div><b>${stats.rounds}</b><span>rounds</span></div>

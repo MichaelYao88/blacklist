@@ -36,6 +36,7 @@ A 40-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Within-X solve items count **player guesses only**; solve gold is a random 4-8, independent of guess count and auto-guesses
 - Curse Collector, Curse Bulwark and Reliquary trigger on gaining a curse ("Whenever you gain a curse: Gain …"). Curse Collector grants +6 max HP and heals 6
 - Ascension A1-A20 add extra curse drafts during the run: A1 adds one at level 4, A2 adds one at level 4 and level 8, and higher levels add more along the way
+- **Simple Words** is a title-screen toggle, default off. It removes 600+ rare, irregular and loanword answers from both normal and boss answer pools; every word is still accepted as a guess. After a loss, the game offers to turn it on for the next run
 - Shops with rerolls that start at 1g and double in price: three items, two foods and one wildcard; the wildcard is always food or a spell, never an item, and one random offer is always 50% off. When your item slots are full, one item offer is replaced by food. **Shop Upgrade** permanently adds two more wildcards: one item/food/spell and one item/food
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel

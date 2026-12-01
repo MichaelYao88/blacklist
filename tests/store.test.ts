@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { dismissCharacterTip, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordStart, setSelectedAscension, unlockCharacter } from '../src/ui/store';
+import { dismissCharacterTip, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -234,6 +234,14 @@ describe('run history store', () => {
     });
     expect(readMeta().ascension).toBe(1);
     expect(readMeta().selectedAscension).toBe(0);
+  });
+
+  it('remembers the Simple Words setting', () => {
+    expect(readMeta().simpleWords).toBe(false);
+    setSimpleWords(true);
+    expect(readMeta().simpleWords).toBe(true);
+    setSimpleWords(false);
+    expect(readMeta().simpleWords).toBe(false);
   });
 
   it('keeps an explicit ascension choice when a higher level unlocks', () => {
