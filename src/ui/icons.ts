@@ -83,7 +83,6 @@ const ITEM_ICONS: Record<string, string> = {
   'panic-button': '🚨',
   'wild-magic': '✨',
   detour: '🛣️',
-  'tithe-box': '🪙',
   'growth-chart': '📊',
   'stopped-clock': '⏱️',
   'time-lattice': '🧩',

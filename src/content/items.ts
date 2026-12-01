@@ -64,7 +64,6 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   onion: ['guess'],
   beets: ['guess'],
   chard: ['guess'],
-  'tithe-box': ['gold', 'spell'],
   'growth-chart': ['time'],
   'stopped-clock': ['time'],
   'time-lattice': ['time', 'spell'],
@@ -1230,16 +1229,6 @@ export const ITEMS: ItemDef[] = [
   wordCharm('onion', 'Onion', 'onion'),
   wordCharm('beets', 'Beets', 'beets'),
   wordCharm('chard', 'Chard', 'chard'),
-  defineItem({
-    id: 'tithe-box',
-    name: 'Tithe Box',
-    description: 'Every time you spend gold: 10% chance of a Heal spell.',
-    price: 10,
-    kind: 'gear',
-    on: {
-      onGoldSpent: () => [{ type: 'giveSpell', spell: 'heal', chancePct: 10 }],
-    },
-  }),
   defineItem({
     id: 'growth-chart',
     name: 'Growth Chart',

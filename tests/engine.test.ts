@@ -3802,7 +3802,7 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('grey-market')?.on?.onGuessScored).toBeDefined();
     expect(ITEM_BY_ID.get('acquired-taste')?.price).toBe(7);
     expect(ITEM_BY_ID.get('acquired-taste')?.rarity).toBe('uncommon');
-    expect(ITEM_BY_ID.get('tithe-box')?.price).toBe(10);
+    expect(ITEM_BY_ID.get('tithe-box')).toBeUndefined();
     expect(ITEM_BY_ID.get('iron-hide')).toBeUndefined();
     expect(ITEM_BY_ID.get('purge-token')).toBeUndefined();
     expect(ITEM_BY_ID.get('boss-trophy')).toBeUndefined();
@@ -4155,7 +4155,6 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('loyalty-card')?.description).toContain('Every 10 shop purchases');
     expect(ITEM_BY_ID.get('loyalty-card')?.price).toBe(12);
     expect(ITEM_BY_ID.get('loyalty-card')?.rarity).toBe('uncommon');
-    expect(ITEM_BY_ID.get('tithe-box')?.description).toContain('10% chance');
     expect(ITEM_BY_ID.get('mimic-mouth')?.description).toContain('Once per round');
     expect(ITEM_BY_ID.get('second-skin')?.description).toContain('half your max armor');
     expect(SPELL_BY_ID.get('heal')?.description).toBe('Gain +1 max HP, then heal half of your max HP.');
