@@ -3416,6 +3416,7 @@ function renderSidePanel(view: RunView): string {
   const hasList = view.curses.some((curse) => curse.id === 'the-list');
   const blacklistTip = 'Blacklisted words can never be guessed again. The List adds the first guess of every round, and blacklisted words are never chosen as future answers. No limit.';
   const compactSpells = view.spells.length >= 4;
+  const compactFloorplan = hasList || view.blacklist.length > 0 || view.curses.length > 4;
 
   const curseChips = view.curses.map((curse) => {
     const def = CURSE_BY_ID.get(curse.id);
@@ -3428,7 +3429,7 @@ function renderSidePanel(view: RunView): string {
 
   return `
   <aside class="panel side-panel">
-    <section class="floorplan-panel">
+    <section class="floorplan-panel${compactFloorplan ? ' collapsed' : ''}"${compactFloorplan ? ' tabindex="0" title="Hover or focus to expand the floor map"' : ''}>
       ${renderLevelBadge(view)}
     </section>
     <section class="spells-section">

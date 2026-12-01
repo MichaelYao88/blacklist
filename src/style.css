@@ -3089,6 +3089,25 @@ button {
   overflow: visible;
 }
 
+/* The floor map can collapse to just its count when the side panel is busy. */
+.floorplan-panel.collapsed {
+  cursor: pointer;
+}
+
+.floorplan-panel.collapsed .rail-map {
+  display: none;
+}
+
+.floorplan-panel.collapsed:hover .rail-map,
+.floorplan-panel.collapsed:focus-within .rail-map {
+  display: block;
+}
+
+.floorplan-panel.collapsed:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .rail-path {
   fill: none;
   stroke: rgba(231, 184, 90, 0.26);
