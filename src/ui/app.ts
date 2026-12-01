@@ -524,6 +524,7 @@ let simpleWords = readMeta().simpleWords;
 let simpleWordsPromptDismissed = false;
 let simpleWordsAskOffered = false;
 let selectedCharacter = 'runner';
+const SIMPLE_WORDS_BLOCKED_CHARACTERS = new Set(['shotcaller', 'purgamist']);
 let characterTip: 'pathfinder' | 'purgamist' | null = null;
 let characterTipMute = false;
 let characterUnlock: string | null = null;
@@ -1362,8 +1363,20 @@ function startNewRun(preferredCharacter?: string): void {
   // written to the title-screen setting, and it switches itself off after the
   // first Miniboss.
   const firstRun = metaBeforeStart.runs === 0;
-  const simpleWordsSecret = firstRun && !simpleWords;
+  const unlocked = readMeta().characters;
+  const chosen = preferredCharacter ?? selectedCharacter;
+  const character = unlocked.includes(chosen) ? chosen : 'runner';
+  selectedCharacter = character;
+  const simpleWordsSecret = firstRun
+    && !simpleWords
+    && !SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character);
   const runSimpleWords = simpleWords || simpleWordsSecret;
+  if (runSimpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character)) {
+    const name = CHARACTER_BY_ID.get(character)?.name ?? character;
+    notify(`${name} cannot start a run in Simple Words. Turn Simple Words off first.`, 'bad');
+    render();
+    return;
+  }
   if (hasSave() && !host.current?.over) {
     const ok = window.confirm('Start a new run? Your active run will be lost.');
     if (!ok) return;
@@ -1377,10 +1390,6 @@ function startNewRun(preferredCharacter?: string): void {
     });
   }
   const seed = `bl-${Date.now().toString(36)}-${Math.floor(Math.random() * 1_000_000).toString(36)}`;
-  const unlocked = readMeta().characters;
-  const chosen = preferredCharacter ?? selectedCharacter;
-  const character = unlocked.includes(chosen) ? chosen : 'runner';
-  selectedCharacter = character;
   const intro = firstRun || hasSeenIntroThisSession(character)
     ? undefined
     : `intro-${character}`;
@@ -2688,6 +2697,9 @@ function renderTitle(): string {
   const storyProgress = STORY_CHARACTERS.includes(selectedCharacter)
     ? `<p class="story-progress">${storyChapters >= 5 ? 'SEARCH COMPLETE' : `SEARCH ${storyChapters} / 5`}${meta.storyMeetings.length > 0 ? ` · ${meta.storyMeetings.length} / 45 MEETINGS` : ''}</p>`
     : '';
+  const simpleWordsBlocked = simpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
+    ? '<p class="simple-words-blocked">Simple Words cannot be used with this character. Turn it off to start.</p>'
+    : '';
 
   return `
   <div class="title-screen ${titleSplashDone ? 'loaded' : 'splash'}">
@@ -2711,6 +2723,7 @@ function renderTitle(): string {
         ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
       </div>
       ${titleOptions}
+      ${simpleWordsBlocked}
       ${characterPicker}
       ${storyProgress}
       ${metaLine}

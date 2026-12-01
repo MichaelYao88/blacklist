@@ -60,6 +60,7 @@ const PARROT_STEAL_MS = 195_000;
 const PARROT_STEAL_GOLD = 4;
 const LORE_ITEM_IDS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
 const LORE_ITEM_SET = new Set<string>(LORE_ITEM_IDS);
+const NO_SIMPLE_EXCEPTION_CHARACTERS = new Set<CharacterId>(['shotcaller', 'purgamist']);
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
 const RULES: Source = { kind: 'rules' };
@@ -1991,7 +1992,9 @@ export function createCore(content: Content): Core {
     const pools = boss?.answerPool === 'hard'
       ? [content.hardAnswers, content.answers]
       : [content.answers];
-    const excluded = state.simpleWords ? content.simpleExcluded : null;
+    const excluded = state.simpleWords && !NO_SIMPLE_EXCEPTION_CHARACTERS.has(state.character)
+      ? content.simpleExcluded
+      : null;
     const allowed = (word: string): boolean => !excluded || !excluded.has(word);
 
     const clean = (pool: readonly string[], checkBlacklist: boolean): string[] =>

@@ -150,8 +150,9 @@ describe('cursed run setup', () => {
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
     expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1 }]);
-    expect(shotcaller.purged).toEqual(['s']);
+    expect(shotcaller.purged).toEqual(['s', 'e']);
     expect(shotcaller.round?.answer).not.toContain('s');
+    expect(shotcaller.round?.answer).not.toContain('e');
 
     const pathfinder = game.newRun({ seed: 'preset-pathfinder', character: 'pathfinder' }).state;
     expect(pathfinder.character).toBe('pathfinder');
@@ -6804,6 +6805,25 @@ describe('phoenix egg and random guesses', () => {
       const { state } = game.newRun({ seed: `simple-answer-${index}`, simpleWords: true });
       expect(state.simpleWords).toBe(true);
       expect(CONTENT.simpleExcluded.has(state.round?.answer ?? ''), state.round?.answer).toBe(false);
+    }
+  });
+
+  it('turns off the Simple Words exception list for the Curseblade and Purgamist', () => {
+    for (const character of ['shotcaller', 'purgamist']) {
+      let foundExcluded = false;
+      for (let index = 0; index < 200; index++) {
+        const { state } = game.newRun({
+          seed: `simple-${character}-${index}`,
+          character,
+          simpleWords: true,
+        });
+        expect(state.simpleWords).toBe(true);
+        if (CONTENT.simpleExcluded.has(state.round?.answer ?? '')) {
+          foundExcluded = true;
+          break;
+        }
+      }
+      expect(foundExcluded, character).toBe(true);
     }
   });
 

@@ -6051,3 +6051,13 @@ button {
   width: 100%;
   max-width: 120px;
 }
+
+.simple-words-blocked {
+  margin: 12px auto 0;
+  max-width: 620px;
+  color: #ffb4a8;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}

@@ -36,7 +36,7 @@ A 30-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Within-X solve items count **player guesses only**; solve gold is a random 4-8, independent of guess count and auto-guesses
 - Curse Collector, Curse Bulwark and Reliquary trigger on gaining a curse ("Whenever you gain a curse: Gain …"). Curse Collector grants +6 max HP and heals 6
 - Ascension A1-A20 add extra curse drafts during the run: A1 adds one at level 4, A2 adds one at level 4 and level 8, and higher levels add more along the way
-- **Simple Words** hides 600+ rare, irregular and loanword answers from both normal and boss answer pools; every word is still accepted as a guess. It stays hidden until your first death before level 8, then appears as a title-screen toggle (default off) and as a post-loss offer. The offer only appears on deaths before level 8, at most once every 20 runs. Your very first run starts with it quietly on and switches it off after you beat the Miniboss
+- **Simple Words** hides 600+ rare, irregular and loanword answers from both normal and boss answer pools; every word is still accepted as a guess. It stays hidden until your first death before level 8, then appears as a title-screen toggle (default off) and as a post-loss offer. The offer only appears on deaths before level 8, at most once every 20 runs. Your very first run starts with it quietly on and switches it off after you beat the Miniboss. **The Curseblade and Purgamist cannot start a run with Simple Words on**; their answer pools ignore the exception list if an older save already has it enabled
 - Shops with rerolls that start at 1g and double in price: three items, two foods and one wildcard; the wildcard is always food or a spell, never an item, and one random offer is always 50% off. When your item slots are full, one item offer is replaced by food. **Shop Upgrade** permanently adds two more wildcards: one item/food/spell and one item/food
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel
@@ -227,7 +227,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 ## Characters
 
 - **The Soldier** is the default: 15 HP, 7 armor, 12 gold, the **Evil Parrot**, and no starting curses.
-- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, **S already purged**, 6 HP, 1 armor and 0 gold.
+- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, **S and E already purged**, 6 HP, 1 armor and 0 gold.
 - **The Pathfinder** unlocks after making **5 player guesses in under a minute**. They start with **Head Start**, **Long Fuse**, **The List** curse, 21 HP, 3 armor and 9 gold.
 - **The Purgamist** unlocks after purging **6 letters** across any runs. They start with the **Purgamanual** glossary and a **Soapstone**, the **Without the D** curse, 18 HP, 4 armor and 17 gold. The Soapstone purges a random letter whenever you rest at an inn, or you can use it twice to purge letters of your choice. They no longer start with free purges.
 - **The Acolyte** unlocks after buying the **Necronomicon** once from a shop. They start with the **Necronomicon**, **The Sleeper** curse, 31 HP, 4 armor and 16 gold.
