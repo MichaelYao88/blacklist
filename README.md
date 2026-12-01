@@ -227,7 +227,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 ## Characters
 
 - **The Soldier** is the default: 15 HP, 7 armor, 12 gold, the **Evil Parrot**, and no starting curses.
-- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, **S and E already purged**, 6 HP, 1 armor and 0 gold.
+- **The Curseblade** unlocks when The Soldier reaches the first curse screen. They start with the **Curseblade**, **The Clock** curse, **S and D already purged**, 6 HP, 1 armor and 0 gold.
 - **The Pathfinder** unlocks after making **5 player guesses in under a minute**. They start with **Head Start**, **Long Fuse**, **The List** curse, 21 HP, 3 armor and 9 gold.
 - **The Purgamist** unlocks after purging **6 letters** across any runs. They start with the **Purgamanual** glossary and a **Soapstone**, the **Without the D** curse, 18 HP, 4 armor and 17 gold. The Soapstone purges a random letter whenever you rest at an inn, or you can use it twice to purge letters of your choice. They no longer start with free purges.
 - **The Acolyte** unlocks after buying the **Necronomicon** once from a shop. They start with the **Necronomicon**, **The Sleeper** curse, 31 HP, 4 armor and 16 gold.

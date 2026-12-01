@@ -150,9 +150,9 @@ describe('cursed run setup', () => {
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
     expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1 }]);
-    expect(shotcaller.purged).toEqual(['s', 'e']);
+    expect(shotcaller.purged).toEqual(['s', 'd']);
     expect(shotcaller.round?.answer).not.toContain('s');
-    expect(shotcaller.round?.answer).not.toContain('e');
+    expect(shotcaller.round?.answer).not.toContain('d');
 
     const pathfinder = game.newRun({ seed: 'preset-pathfinder', character: 'pathfinder' }).state;
     expect(pathfinder.character).toBe('pathfinder');
