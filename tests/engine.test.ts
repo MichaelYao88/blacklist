@@ -6695,6 +6695,9 @@ describe('phoenix egg and random guesses', () => {
     expect(CONTENT.simpleExcluded.has('aback')).toBe(true);
     expect(CONTENT.simpleExcluded.has('wharf')).toBe(true);
     expect(CONTENT.simpleExcluded.has('crane')).toBe(false);
+    for (const word of ['arose', 'atone', 'resin', 'taint', 'ashen', 'talon']) {
+      expect(CONTENT.simpleExcluded.has(word), word).toBe(false);
+    }
     const excludedWords = [...CONTENT.simpleExcluded];
     expect(excludedWords.some((word) => /(y|ed|ing|er)$/.test(word))).toBe(false);
     const vowelStarters = excludedWords.filter((word) => /^[aeiou]/.test(word)).length;
