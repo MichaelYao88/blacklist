@@ -6695,6 +6695,10 @@ describe('phoenix egg and random guesses', () => {
     expect(CONTENT.simpleExcluded.has('aback')).toBe(true);
     expect(CONTENT.simpleExcluded.has('wharf')).toBe(true);
     expect(CONTENT.simpleExcluded.has('crane')).toBe(false);
+    const excludedWords = [...CONTENT.simpleExcluded];
+    expect(excludedWords.some((word) => /(y|ed|ing|er)$/.test(word))).toBe(false);
+    const vowelStarters = excludedWords.filter((word) => /^[aeiou]/.test(word)).length;
+    expect(vowelStarters / excludedWords.length).toBeGreaterThan(0.18);
   });
 
   it('never chooses an excluded answer in Simple Words mode', () => {
