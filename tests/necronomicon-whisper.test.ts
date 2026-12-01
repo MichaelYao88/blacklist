@@ -43,9 +43,9 @@ describe('Necronomicon whisper', () => {
     expect(state.items.some((item) => item.id === 'evil-parrot')).toBe(false);
   });
 
-  it('appends exactly " Sometimes whispers." to the description', () => {
+  it('uses the new description', () => {
     expect(ITEM_BY_ID.get('necronomicon')?.description).toBe(
-      'Use during a fight: lose 13% max HP for a random gift. The book grows stronger as you feed it. Once per round. Sometimes whispers.',
+      'Use during a fight: gain a random gift. The book grows stronger whenever you lose max HP. Once per round. Its whispers still take 13% max HP.',
     );
   });
 

@@ -245,7 +245,7 @@ describe('mobile parrot and Necronomicon tabs', () => {
     expect(necroUse).not.toBeNull();
     expect(necroUse?.disabled).toBe(false);
     necroUse!.click();
-    expect(saved()?.maxHp).toBeLessThan(maxHpBefore);
+    expect(saved()?.maxHp).toBe(maxHpBefore);
     const usedNecro = root.querySelector<HTMLButtonElement>(
       '.mobile-item[data-mobile-item="necro"] [data-action="use"]',
     );

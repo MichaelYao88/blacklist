@@ -24,7 +24,7 @@ describe('Necronomicon use state', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('shows USE, then USED and a proc pop after the book is fed', () => {
+  it('shows USE, then USED and a proc pop after the book is used', () => {
     const findCard = (): HTMLElement | undefined => (
       [...root.querySelectorAll<HTMLElement>('.item-card')]
         .find((card) => card.textContent?.includes('Necronomicon'))
@@ -39,7 +39,7 @@ describe('Necronomicon use state', () => {
 
     const card = findCard();
     expect(card?.textContent).toContain('USED');
-    expect(card?.textContent).toContain('FED 13');
+    expect(card?.textContent).toContain('FED 0');
     expect(card?.textContent).not.toContain('Tier');
     const usedButton = card?.querySelector<HTMLButtonElement>('[data-action="use"]');
     expect(usedButton?.disabled).toBe(true);

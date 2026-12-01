@@ -616,7 +616,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'necronomicon',
     name: 'Necronomicon',
-    description: 'Use during a fight: lose 13% max HP for a random gift. The book grows stronger as you feed it. Once per round. Sometimes whispers.',
+    description: 'Use during a fight: gain a random gift. The book grows stronger whenever you lose max HP. Once per round. Its whispers still take 13% max HP.',
     price: 13,
     kind: 'gear',
     rarity: 'rare',
@@ -632,17 +632,8 @@ export const ITEMS: ItemDef[] = [
       if ((ctx.self.data._uses ?? 0) >= 1) {
         return [{ type: 'message', text: 'The book is silent until next round.' }];
       }
-      const cost = Math.min(
-        Math.ceil(ctx.state.maxHp * 0.13),
-        Math.max(0, ctx.state.maxHp - 1),
-      );
-      if (cost <= 0) {
-        return [{ type: 'message', text: 'The book needs more life to take.' }];
-      }
-      const fed = (ctx.self.data.fed ?? ctx.self.data.paid ?? 0) + cost;
+      const fed = ctx.self.data.fed ?? ctx.self.data.paid ?? 0;
       return [
-        { type: 'maxHp', delta: -cost },
-        { type: 'setItemData', stat: 'fed', value: fed },
         { type: 'setItemData', stat: '_uses', value: 1 },
         { type: 'randomChoice', options: necronomiconPool(necronomiconTier(fed)) },
       ];
@@ -659,6 +650,11 @@ export const ITEMS: ItemDef[] = [
             { type: 'setItemData', stat: '_whisperUsed', value: 0 },
           ]
         : []),
+      onMaxHpChanged: (ctx, p) => {
+        if (p.delta >= 0) return [];
+        const fed = (ctx.self.data.fed ?? ctx.self.data.paid ?? 0) - p.delta;
+        return [{ type: 'setItemData', stat: 'fed', value: fed }];
+      },
       onTimerTick: (ctx, p) => {
         if (!ctx.state.round) return [];
         const idle = (ctx.self.data._idleMs ?? 0) + p.dtMs;
@@ -820,7 +816,7 @@ export const ITEMS: ItemDef[] = [
     id: 'x-marks',
     name: 'X Marks',
     description: 'A player guess with X: +1 gold and +1 max armor.',
-    price: 8,
+    price: 10,
     kind: 'gear',
     rarity: 'uncommon',
     on: {
