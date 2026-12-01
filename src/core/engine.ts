@@ -4335,8 +4335,15 @@ export function createCore(content: Content): Core {
     }
     applyEffects(rt, def.onUse({ state, self: item }), { kind: 'item', instance }, instance);
     if (isOver(state)) return;
-    if (def.kind === 'consumable' && findItem(state, instance)) {
-      removeItem(rt, instance, 'consumed');
+    const current = findItem(state, instance);
+    if (def.kind === 'consumable' && current) {
+      const maxUses = Math.max(1, Math.floor(def.uses ?? 1));
+      const used = (current.data.uses ?? 0) + 1;
+      if (used >= maxUses) {
+        removeItem(rt, instance, 'consumed');
+      } else {
+        current.data.uses = used;
+      }
     }
   }
 

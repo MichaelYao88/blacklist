@@ -33,6 +33,7 @@ describe('character select', () => {
     expect(cards[0].classList.contains('active')).toBe(true);
     expect(cards.filter((card) => card.classList.contains('locked'))).toHaveLength(8);
     expect(cards[1].textContent).toContain('Reach the first draft');
+    expect(cards[3].textContent).toContain('Purge the vowels!');
     expect(cards[3].textContent).toContain('Purge 6 letters');
     expect(cards[4].textContent).toContain('Buy the Necronomicon');
     expect(cards[6].textContent).toContain('Win a run');

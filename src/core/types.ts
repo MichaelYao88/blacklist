@@ -546,6 +546,8 @@ export interface ItemDef {
   onUse?: (ctx: ItemCtx) => Effect[];
   /** Button label for usable items. Defaults to USE. */
   useLabel?: string;
+  /** Number of times a consumable can be used before it is consumed. Defaults to 1. */
+  uses?: number;
   /** Activated abilities only work during a fight. */
   useOnlyInRound?: boolean;
   modifyDamage?: (ctx: ItemCtx, amount: number) => number;

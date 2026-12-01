@@ -32,23 +32,35 @@ describe('Purgamist setup', () => {
     expect(saved()?.pendingPurge).toBe(0);
   });
 
-  it('uses the soapstone to open a purge choice, then consumes it', () => {
+  it('uses the soapstone twice, then consumes it', () => {
     const state = saved();
     if (!state?.round) throw new Error('expected a round');
     const answer = state.round.answer;
-    const letter = 'bcdfghjklmnpqrstvwxz'.split('').find((ch) => !answer.includes(ch))!;
+    const candidates = 'bcdfghjklmnpqrstvwxz'.split('').filter((ch) => !answer.includes(ch));
+    const [first, second] = candidates;
+
+    root.querySelector<HTMLButtonElement>('[data-action="use"]')!.click();
+    expect(saved()?.pendingPurge).toBe(1);
+    expect(saved()?.items.some((item) => item.id === 'soapstone')).toBe(true);
+    expect(saved()?.items.find((item) => item.id === 'soapstone')?.data.uses).toBe(1);
+    expect(root.querySelector('.modal')).not.toBeNull();
+
+    root.querySelector<HTMLButtonElement>(
+      `[data-action="select-purge"][data-letter="${first}"]`,
+    )!.click();
+    root.querySelector<HTMLButtonElement>('[data-action="confirm-purge"]')!.click();
+    expect(saved()?.pendingPurge).toBe(0);
+    expect(saved()?.purged).toContain(first);
 
     root.querySelector<HTMLButtonElement>('[data-action="use"]')!.click();
     expect(saved()?.pendingPurge).toBe(1);
     expect(saved()?.items.some((item) => item.id === 'soapstone')).toBe(false);
-    expect(root.querySelector('.modal')).not.toBeNull();
 
     root.querySelector<HTMLButtonElement>(
-      `[data-action="select-purge"][data-letter="${letter}"]`,
+      `[data-action="select-purge"][data-letter="${second}"]`,
     )!.click();
     root.querySelector<HTMLButtonElement>('[data-action="confirm-purge"]')!.click();
-
     expect(saved()?.pendingPurge).toBe(0);
-    expect(saved()?.purged).toContain(letter);
+    expect(saved()?.purged).toContain(second);
   });
 });

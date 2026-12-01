@@ -2576,7 +2576,7 @@ const CHARACTER_TIPS: Record<string, { kicker: string; title: string; lines: str
     kicker: 'PURGAMIST TIP',
     title: 'Scrub the alphabet clean.',
     lines: [
-      'The Soapstone erases a random letter whenever you rest at an inn, or you can use it once to erase a letter of your choice.',
+      'The Soapstone erases a random letter whenever you rest at an inn, or you can use it twice to erase letters of your choice.',
       'Purge A, E, I, O and U: only 14 dictionary words remain, all with Y as the vowel.',
     ],
   },

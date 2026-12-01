@@ -45,6 +45,6 @@ describe('Purgamist unlock purges', () => {
 
     const overlay = root.querySelector<HTMLElement>('.unlock-overlay');
     expect(overlay?.textContent).toContain('The Purgamist');
-    expect(overlay?.textContent).toContain('Pick your favorite vowel.');
+    expect(overlay?.textContent).toContain('Purge the vowels!');
   });
 });

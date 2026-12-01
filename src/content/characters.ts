@@ -41,8 +41,8 @@ export const CHARACTERS: CharacterDef[] = [
   defineCharacter({
     id: 'purgamist',
     name: 'The Purgamist',
-    tagline: 'Pick your favorite vowel.',
-    description: 'Starts with a Soapstone. Rest at inns to scour away random letters, or use it once to erase a letter of your choice.',
+    tagline: 'Purge the vowels!',
+    description: 'Starts with a Soapstone. Rest at inns to scour away random letters, or use its two charges to erase letters of your choice.',
     maxHp: 18,
     armor: 4,
     startingGold: 17,

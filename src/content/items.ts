@@ -2078,13 +2078,17 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'soapstone',
     name: 'Soapstone',
-    description: 'Rest at an inn: purge a random letter. Once, purge a letter of your choice; the Soapstone is consumed.',
+    description: 'Rest at an inn: purge a random letter. Twice, purge a letter of your choice; consumed after the second use.',
     price: 0,
     kind: 'consumable',
     unique: true,
     noSpawn: true,
     sellValue: () => 0,
     useLabel: 'PURGE',
+    uses: 2,
+    initial: { uses: 0 },
+    dynamicDescription: (data) =>
+      `Rest at an inn: purge a random letter. ${Math.max(0, 2 - (data.uses ?? 0))} of 2 chosen purges left.`,
     on: {
       onInn: () => [{ type: 'purgeRandomLetter' }],
     },

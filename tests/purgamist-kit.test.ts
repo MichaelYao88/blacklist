@@ -18,7 +18,7 @@ function setAnswer(state: RunState, word: string): void {
 }
 
 describe('Purgamist kit', () => {
-  it('adds one merged Soapstone as a free, no-spawn, unique one-use item', () => {
+  it('adds one merged Soapstone as a free, no-spawn, unique two-use item', () => {
     const soapstone = ITEM_BY_ID.get('soapstone');
     expect(soapstone?.name).toBe('Soapstone');
     expect(soapstone?.price).toBe(0);
@@ -28,6 +28,7 @@ describe('Purgamist kit', () => {
     expect(soapstone?.useLabel).toBe('PURGE');
     expect(soapstone?.onUse).toBeDefined();
     expect(soapstone?.on?.onInn).toBeDefined();
+    expect(soapstone?.uses).toBe(2);
     expect(soapstone?.description).toContain('consumed');
     expect(ITEM_BY_ID.get('travel-inkwell')).toBeUndefined();
   });
@@ -41,19 +42,28 @@ describe('Purgamist kit', () => {
     expect(state.items.some((item) => item.id === 'soapstone' && item.equipped)).toBe(true);
   });
 
-  it('consumes the Soapstone and queues a purge of the chosen letter', () => {
+  it('consumes the Soapstone after two chosen purges', () => {
     const { state } = start('purgamist-soapstone');
     setAnswer(state, 'crane');
     const stone = state.items.find((item) => item.id === 'soapstone');
     expect(stone).toBeDefined();
 
-    const used = act(state, { type: 'useItem', instance: stone!.instance });
-    expect(used.state.items.some((item) => item.id === 'soapstone')).toBe(false);
-    expect(used.state.pendingPurge).toBe(1);
+    const first = act(state, { type: 'useItem', instance: stone!.instance });
+    expect(first.state.items.some((item) => item.id === 'soapstone')).toBe(true);
+    expect(first.state.items.find((item) => item.id === 'soapstone')?.data.uses).toBe(1);
+    expect(first.state.pendingPurge).toBe(1);
 
-    const purged = act(used.state, { type: 'purgeLetter', letter: 'z' });
-    expect(purged.state.pendingPurge).toBe(0);
-    expect(purged.state.purged).toContain('z');
+    const firstPurge = act(first.state, { type: 'purgeLetter', letter: 'z' });
+    expect(firstPurge.state.pendingPurge).toBe(0);
+    expect(firstPurge.state.purged).toContain('z');
+
+    const second = act(firstPurge.state, { type: 'useItem', instance: stone!.instance });
+    expect(second.state.items.some((item) => item.id === 'soapstone')).toBe(false);
+    expect(second.state.pendingPurge).toBe(1);
+
+    const secondPurge = act(second.state, { type: 'purgeLetter', letter: 'q' });
+    expect(secondPurge.state.pendingPurge).toBe(0);
+    expect(secondPurge.state.purged).toContain('q');
   });
 
   it('purges a random letter when resting at an inn with the Soapstone', () => {
