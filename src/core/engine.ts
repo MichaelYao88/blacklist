@@ -1360,8 +1360,15 @@ export function createCore(content: Content): Core {
             ...round.guesses.map((guess) => guess.word),
           ]),
           pick: (items) => rngPick(state, [...items]),
+          firstEver: !state.cursebladePlayed,
         });
-        if (word) scorePlayerGuess(rt, word, 'friend');
+        if (word) {
+          if (!state.cursebladePlayed) {
+            state.cursebladePlayed = true;
+            emit(rt, { type: 'cursebladeFirstPlayed' });
+          }
+          scorePlayerGuess(rt, word, 'friend');
+        }
         break;
       }
       case 'queueRandomGuesses':
@@ -4868,11 +4875,12 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; cursebladePlayed?: boolean; story?: StorySeed }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
     const simpleWordsSecret = simpleWords && Boolean(opts.simpleWordsSecret);
+    const cursebladePlayed = Boolean(opts.cursebladePlayed);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -4897,6 +4905,7 @@ export function createCore(content: Content): Core {
       ascension,
       simpleWords,
       simpleWordsSecret,
+      cursebladePlayed,
       story,
       nodes: [],
       nodeIndex: 0,
@@ -5041,6 +5050,7 @@ export function createCore(content: Content): Core {
         : 0;
       state.simpleWords = Boolean(state.simpleWords);
       state.simpleWordsSecret = Boolean(state.simpleWordsSecret) && state.simpleWords;
+      state.cursebladePlayed = Boolean(state.cursebladePlayed);
       // Version 5 gives every run one more slot than it had before, because
       // rare items now compete with gear for space.
       if (fromVersion < 5) {

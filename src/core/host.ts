@@ -39,8 +39,8 @@ export class CoreHost {
   }
 
   /** Start a fresh run, replacing any active save. */
-  start(seed: string, ascension = 0, character = 'runner', simpleWords = false, simpleWordsSecret = false, story?: StorySeed): GameEvent[] {
-    const result = this.core.newRun({ seed, ascension, character, simpleWords, simpleWordsSecret, story });
+  start(seed: string, ascension = 0, character = 'runner', simpleWords = false, simpleWordsSecret = false, story?: StorySeed, options: { cursebladePlayed?: boolean } = {}): GameEvent[] {
+    const result = this.core.newRun({ seed, ascension, character, simpleWords, simpleWordsSecret, cursebladePlayed: options.cursebladePlayed, story });
     this.state = result.state;
     this.store.save(this.core.serialize(result.state));
     return result.events;
