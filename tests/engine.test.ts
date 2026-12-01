@@ -149,7 +149,7 @@ describe('cursed run setup', () => {
     expect(shotcaller.armor).toBe(1);
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
-    expect(shotcaller.curses).toEqual([{ id: 'short-fuse', stacks: 3 }]);
+    expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1 }]);
 
     const pathfinder = game.newRun({ seed: 'preset-pathfinder', character: 'pathfinder' }).state;
     expect(pathfinder.character).toBe('pathfinder');
@@ -3838,9 +3838,29 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('boss-trophy')).toBeUndefined();
     expect(ITEM_BY_ID.get('thorn-crown')?.description).toContain('80%');
     expect(ITEM_BY_ID.get('vampire-teeth')).toBeUndefined();
-    expect(ITEM_BY_ID.get('chrono-anchor')?.description).toContain('Taking damage: 30% chance');
+    expect(ITEM_BY_ID.get('chrono-anchor')?.description).toContain('+40s');
+    expect(ITEM_BY_ID.get('chrono-anchor')?.description).toContain('Unaffected by The Clock');
+    expect(ITEM_BY_ID.get('chrono-anchor')?.description).not.toContain('Time Freeze');
+    expect(ITEM_BY_ID.get('chrono-anchor')?.on?.onRoundStart).toBeDefined();
     expect(ITEM_BY_ID.get('chrono-anchor')?.on?.onSolve).toBeUndefined();
-    expect(ITEM_BY_ID.get('chrono-anchor')?.on?.onDamageTaken).toBeDefined();
+    expect(ITEM_BY_ID.get('chrono-anchor')?.on?.onDamageTaken).toBeUndefined();
+  });
+
+  it('Chrono Anchor adds 40 seconds without Clock scaling', () => {
+    const { state } = start('chrono-anchor-time');
+    state.curses.push({ id: 'clock', stacks: 1 });
+    state.items.push({
+      instance: 'i-chrono',
+      id: 'chrono-anchor',
+      data: {},
+      equipped: true,
+    });
+    const first = nextRound(state);
+    expect(first.state.round?.remainingMs).toBe(340_000);
+
+    first.state.curses = [{ id: 'clock', stacks: 2 }];
+    const second = nextRound(first.state);
+    expect(second.state.round?.remainingMs).toBe(220_000);
   });
 
   it('Grey Market pays 2 gold for all-grey guesses', () => {
@@ -3911,8 +3931,8 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('double-blind')?.initial).toEqual({ used: 0 });
     expect(ITEM_BY_ID.get('double-blind')?.on?.onRoundStart).toBeDefined();
     expect(ITEM_BY_ID.get('double-blind')?.description).toContain('Once per round');
-    expect(ITEM_BY_ID.get('double-blind')?.price).toBe(14);
-    expect(ITEM_BY_ID.get('double-blind')?.rarity).toBe('rare');
+    expect(ITEM_BY_ID.get('double-blind')?.price).toBe(11);
+    expect(ITEM_BY_ID.get('double-blind')?.rarity).toBe('uncommon');
   });
 
   it('Yellow1 and Green1 ignore non-player guesses', () => {
@@ -3963,7 +3983,7 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('green1')?.initial).toEqual({ used: 0 });
     expect(ITEM_BY_ID.get('green1')?.on?.onRoundStart).toBeDefined();
     expect(ITEM_BY_ID.get('green1')?.description).toContain('Once per round');
-    expect(ITEM_BY_ID.get('green1')?.price).toBe(14);
+    expect(ITEM_BY_ID.get('green1')?.price).toBe(11);
     expect(ITEM_BY_ID.get('green1')?.rarity).toBe('uncommon');
   });
 

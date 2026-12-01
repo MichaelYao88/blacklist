@@ -2423,6 +2423,12 @@ button {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
 }
 
+.character-portrait.shotcaller {
+  width: 64px;
+  height: 64px;
+  transform: scaleX(-1);
+}
+
 .character-name {
   color: var(--ink);
   font-family: var(--serif);
@@ -3459,8 +3465,10 @@ button {
 }
 
 .character-sprite.shotcaller {
+  width: 86%;
   background-size: 600% 100%;
   animation: sprite-walk 1000ms steps(5) infinite;
+  transform: scaleX(-1);
 }
 
 .character-sprite.shotcaller.attacking {

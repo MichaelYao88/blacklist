@@ -20,7 +20,7 @@ describe('character select', () => {
     expect(cards.map((card) => card.querySelector('.character-name')?.textContent))
       .toEqual([
         'The Soldier',
-        'The Shotcaller',
+        'The Curseblade',
         'The Pathfinder',
         'The Purgamist',
         'The Necromancer',

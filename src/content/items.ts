@@ -1071,12 +1071,13 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'curseblade',
     name: 'Curseblade',
-    description: 'Round start: autoguess a word that leaves only one possible answer, preferring the farthest. If none exists, autoguess a low-scoring word.',
+    description: 'Round start: autoguess a word that leaves only one possible answer, preferring the farthest. If none exists, autoguess a low-scoring word. Damage multiplier starts 3 guesses earlier.',
     price: 0,
     kind: 'gear',
     unique: true,
     noSpawn: true,
     sellValue: () => 0,
+    damageRampEarly: 3,
     on: {
       onRoundStart: () => [{ type: 'curseblade' }],
     },
@@ -1381,9 +1382,9 @@ export const ITEMS: ItemDef[] = [
     id: 'double-blind',
     name: 'Yellow1',
     description: 'Once per round: a player guess with exactly one yellow and no green autoguesses a random word.',
-    price: 14,
+    price: 11,
     kind: 'gear',
-    rarity: 'rare',
+    rarity: 'uncommon',
     initial: { used: 0 },
     on: {
       onRoundStart: () => [{ type: 'setItemData', stat: 'used', value: 0 }],
@@ -1402,7 +1403,7 @@ export const ITEMS: ItemDef[] = [
     id: 'green1',
     name: 'Green1',
     description: 'Once per round: a player guess with exactly one green and no yellow autoguesses a random word.',
-    price: 14,
+    price: 11,
     kind: 'gear',
     rarity: 'uncommon',
     initial: { used: 0 },
@@ -1903,15 +1904,13 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'chrono-anchor',
     name: 'Chrono Anchor',
-    description: '+20s per round. Taking damage: 30% chance to autocast a free Time Freeze.',
+    description: '+40s each round. Unaffected by The Clock.',
     price: 28,
     kind: 'gear',
     rarity: 'uncommon',
     requiresClock: true,
     on: {
-      onRoundStart: () => [{ type: 'addTime', ms: 20_000 }],
-      onDamageTaken: () =>
-        [{ type: 'castSpell', spell: 'time-freeze', chancePct: 30 }],
+      onRoundStart: () => [{ type: 'addTime', ms: 40_000 }],
     },
   }),
   defineItem({

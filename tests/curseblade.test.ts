@@ -1,10 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { CONTENT } from '../src/content';
+import { CONTENT, ITEM_BY_ID } from '../src/content';
 import { chooseCursebladeWord } from '../src/core/curseblade';
 import { scoreGuess } from '../src/core/score';
 import { game } from '../src/game';
 
 describe('Curseblade', () => {
+  it('starts the damage multiplier three guesses earlier', () => {
+    const def = ITEM_BY_ID.get('curseblade');
+    expect(def?.damageRampEarly).toBe(3);
+    expect(def?.description).toContain('3 guesses earlier');
+
+    const { state } = game.newRun({ seed: 'curseblade-ramp', character: 'shotcaller' });
+    const phase = game.view(state).phase;
+    if (phase.kind !== 'round') throw new Error('expected round');
+    expect(phase.board.damageRampEarly).toBe(3);
+  });
+
   it('chooses the farthest one-word clue', () => {
     const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
     const chosen = chooseCursebladeWord({
@@ -31,7 +42,7 @@ describe('Curseblade', () => {
     expect(chosen).toBe('slate');
   });
 
-  it('autoguesses a unique clue at the start of the Shotcaller round', () => {
+  it('autoguesses a unique clue at the start of The Curseblade round', () => {
     const { state } = game.newRun({ seed: 'shotcaller-curseblade', character: 'shotcaller' });
     const round = state.round;
     if (!round) throw new Error('expected round');

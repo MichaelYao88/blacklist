@@ -18,15 +18,15 @@ describe('character unlock popup', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('unlocks The Shotcaller on reaching the first curse and shows a large popup', () => {
+  it('unlocks The Curseblade on reaching the first curse and shows a large popup', () => {
     root.querySelector<HTMLElement>('[data-action="select-curse"][data-id="censor"]')!.click();
     expect(readMeta().characters).toContain('shotcaller');
 
     const overlay = root.querySelector<HTMLElement>('.unlock-overlay');
     expect(overlay).not.toBeNull();
     expect(overlay?.textContent).toContain('CHARACTER UNLOCKED');
-    expect(overlay?.textContent).toContain('The Shotcaller');
-    expect(overlay?.textContent).toContain('Call the shot.');
+    expect(overlay?.textContent).toContain('The Curseblade');
+    expect(overlay?.textContent).toContain('One clue, one shot.');
 
     root.querySelector<HTMLElement>('[data-action="dismiss-unlock"]')!.click();
     expect(root.querySelector('.unlock-overlay')).toBeNull();
