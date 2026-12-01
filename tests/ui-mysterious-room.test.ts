@@ -62,6 +62,9 @@ describe('Mysterious Room UI', () => {
     expect(root.querySelector('.over-screen.victory')).not.toBeNull();
     expect(localStorage.getItem('blacklist.run.v1')).toBeNull();
     expect(root.querySelector('[data-action="claim-victory"]')).toBeNull();
+    expect(root.querySelector('.over-actions [data-action="new-run"]')).toBeNull();
+    const title = root.querySelector<HTMLElement>('.over-actions [data-action="title"]');
+    expect(title?.classList.contains('primary')).toBe(true);
     const meta = JSON.parse(localStorage.getItem('blacklist.meta.v1')!) as { wins: number };
     expect(meta.wins).toBe(2);
   });

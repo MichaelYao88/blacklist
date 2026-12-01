@@ -4361,9 +4361,11 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
       <div>${equipped.map((entry) => `<span tabindex="0" data-tip="${escapeHtml(entry.tip)}">${escapeHtml(entry.name)}</span>`).join('')}</div>
     </div>` : ''}
     <div class="over-actions">
-      <button class="btn primary big" data-action="new-run" data-character="${escapeHtml(deathCharacter)}">NEW RUN</button>
+      ${victory
+        ? `<button class="btn primary big" data-action="title">TITLE</button>`
+        : `<button class="btn primary big" data-action="new-run" data-character="${escapeHtml(deathCharacter)}">NEW RUN</button>`}
       <button class="btn ghost big" data-action="stats">STATS</button>
-      <button class="btn ghost big" data-action="title">TITLE</button>
+      ${victory ? '' : `<button class="btn ghost big" data-action="title">TITLE</button>`}
     </div>
     <p class="hint">The active save was deleted. Meta record remains.</p>
   </div>`;
