@@ -37,6 +37,25 @@ Internal character ids:
 | The Werewolf | `werewolf` |
 | The Phoenix | `phoenix` |
 
+## Arc notes
+
+The tower is the **Blacklist**, a filing system for what the world agreed to forget. The **First Entry** is the name of the First Listwalker, erased to seal the tower. Every character is a different kind of edit: witness, redaction, relocation, deletion, annotation, consumption, cultivation, replacement, transformation, burning. The story never confirms whether they are separate people or revisions of the same entry.
+
+| Character | Search | The edit | Ambiguity |
+|---|---|---|---|
+| Soldier | The comrade behind the empty tag | Witness | The comrade may be the Soldier’s own erased name. |
+| Curseblade | The master and the second name on the editor’s blade | Redaction | The **Omega Curse** is unwriting her name letter by letter; she may be becoming the next editor. |
+| Pathfinder | The original route that does not loop | Relocation | The route may be the tower’s memory, not a real path. |
+| Purgamist | A lover who may or may not have ever existed | Deletion | The lover may be real, a redaction, the Founder, or a story the Purgamist wrote to survive. The missing letter is **D**. |
+| Acolyte | The Founder’s name inside the Necronomicon | Annotation | The book gives a different person each night; it may be the Acolyte. |
+| Gourmand | The first taste of a meal they cannot remember | Consumption | The dish may be from their childhood, a stranger’s memory, or the tower’s invention. |
+| Farmer | The field and home that were erased | Cultivation | The home may have been real, a story, or a place invented to keep working. |
+| Empty Armor | The person who used to be inside the plate | Replacement | The armor may always have been empty, or the wearer may have been erased. |
+| Werewolf | The self before the transformation | Transformation | The wolf may be the original self; the human may be the invention. |
+| Phoenix | The life before the last burning | Burning | Each Phoenix may be a copy; the original may be gone. |
+
+The Acolyte is the display rename for the internal `necromancer` id. The id stays for save compatibility.
+
 ## Bonus legend
 
 Bonuses are stronger than the first story draft. All are in-run unless marked permanent.
