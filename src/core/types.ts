@@ -103,6 +103,12 @@ export interface RunNode {
   /** Level shown in the HUD. Curse floors share the same counter. */
   level?: number;
   boss?: BossId;
+  /** Shows the Floor Boss card on this floor even though it opens a curse draft. */
+  bossPreview?: boolean;
+  /** Start the boss round without showing another intro card. */
+  skipIntro?: boolean;
+  /** Boss-finale curse drafts skip shop-tagged curses. */
+  excludeShop?: boolean;
   /** A scripted story happening to open instead of a random one. */
   storyId?: HappeningId;
 }

@@ -101,7 +101,11 @@ function findHappeningById(prefix: string, id: string): StepResult {
 
 /** Advance into a boss intro. */
 function enterBoss(state: RunState, bossId: string): StepResult {
-  const bossIndex = nodeAt(state, (node) => node.kind === 'boss' && node.boss === bossId);
+  const bossIndex = nodeAt(state, (node) => (
+    node.kind === 'boss'
+    && node.boss === bossId
+    && (bossId !== 'floor-boss' || node.skipIntro === true)
+  ));
   state.nodeIndex = bossIndex - 1;
   state.phase = 'shop';
   state.shop = shopState();
@@ -240,18 +244,20 @@ describe('cursed run setup', () => {
     expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1 }]);
   });
 
-  it('builds a 30-floor map with the Miniboss on 15, the Floor Boss on 31, and the Mysterious Room on 34', () => {
+  it('builds a 30-floor map with the Miniboss on 15, the Floor Boss preview on 31, the fight on 33, and the Mysterious Room on 34', () => {
     const { state } = start();
     expect(nodeAt(state, (node) => node.kind === 'boss')).toBeGreaterThan(0);
-    expect(state.nodes.filter((node) => node.kind === 'boss')).toHaveLength(2);
+    expect(state.nodes.filter((node) => node.kind === 'boss')).toHaveLength(3);
     expect(state.nodes.filter((node) => node.kind === 'round')).toHaveLength(14);
     expect(state.nodes.filter((node) => node.kind === 'shop')).toHaveLength(8);
-    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(10);
+    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(9);
     expect(state.nodes.filter((node) => node.kind === 'mysteriousRoom')).toHaveLength(1);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.boss === 'miniboss')?.level)
       .toBe(15);
-    expect(state.nodes.find((node) => node.kind === 'boss' && node.boss === 'floor-boss')?.level)
+    expect(state.nodes.find((node) => node.kind === 'boss' && node.bossPreview)?.level)
       .toBe(31);
+    expect(state.nodes.find((node) => node.kind === 'boss' && node.skipIntro)?.level)
+      .toBe(33);
     expect(state.nodes.find((node) => node.kind === 'mysteriousRoom')?.level)
       .toBe(34);
     expect(state.nodes.some((node) => node.kind === 'boss' && node.level === 27)).toBe(false);
@@ -262,7 +268,15 @@ describe('cursed run setup', () => {
     expect(state.nodes
       .filter((node) => node.level === 31)
       .map((node) => node.kind))
-      .toEqual(['boss', 'curse']);
+      .toEqual(['boss']);
+    expect(state.nodes
+      .filter((node) => node.level === 32)
+      .map((node) => node.kind))
+      .toEqual(['curse']);
+    expect(state.nodes
+      .filter((node) => node.level === 33)
+      .map((node) => node.kind))
+      .toEqual(['curse', 'boss']);
     expect(state.nodes.every((node) => (node.level ?? 0) <= 34)).toBe(true);
 
     const labeled = state.nodes
@@ -4663,18 +4677,18 @@ describe('The Unredaction', () => {
 });
 
 describe('Floor Boss', () => {
-  it('puts the last shop on floor 30, then the boss on 31 followed by three curse drafts', () => {
+  it('shows the boss card on 31, drafts through 33, and starts the fight on 33', () => {
     const { state } = start('boss-prep');
-    const bossIndex = nodeAt(
+    const previewIndex = nodeAt(
       state,
-      (node) => node.kind === 'boss' && node.boss === 'floor-boss',
+      (node) => node.kind === 'boss' && node.bossPreview === true,
     );
-    expect(state.nodes[bossIndex]?.level).toBe(31);
-    expect(state.nodes[bossIndex - 1]).toMatchObject({ kind: 'shop', level: 30 });
+    expect(state.nodes[previewIndex]?.level).toBe(31);
+    expect(state.nodes[previewIndex - 1]).toMatchObject({ kind: 'shop', level: 30 });
     expect(state.nodes
       .filter((node) => node.level === 31)
       .map((node) => node.kind))
-      .toEqual(['boss', 'curse']);
+      .toEqual(['boss']);
     expect(state.nodes
       .filter((node) => node.level === 32)
       .map((node) => node.kind))
@@ -4682,25 +4696,69 @@ describe('Floor Boss', () => {
     expect(state.nodes
       .filter((node) => node.level === 33)
       .map((node) => node.kind))
-      .toEqual(['curse']);
-    expect(state.nodes[bossIndex + 1]).toMatchObject({ kind: 'curse', level: 31 });
+      .toEqual(['curse', 'boss']);
+    expect(state.nodes[previewIndex + 1]).toMatchObject({ kind: 'curse', level: 32 });
 
-    state.nodeIndex = bossIndex - 1;
+    const fightIndex = nodeAt(
+      state,
+      (node) => node.kind === 'boss' && node.skipIntro === true,
+    );
+    expect(state.nodes[fightIndex]?.level).toBe(33);
+    expect(state.nodes[fightIndex - 1]).toMatchObject({ kind: 'curse', level: 33 });
+
+    state.nodeIndex = previewIndex - 1;
     state.phase = 'shop';
     state.shop = shopState();
-    const result = act(state, { type: 'continue' });
-    expect(result.state.phase).toBe('bossIntro');
-    expect(result.state.bossIntro?.boss).toBe('floor-boss');
+    const intro = act(state, { type: 'continue' });
+    expect(intro.state.phase).toBe('bossIntro');
+    expect(intro.state.bossIntro?.boss).toBe('floor-boss');
+
+    const draft = act(intro.state, { type: 'continue' });
+    expect(draft.state.phase).toBe('curse');
+    const phase = game.view(draft.state).phase;
+    if (phase.kind !== 'curse') throw new Error('expected curse phase');
+    for (const id of phase.options) {
+      expect(CURSE_BY_ID.get(id)?.tags ?? [], id).not.toContain('shop');
+    }
+
+    const chosen = act(draft.state, {
+      type: 'chooseCurse',
+      curseId: phase.options[0],
+    });
+    expect(chosen.state.phase).toBe('curse');
+    expect(chosen.state.level).toBe(32);
+  });
+
+  it('never offers shop curses during the final boss drafts', () => {
+    for (let index = 0; index < 20; index++) {
+      const { state } = start(`boss-shop-draft-${index}`);
+      for (const level of [32, 33]) {
+        const curseIndex = nodeAt(
+          state,
+          (node) => node.kind === 'curse' && node.level === level,
+        );
+        state.nodeIndex = curseIndex - 1;
+        state.phase = 'shop';
+        state.shop = shopState();
+        const draft = act(state, { type: 'continue' });
+        if (draft.state.phase !== 'curse') continue;
+        const phase = game.view(draft.state).phase;
+        if (phase.kind !== 'curse') continue;
+        for (const id of phase.options) {
+          expect(CURSE_BY_ID.get(id)?.tags ?? [], `${level}:${id}`)
+            .not.toContain('shop');
+        }
+      }
+    }
   });
 
   it('continues to the Mysterious Room after the boss and only Claim victory ends the run', () => {
     const { state } = start();
-    const intro = enterFloorBoss(state);
-    expect(intro.state.phase).toBe('bossIntro');
+    const fight = enterFloorBoss(state);
+    expect(fight.state.phase).toBe('round');
+    expect(fight.state.round?.gauntletTotal).toBe(3);
 
-    let result = act(intro.state, { type: 'continue' });
-    expect(result.state.round?.gauntletTotal).toBe(3);
-
+    let result = fight;
     for (let i = 0; i < 3; i++) {
       if (result.state.phase !== 'round' || !result.state.round) break;
       result = act(result.state, { type: 'guess', word: result.state.round.answer });
@@ -4709,15 +4767,7 @@ describe('Floor Boss', () => {
     expect(result.state.phase).toBe('summary');
     expect(result.state.summary?.rewardPending).toBe(false);
 
-    let current = result.state;
-    for (let draft = 0; draft < 3; draft++) {
-      current = act(current, { type: 'continue' }).state;
-      expect(current.phase).toBe('curse');
-      const option = current.curse?.options[0];
-      expect(option).toBeDefined();
-      current = act(current, { type: 'chooseCurse', curseId: option! }).state;
-    }
-
+    const current = act(result.state, { type: 'continue' }).state;
     expect(current.phase).toBe('mysteriousRoom');
     expect(current.over).toBeUndefined();
     expect(current.level).toBe(34);
@@ -4727,6 +4777,7 @@ describe('Floor Boss', () => {
     expect(won.state.over?.result).toBe('victory');
     expect(won.events.filter((event) => event.type === 'runEnded')).toHaveLength(1);
   });
+
 
   it('has 10 more base damage than a normal encounter', () => {
     const { state } = start('boss-damage');

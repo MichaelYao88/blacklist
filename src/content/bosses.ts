@@ -31,7 +31,8 @@ export const BOSSES: BossDef[] = [
     damageBonus: 10,
     timerFromCurse: true,
     rules: [
-      'Floor 30 is the last shop; the final three curse drafts follow the boss.',
+      'Floor 30 is the last shop. Floor 31 shows the boss card, then opens the first of three final curse drafts.',
+      'The remaining final drafts are on floors 32 and 33, then the fight starts on floor 33.',
       'Three standard rounds, back to back.',
       'Base damage is 10 higher than a normal encounter.',
       'No shop or curse between rounds.',

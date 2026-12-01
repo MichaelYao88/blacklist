@@ -51,9 +51,10 @@ const MAX_GUESSES = 20;
 export const MAX_LEVEL = 30;
 export const HAPPENING_CHANCE = 42;
 const MINIBOSS_LEVEL = 15;
-export const FLOOR_BOSS_LEVEL = 31;
+export const FLOOR_BOSS_LEVEL = 33;
 export const MYSTERIOUS_ROOM_LEVEL = 34;
-const FINAL_CURSE_LEVELS = [FLOOR_BOSS_LEVEL, FLOOR_BOSS_LEVEL + 1, FLOOR_BOSS_LEVEL + 2] as const;
+const FINAL_CURSE_LEVELS = [31, 32, 33] as const;
+const BOSS_PREVIEW_LEVEL = FINAL_CURSE_LEVELS[0];
 const LEVELS_PER_AREA = 8;
 const STARTING_ITEM_SLOTS = 4;
 const PARROT_STEAL_MS = 195_000;
@@ -3922,9 +3923,14 @@ export function createCore(content: Content): Core {
     return base;
   }
 
-  function eligibleCurses(state: RunState, starting: boolean): CurseDef[] {
+  function eligibleCurses(
+    state: RunState,
+    starting: boolean,
+    excludeShop = false,
+  ): CurseDef[] {
     return content.curses.filter((def) => {
       if (def.noSpawn) return false;
+      if (excludeShop && def.tags.includes('shop')) return false;
       if (curseStacks(state, def.id) >= def.maxStacks) return false;
       if (starting && def.startingEligible === false) return false;
       if (def.minLevel && state.level < def.minLevel) return false;
@@ -3947,8 +3953,12 @@ export function createCore(content: Content): Core {
     return pool[pool.length - 1];
   }
 
-  function pickCurseOptions(state: RunState, starting: boolean): CurseId[] {
-    const pool = eligibleCurses(state, starting).slice();
+  function pickCurseOptions(
+    state: RunState,
+    starting: boolean,
+    excludeShop = false,
+  ): CurseId[] {
+    const pool = eligibleCurses(state, starting, excludeShop).slice();
     const picks: CurseId[] = [];
     while (picks.length < 2 && pool.length > 0) {
       const common = pool.filter((def) => curseRarity(state, def) === 'common');
@@ -3972,9 +3982,14 @@ export function createCore(content: Content): Core {
     return picks;
   }
 
-  function openCurseDraft(rt: Runtime, starting: boolean, boss = false): void {
+  function openCurseDraft(
+    rt: Runtime,
+    starting: boolean,
+    boss = false,
+    excludeShop = false,
+  ): void {
     const state = rt.state;
-    const options = pickCurseOptions(state, boss ? false : starting);
+    const options = pickCurseOptions(state, boss ? false : starting, boss || excludeShop);
     if (options.length === 0) {
       if (boss) {
         state.bossCursesLeft = 0;
@@ -4089,7 +4104,7 @@ export function createCore(content: Content): Core {
       state.bossCursesLeft = Math.max(0, state.bossCursesLeft - 1);
       state.curse = undefined;
       if (state.bossCursesLeft > 0) {
-        openCurseDraft(rt, false, true);
+        openCurseDraft(rt, false, true, true);
       } else {
         startRound(rt);
       }
@@ -4193,12 +4208,16 @@ export function createCore(content: Content): Core {
       return;
     }
     if (node.kind === 'curse') {
-      openCurseDraft(rt, false);
+      openCurseDraft(rt, false, false, node.excludeShop === true);
       return;
     }
     if (node.kind === 'boss' && node.boss) {
       const bossDef = bossById.get(node.boss);
       state.bossCursesLeft = bossDef?.prepCurses ?? 0;
+      if (node.skipIntro) {
+        startRound(rt);
+        return;
+      }
       openBossIntro(rt);
       return;
     }
@@ -4228,8 +4247,11 @@ export function createCore(content: Content): Core {
       return;
     }
     if (state.phase === 'bossIntro') {
-      if (state.bossCursesLeft > 0) {
-        openCurseDraft(rt, false, true);
+      const node = state.nodes[state.nodeIndex];
+      if (node?.bossPreview) {
+        openCurseDraft(rt, false, false, true);
+      } else if (state.bossCursesLeft > 0) {
+        openCurseDraft(rt, false, true, true);
       } else {
         startRound(rt);
       }
@@ -4846,17 +4868,32 @@ export function createCore(content: Content): Core {
       }
     }
 
-    // The counter stops at 30, but the finale runs past it. Floor 31 is the
-    // Floor Boss; the three final curse drafts follow on 31-33, and the
-    // Mysterious Room waits on 34. A finished run therefore reads 34/30.
-    nodes.push({ kind: 'boss', level: FLOOR_BOSS_LEVEL, boss: 'floor-boss' });
+    // The counter stops at 30, but the finale runs past it. Floor 31 shows the
+    // Floor Boss card but opens the first final curse draft. The remaining
+    // drafts sit on 32 and 33, then the Floor Boss fight starts on 33 without
+    // another intro. The Mysterious Room waits on 34, so a finished run reads
+    // 34/30.
+    nodes.push({
+      kind: 'boss',
+      level: BOSS_PREVIEW_LEVEL,
+      boss: 'floor-boss',
+      bossPreview: true,
+    });
     for (const level of FINAL_CURSE_LEVELS) {
-      nodes.push({ kind: 'curse', level });
+      if (level !== BOSS_PREVIEW_LEVEL) {
+        nodes.push({ kind: 'curse', level, excludeShop: true });
+      }
       const extra = extraCurses.get(level) ?? 0;
       for (let draft = 0; draft < extra; draft++) {
-        nodes.push({ kind: 'curse', level });
+        nodes.push({ kind: 'curse', level, excludeShop: true });
       }
     }
+    nodes.push({
+      kind: 'boss',
+      level: FLOOR_BOSS_LEVEL,
+      boss: 'floor-boss',
+      skipIntro: true,
+    });
     nodes.push({ kind: 'mysteriousRoom', level: MYSTERIOUS_ROOM_LEVEL });
     state.nodes = nodes;
   }
