@@ -6780,6 +6780,14 @@ describe('phoenix egg and random guesses', () => {
     }
   });
 
+  it('keeps retired answer words guessable but out of the answer pool', () => {
+    for (const word of ['sumac', 'shunt', 'humph', 'pshaw', 'pzazz']) {
+      expect(CONTENT.answers, word).not.toContain(word);
+      expect(CONTENT.valid.has(word), word).toBe(true);
+      expect(CONTENT.simpleExcluded.has(word), word).toBe(false);
+    }
+  });
+
   it('ships a 600+ simple words exclusion list that only affects answers', () => {
     const excluded = [...CONTENT.simpleExcluded];
     expect(excluded.length).toBeGreaterThanOrEqual(600);
@@ -6811,7 +6819,7 @@ describe('phoenix egg and random guesses', () => {
   it('turns off the Simple Words exception list for the Curseblade and Purgamist', () => {
     const cases = [
       ['shotcaller', 'simple-shotcaller-8'],
-      ['purgamist', 'simple-purgamist-0'],
+      ['purgamist', 'simple-purgamist-1'],
     ] as const;
     for (const [character, seed] of cases) {
       const { state } = game.newRun({ seed, character, simpleWords: true });
