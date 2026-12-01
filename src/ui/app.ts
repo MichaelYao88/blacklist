@@ -115,32 +115,32 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
   runner: {
     walk: runnerWalk, attack: runnerAttack, death: runnerDeath, portrait: runnerPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 6, attackSteps: 5,
-    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1,
+    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1.18,
   },
   maze: {
     walk: mazeWalk, attack: mazeAttack, death: mazeDeath, portrait: mazePortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 5, attackSteps: 4,
-    deathFrames: 4, deathSteps: 3, aspect: 4 / 3, width: 1.5,
+    deathFrames: 4, deathSteps: 3, aspect: 4 / 3, width: 1.55,
   },
   necromancer: {
     walk: necroWalk, attack: necroAttack, death: necroDeath, portrait: necroPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
-    deathFrames: 8, deathSteps: 7, aspect: 1, width: 1,
+    deathFrames: 8, deathSteps: 7, aspect: 1, width: 0.96,
   },
   farmer: {
     walk: farmerWalk, attack: farmerAttack, death: farmerDeath, portrait: farmerPortrait,
     walkFrames: 6, walkSteps: 5, attackFrames: 6, attackSteps: 5,
-    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1,
+    deathFrames: 4, deathSteps: 3, aspect: 1, width: 0.9,
   },
   kitsune: {
     walk: kitsuneWalk, attack: kitsuneAttack, death: kitsuneDeath, portrait: kitsunePortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
-    deathFrames: 8, deathSteps: 7, aspect: 1, width: 1,
+    deathFrames: 8, deathSteps: 7, aspect: 1, width: 0.94,
   },
   tengu: {
     walk: tenguWalk, attack: tenguAttack, death: tenguDeath, portrait: tenguPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 6, attackSteps: 5,
-    deathFrames: 6, deathSteps: 5, aspect: 1, width: 1,
+    deathFrames: 6, deathSteps: 5, aspect: 1, width: 0.94,
   },
   knight: {
     walk: knightWalk, attack: knightAttack, death: knightDeath, portrait: knightPortrait,
@@ -150,17 +150,17 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
   phoenix: {
     walk: phoenixWalk, attack: phoenixAttack, death: phoenixDeath, portrait: phoenixPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
-    deathFrames: 5, deathSteps: 4, aspect: 1, width: 1,
+    deathFrames: 5, deathSteps: 4, aspect: 1, width: 0.92,
   },
   shotcaller: {
     walk: shotcallerWalk, attack: shotcallerAttack, death: shotcallerDeath, portrait: shotcallerPortrait,
     walkFrames: 6, walkSteps: 5, attackFrames: 6, attackSteps: 5,
-    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1,
+    deathFrames: 4, deathSteps: 3, aspect: 1, width: 0.9,
   },
   werewolf: {
     walk: werewolfWalk, attack: werewolfAttack, death: werewolfDeath, portrait: werewolfPortrait,
     walkFrames: 8, walkSteps: 7, attackFrames: 6, attackSteps: 5,
-    deathFrames: 2, deathSteps: 1, aspect: 1, width: 1,
+    deathFrames: 2, deathSteps: 1, aspect: 1, width: 0.98,
   },
 };
 
@@ -3396,7 +3396,7 @@ function renderBattleRail(view: RunView, bossId?: string): string {
                   class="character-sprite orc ${orcDead ? 'dead' : enemyAttacking ? 'attacking' : ''}"
                   role="img"
                   aria-label="The Orc"
-                  style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
+                  style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:130%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
                 ></i>`
               : enemySprite(bossId)}
           </div>
