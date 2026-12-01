@@ -44,6 +44,8 @@ export interface Meta {
   simpleWordsUnlocked: boolean;
   /** Run number when the defeat prompt last asked about Simple Words (0 = never). */
   simpleWordsAskedRun: number;
+  /** True once the player has successfully used the Curseblade. */
+  cursebladePlayed: boolean;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -91,6 +93,7 @@ const DEFAULT_META: Meta = {
   simpleWords: false,
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
+  cursebladePlayed: false,
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -175,6 +178,7 @@ export function readMeta(): Meta {
       simpleWords,
       simpleWordsUnlocked,
       simpleWordsAskedRun,
+      cursebladePlayed: Boolean(parsed.cursebladePlayed),
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -320,6 +324,14 @@ export function recordSimpleWordsAsk(): void {
   const meta = readMeta();
   meta.simpleWordsUnlocked = true;
   meta.simpleWordsAskedRun = Math.max(1, meta.runs);
+  writeMeta(meta);
+}
+
+/** Remember that the player has successfully used the Curseblade. */
+export function recordCursebladePlayed(): void {
+  const meta = readMeta();
+  if (meta.cursebladePlayed) return;
+  meta.cursebladePlayed = true;
   writeMeta(meta);
 }
 

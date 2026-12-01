@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryFinale, recordStoryMeeting, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryFinale, recordStoryMeeting, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import {
   trackBossReached,
@@ -1111,6 +1111,7 @@ function processEvents(events: GameEvent[]): void {
           : parrotLine(event.word), event.source);
     }
     if (event.type === 'parrotSays') showParrotPopup(event.text);
+    if (event.type === 'cursebladeFirstPlayed') recordCursebladePlayed();
     if (event.type === 'blacklistUnpurged') showBlacklistPopup(event.letter);
     if (event.type === 'spellCast') showSpellPopup(event.spell.id, Boolean(event.auto));
     if (event.type === 'itemProc') showProc(event.item, event.text, event.changes);
@@ -1394,7 +1395,9 @@ function startNewRun(preferredCharacter?: string): void {
     ? undefined
     : `intro-${character}`;
   const story = storySeedFor(character, intro);
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story);
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, {
+    cursebladePlayed: metaBeforeStart.cursebladePlayed,
+  });
   music.beginRun();
   recordStart();
   trackRunStarted({

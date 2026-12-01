@@ -11,6 +11,8 @@ export interface CursebladeOptions {
   /** Words that cannot be guessed, such as the blacklist. */
   excluded: ReadonlySet<string>;
   pick: (items: readonly string[]) => string;
+  /** The first-ever play takes any unique clue instead of the farthest one. */
+  firstEver?: boolean;
 }
 
 const CODE_BASE = 3;
@@ -121,17 +123,22 @@ function lowestAboveOne(
 /**
  * Curseblade: prefer a guess whose own feedback leaves only the answer. Among
  * those, use the parrot's distance (fewest shared letters, then fewest greens).
- * If no answer word can do that, try the full accepted dictionary. If nothing
- * can produce a one-word clue, pick the lowest 3/1/0 score above one.
+ * The first-ever play skips that distance check and takes any unique clue. If
+ * no answer word can do that, try the full accepted dictionary. If nothing can
+ * produce a one-word clue, pick the lowest 3/1/0 score above one.
  */
 export function chooseCursebladeWord(options: CursebladeOptions): string | null {
-  const { answers, valid, answer, excluded, pick } = options;
+  const { answers, valid, answer, excluded, pick, firstEver = false } = options;
 
   const answerClues = uniqueClues(answers, answers, answer, excluded);
-  if (answerClues.length > 0) return farthest(answerClues, answer, pick);
+  if (answerClues.length > 0) {
+    return firstEver ? pick(answerClues) : farthest(answerClues, answer, pick);
+  }
 
   const validClues = uniqueClues(valid, answers, answer, excluded);
-  if (validClues.length > 0) return farthest(validClues, answer, pick);
+  if (validClues.length > 0) {
+    return firstEver ? pick(validClues) : farthest(validClues, answer, pick);
+  }
 
   return lowestAboveOne(valid, answer, excluded, pick);
 }

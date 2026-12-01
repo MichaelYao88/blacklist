@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { dismissCharacterTip, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
+import { dismissCharacterTip, readMeta, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -255,6 +255,15 @@ describe('run history store', () => {
     const meta = readMeta();
     expect(meta.simpleWordsUnlocked).toBe(true);
     expect(meta.simpleWordsAskedRun).toBe(2);
+  });
+
+  it('remembers that Curseblade has been played and defaults old profiles to false', () => {
+    expect(readMeta().cursebladePlayed).toBe(false);
+    recordCursebladePlayed();
+    expect(readMeta().cursebladePlayed).toBe(true);
+
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ runs: 2 }));
+    expect(readMeta().cursebladePlayed).toBe(false);
   });
 
   it('keeps an explicit ascension choice when a higher level unlocks', () => {
