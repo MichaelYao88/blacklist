@@ -54,6 +54,8 @@ export interface Meta {
   nextRunGold: number;
   /** Tutorial ids the player has already seen. */
   tutorialsSeen: string[];
+  /** True once the player has successfully used the Curseblade. */
+  cursebladePlayed: boolean;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -107,6 +109,7 @@ const DEFAULT_META: Meta = {
   simpleWordsAskedRun: 0,
   nextRunGold: 0,
   tutorialsSeen: [],
+  cursebladePlayed: false,
   characters: ['runner', 'tracer', 'bilinguist'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -210,6 +213,7 @@ export function readMeta(): Meta {
       tutorialsSeen: Array.isArray(parsed.tutorialsSeen)
         ? [...new Set(parsed.tutorialsSeen.filter((id) => typeof id === 'string'))]
         : [],
+      cursebladePlayed: Boolean(parsed.cursebladePlayed),
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -415,6 +419,14 @@ export function markTutorialSeen(id: string): void {
     meta.tutorialsSeen = [...meta.tutorialsSeen, id];
     writeMeta(meta);
   }
+}
+
+/** Remember that the player has successfully used the Curseblade. */
+export function recordCursebladePlayed(): void {
+  const meta = readMeta();
+  if (meta.cursebladePlayed) return;
+  meta.cursebladePlayed = true;
+  writeMeta(meta);
 }
 
 export function recordStart(): void {

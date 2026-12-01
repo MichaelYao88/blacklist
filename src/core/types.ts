@@ -797,6 +797,8 @@ export interface RunState {
   simpleWordsSecret?: boolean;
   /** 6-mode: every puzzle uses the six-letter packs. */
   sixMode?: boolean;
+  /** True once the player has successfully used the Curseblade this run or before. */
+  cursebladePlayed?: boolean;
   nodes: RunNode[];
   nodeIndex: number;
   level: number;
@@ -1216,6 +1218,7 @@ export type GameEvent =
   | { type: 'foodEaten'; food: string; name: string }
   | { type: 'parrotSuggestion'; word: string; flavor?: 'stupid-cracker'; source?: 'necronomicon' }
   | { type: 'parrotSays'; text: string }
+  | { type: 'cursebladeFirstPlayed' }
   | { type: 'blacklistUnpurged'; letter: Letter }
   | { type: 'mysteriousRoomEntered'; brought: ItemId[] }
   | { type: 'attributeChanged'; stat: string; value: number }
@@ -1229,7 +1232,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number; cursebladePlayed?: boolean }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;
