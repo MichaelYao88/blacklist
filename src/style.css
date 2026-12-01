@@ -2243,6 +2243,92 @@ button {
   pointer-events: none;
 }
 
+/* The splash holds the logo and tagline. It starts front and center, then
+   settles behind the title card as a dimmed backdrop. */
+.title-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity 900ms ease,
+    transform 1200ms cubic-bezier(0.22, 0.9, 0.28, 1),
+    filter 900ms ease;
+}
+
+.title-screen.splash .title-splash {
+  animation: title-splash-in 1800ms cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+.title-screen.loaded .title-splash {
+  opacity: 0.16;
+  transform: scale(1.14);
+  filter: blur(1.5px) saturate(0.65);
+}
+
+@keyframes title-splash-in {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+.title-card {
+  position: relative;
+  z-index: 1;
+  width: min(780px, 100%);
+  margin-top: 24px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--line-2);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(29, 23, 41, 0.92), rgba(12, 10, 17, 0.95));
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(14px);
+}
+
+.title-screen.splash .title-card,
+.title-screen.splash .title-foot {
+  display: none;
+}
+
+.title-screen.loaded .title-card {
+  animation: title-card-in 700ms cubic-bezier(0.22, 0.9, 0.28, 1) both;
+}
+
+@keyframes title-card-in {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.title-card .title-actions {
+  margin-top: 0;
+}
+
+.title-card .meta-line {
+  margin-bottom: 0;
+}
+
 .title-mark {
   position: relative;
   width: 150px;

@@ -457,6 +457,9 @@ interface Notice {
   kind: 'info' | 'good' | 'bad';
 }
 let screen: Screen = 'title';
+const TITLE_SPLASH_MS = 2_000;
+let titleSplashDone = false;
+let titleSplashTimer: number | undefined;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
@@ -2600,6 +2603,19 @@ function renderCharacterTip(): string {
   </div>`;
 }
 
+function beginTitleSplash(): void {
+  if (titleSplashDone || titleSplashTimer !== undefined) return;
+  titleSplashTimer = window.setTimeout(() => {
+    titleSplashTimer = undefined;
+    titleSplashDone = true;
+    const screenEl = app?.querySelector<HTMLElement>('.title-screen');
+    if (screenEl) {
+      screenEl.classList.remove('splash');
+      screenEl.classList.add('loaded');
+    }
+  }, TITLE_SPLASH_MS);
+}
+
 function renderTitle(): string {
   const meta = readMeta();
   const saved = hasSave();
@@ -2648,26 +2664,30 @@ function renderTitle(): string {
     : '';
 
   return `
-  <div class="title-screen">
+  <div class="title-screen ${titleSplashDone ? 'loaded' : 'splash'}">
     <div class="title-music">${renderMusicControls()}</div>
-    <div class="title-mark" aria-hidden="true">
-      <span class="ring r1"></span>
-      <span class="ring r2"></span>
-      <span class="ring r3"></span>
-      <span class="mark-letter">B</span>
+    <div class="title-splash">
+      <div class="title-mark" aria-hidden="true">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="mark-letter">B</span>
+      </div>
+      <p class="kicker">A WORD ROGUELIKE</p>
+      <h1 class="logo">BLACK<span>LIST</span></h1>
+      <p class="tagline">Every curse is a choice. Every word is a way through.</p>
     </div>
-    <p class="kicker">A WORD ROGUELIKE</p>
-    <h1 class="logo">BLACK<span>LIST</span></h1>
-    <p class="tagline">Every curse is a choice. Every word is a way through.</p>
-    <div class="title-actions">
-      <button class="btn primary big" data-action="new-run">NEW RUN</button>
-      ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
-      <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
-      ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
+    <div class="title-card">
+      <div class="title-actions">
+        <button class="btn primary big" data-action="new-run">NEW RUN</button>
+        ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
+        <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
+        ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
+      </div>
+      ${titleOptions}
+      ${characterPicker}
+      ${metaLine}
     </div>
-    ${titleOptions}
-    ${characterPicker}
-    ${metaLine}
     <p class="title-foot">BLACKLIST · v0.1 · a pure-core word roguelike</p>
   </div>
   ${renderCharacterTip()}`;
@@ -4425,4 +4445,5 @@ function syncMetaUnlocks(): void {
 
 syncMetaUnlocks();
 render();
+if (screen === 'title') beginTitleSplash();
 trackGameLoaded(hasSave(), readMeta().runs);
