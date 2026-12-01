@@ -27,12 +27,15 @@ describe('Simple Words title toggle', () => {
 
     const picker = root.querySelector<HTMLElement>('.simple-words-picker')!;
     expect(picker.textContent).toContain('OFF');
-    const toggle = picker.querySelector<HTMLElement>('[data-action="simple-words"]')!;
-    expect(toggle.textContent).toContain('TURN ON');
+    const buttons = [...picker.querySelectorAll<HTMLElement>('[data-action="simple-words"]')];
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['ON', 'OFF']);
+    expect(buttons[1].classList.contains('active')).toBe(true);
 
-    toggle.click();
+    buttons[0].click();
     expect(readMeta().simpleWords).toBe(true);
-    expect(root.querySelector('.simple-words-picker')?.textContent).toContain('TURN OFF');
+    const updated = [...root.querySelectorAll<HTMLElement>('.simple-words-picker [data-action="simple-words"]')];
+    expect(updated[0].classList.contains('active')).toBe(true);
+    expect(updated[1].classList.contains('active')).toBe(false);
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
     expect(localStorage.getItem('blacklist.run.v1')).toContain('"simpleWords":true');

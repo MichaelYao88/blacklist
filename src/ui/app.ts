@@ -1639,7 +1639,7 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'simple-words':
-      setSimpleWords(!simpleWords);
+      setSimpleWords(target.dataset.value === 'on');
       simpleWords = readMeta().simpleWords;
       render();
       break;
@@ -2633,9 +2633,18 @@ function renderTitle(): string {
         <span class="panel-kicker">SIMPLE WORDS</span>
         <span class="ascension-current">${simpleWords ? 'ON' : 'OFF'}</span>
       </div>
-      <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words">${simpleWords ? 'TURN OFF' : 'TURN ON'}</button>
+      <div class="ascension-levels simple-words-levels">
+        <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words" data-value="on">ON</button>
+        <button class="ascension-btn ${simpleWords ? '' : 'active'}" data-action="simple-words" data-value="off">OFF</button>
+      </div>
       <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
     </div>`
+    : '';
+  const titleOptions = ascensionPicker || simpleWordsPicker
+    ? `<div class="title-options ${ascensionPicker && simpleWordsPicker ? '' : 'single'}">
+        ${ascensionPicker}
+        ${simpleWordsPicker}
+      </div>`
     : '';
 
   return `
@@ -2656,15 +2665,8 @@ function renderTitle(): string {
       <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
       ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
     </div>
-    ${ascensionPicker}
-    ${simpleWordsPicker}
+    ${titleOptions}
     ${characterPicker}
-    <div class="title-facts">
-      <div><b>40</b><span>levels</span></div>
-      <div><b>2</b><span>curse choices</span></div>
-      <div><b>3</b><span>base damage</span></div>
-      <div><b>1</b><span>free guess</span></div>
-    </div>
     ${metaLine}
     <p class="title-foot">BLACKLIST · v0.1 · a pure-core word roguelike</p>
   </div>

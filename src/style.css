@@ -42,7 +42,8 @@
 html,
 body {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 body {
@@ -79,7 +80,18 @@ button {
 #app {
   position: relative;
   z-index: 1;
-  min-height: 100vh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Keep the desktop game no taller than a 10:9 frame; taller windows scroll
+   inside #app instead of scrolling the browser page. */
+@media (min-width: 861px) {
+  #app {
+    max-height: 90vw;
+  }
 }
 
 /* ── generic ─────────────────────────────────────────────────────────────── */
@@ -2309,18 +2321,21 @@ button {
   margin-top: 30px;
 }
 
-.ascension-picker {
-  width: min(480px, 100%);
+.title-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(720px, 100%);
   margin: 24px auto 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line-2);
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.025);
 }
 
+.title-options.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ascension-picker,
 .simple-words-picker {
-  width: min(480px, 100%);
-  margin: 12px auto 0;
+  width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line-2);
   border-radius: 10px;
@@ -2330,10 +2345,6 @@ button {
 .simple-words-picker.active {
   border-color: rgba(231, 184, 90, 0.45);
   background: rgba(231, 184, 90, 0.06);
-}
-
-.simple-words-picker .ascension-btn {
-  margin-top: 9px;
 }
 
 .character-picker {
@@ -2542,35 +2553,6 @@ button {
   color: var(--muted);
   font-size: 0.72rem;
   line-height: 1.5;
-}
-
-.title-facts {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: clamp(16px, 4vw, 42px);
-  margin-top: 42px;
-  padding-top: 22px;
-  border-top: 1px solid var(--line);
-}
-
-.title-facts div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.title-facts b {
-  font-family: var(--serif);
-  font-size: 1.7rem;
-  font-weight: 500;
-  color: var(--ink);
-}
-
-.title-facts span {
-  color: var(--muted);
-  font-size: 0.64rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 .meta-line {
@@ -5281,9 +5263,8 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .title-facts {
-    grid-template-columns: repeat(2, auto);
-    row-gap: 18px;
+  .title-options {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .title-screen {
