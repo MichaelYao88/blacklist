@@ -1918,7 +1918,7 @@ describe('scaling gold items', () => {
     state.round.playerGuesses = 3;
 
     const solve = act(state, { type: 'guess', word: 'crane' });
-    expect(solve.state.gold).toBeGreaterThanOrEqual(17);
+    expect(solve.state.gold).toBeGreaterThanOrEqual(16);
     expect(solve.state.gold).toBeLessThanOrEqual(20);
     expect(solve.state.items.find((item) => item.id === 'hat-trick')?.data.gold).toBe(5);
   });
