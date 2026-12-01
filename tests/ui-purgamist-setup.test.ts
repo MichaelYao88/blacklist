@@ -22,11 +22,11 @@ describe('Purgamist setup', () => {
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
   });
 
-  it('starts in a live round with both tools and no purge modal', () => {
+  it('starts in a live round with the merged Soapstone and no purge modal', () => {
     expect(root.querySelector('.modal')).toBeNull();
     expect(document.querySelector('.countdown-overlay')).not.toBeNull();
-    expect(root.textContent).toContain('Travel Inkwell');
     expect(root.textContent).toContain('Soapstone');
+    expect(root.textContent).not.toContain('Travel Inkwell');
     expect(root.textContent).not.toContain('purges pending');
     expect(root.querySelector('.rail-level-value')?.textContent).toContain('1/');
     expect(saved()?.pendingPurge).toBe(0);

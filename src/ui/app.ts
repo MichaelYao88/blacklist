@@ -2406,7 +2406,7 @@ function renderCharacterUnlock(): string {
   const curses = def.curses.map((id) => CURSE_BY_ID.get(id)?.name ?? id);
   const kit = [
     ...items,
-    ...curses.map((name) => `${name} curse`),
+    ...curses,
   ].join(', ');
   return `
   <div class="unlock-overlay" data-morph-key="unlock-overlay" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
@@ -2547,7 +2547,7 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
           .map((id) => CURSE_BY_ID.get(id)?.name ?? id);
         const foods = (character.startingFoods ?? [])
           .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
-        const kit = [...items, ...curses.map((name) => `${name} curse`), ...foods].join(', ');
+        const kit = [...items, ...curses, ...foods].join(', ');
         return `<button class="character-card ${character.id === selectedCharacter ? 'active' : ''} ${locked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(character.id)}" ${locked ? 'disabled' : ''}>
           <i class="character-portrait ${characterPortraitClass(character.id)}" aria-hidden="true" style="${characterPortraitStyle(character.id)}"></i>
           <span class="character-name">${escapeHtml(character.name)}</span>
@@ -2576,7 +2576,7 @@ const CHARACTER_TIPS: Record<string, { kicker: string; title: string; lines: str
     kicker: 'PURGAMIST TIP',
     title: 'Scrub the alphabet clean.',
     lines: [
-      'Soapstone erases a letter of your choice. The Travel Inkwell erases a random letter whenever you rest at an inn.',
+      'The Soapstone erases a random letter whenever you rest at an inn, or you can use it once to erase a letter of your choice.',
       'Purge A, E, I, O and U: only 14 dictionary words remain, all with Y as the vowel.',
     ],
   },

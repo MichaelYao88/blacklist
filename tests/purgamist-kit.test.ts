@@ -18,16 +18,7 @@ function setAnswer(state: RunState, word: string): void {
 }
 
 describe('Purgamist kit', () => {
-  it('adds both tools as free, no-spawn, unique items', () => {
-    const inkwell = ITEM_BY_ID.get('travel-inkwell');
-    expect(inkwell?.name).toBe('Travel Inkwell');
-    expect(inkwell?.price).toBe(0);
-    expect(inkwell?.kind).toBe('gear');
-    expect(inkwell?.slots).toBe(0);
-    expect(inkwell?.noSpawn).toBe(true);
-    expect(inkwell?.unique).toBe(true);
-    expect(inkwell?.on?.onInn).toBeDefined();
-
+  it('adds one merged Soapstone as a free, no-spawn, unique one-use item', () => {
     const soapstone = ITEM_BY_ID.get('soapstone');
     expect(soapstone?.name).toBe('Soapstone');
     expect(soapstone?.price).toBe(0);
@@ -36,19 +27,21 @@ describe('Purgamist kit', () => {
     expect(soapstone?.unique).toBe(true);
     expect(soapstone?.useLabel).toBe('PURGE');
     expect(soapstone?.onUse).toBeDefined();
+    expect(soapstone?.on?.onInn).toBeDefined();
+    expect(soapstone?.description).toContain('consumed');
+    expect(ITEM_BY_ID.get('travel-inkwell')).toBeUndefined();
   });
 
-  it('starts with both tools, no free purges, and a live round', () => {
+  it('starts with the Soapstone, no free purges, and a live round', () => {
     const { state } = start('purgamist-kit-start');
     expect(state.phase).toBe('round');
     expect(state.level).toBe(1);
     expect(state.pendingPurge).toBe(0);
     expect(state.round).toBeDefined();
-    expect(state.items.some((item) => item.id === 'travel-inkwell' && item.equipped)).toBe(true);
     expect(state.items.some((item) => item.id === 'soapstone' && item.equipped)).toBe(true);
   });
 
-  it('consumes the soapstone and queues a purge of the chosen letter', () => {
+  it('consumes the Soapstone and queues a purge of the chosen letter', () => {
     const { state } = start('purgamist-soapstone');
     setAnswer(state, 'crane');
     const stone = state.items.find((item) => item.id === 'soapstone');
@@ -63,7 +56,7 @@ describe('Purgamist kit', () => {
     expect(purged.state.purged).toContain('z');
   });
 
-  it('purges a random letter when resting at an inn with the Travel Inkwell', () => {
+  it('purges a random letter when resting at an inn with the Soapstone', () => {
     const { state } = start('purgamist-inn');
     state.nodeIndex = 0;
     state.nodes[1] = { kind: 'shop', level: 1 };
@@ -77,16 +70,14 @@ describe('Purgamist kit', () => {
     expect(rested.state.purged.length).toBe(before + 1);
     expect(rested.events.some(
       (event) => event.type === 'itemProc'
-        && event.item === 'travel-inkwell'
+        && event.item === 'soapstone'
         && event.text.includes('purged'),
     )).toBe(true);
   });
 
-  it('keeps both tools exclusive to the Purgamist', () => {
+  it('keeps the Soapstone exclusive to the Purgamist', () => {
     for (const character of CHARACTERS) {
       const { state } = game.newRun({ seed: `purgamist-kit-${character.id}`, character: character.id });
-      expect(state.items.some((item) => item.id === 'travel-inkwell'), character.id)
-        .toBe(character.id === 'purgamist');
       expect(state.items.some((item) => item.id === 'soapstone'), character.id)
         .toBe(character.id === 'purgamist');
     }

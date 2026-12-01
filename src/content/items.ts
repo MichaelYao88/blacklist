@@ -2076,29 +2076,18 @@ export const ITEMS: ItemDef[] = [
     sellValue: () => 0,
   }),
   defineItem({
-    id: 'travel-inkwell',
-    name: 'Travel Inkwell',
-    description: 'Rest at an inn: purge a random letter.',
-    price: 0,
-    kind: 'gear',
-    slots: 0,
-    unique: true,
-    noSpawn: true,
-    sellValue: () => 0,
-    on: {
-      onInn: () => [{ type: 'purgeRandomLetter' }],
-    },
-  }),
-  defineItem({
     id: 'soapstone',
     name: 'Soapstone',
-    description: 'Purge a letter of your choice. Consumed on use.',
+    description: 'Rest at an inn: purge a random letter. Once, purge a letter of your choice; the Soapstone is consumed.',
     price: 0,
     kind: 'consumable',
     unique: true,
     noSpawn: true,
     sellValue: () => 0,
     useLabel: 'PURGE',
+    on: {
+      onInn: () => [{ type: 'purgeRandomLetter' }],
+    },
     onUse: () => [{ type: 'pendingPurge', count: 1 }],
   }),
   defineItem({

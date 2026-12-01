@@ -179,8 +179,8 @@ describe('cursed run setup', () => {
     expect(purgamist.phase).toBe('round');
     expect(purgamist.level).toBe(1);
     expect(purgamist.round).toBeDefined();
-    expect(purgamist.items.some((item) => item.id === 'travel-inkwell' && item.equipped)).toBe(true);
     expect(purgamist.items.some((item) => item.id === 'soapstone' && item.equipped)).toBe(true);
+    expect(purgamist.items.some((item) => item.id === 'travel-inkwell')).toBe(false);
     expect(purgamist.curses.some((curse) => curse.id === 'without-d')).toBe(true);
 
     const gourmand = game.newRun({ seed: 'preset-gourmand', character: 'gourmand' }).state;
@@ -4284,8 +4284,8 @@ describe('spells and foods', () => {
     expect(state.level).toBe(1);
     expect(state.pendingPurge).toBe(0);
     expect(state.round).toBeDefined();
-    expect(state.items.some((item) => item.id === 'travel-inkwell')).toBe(true);
     expect(state.items.some((item) => item.id === 'soapstone')).toBe(true);
+    expect(state.items.some((item) => item.id === 'travel-inkwell')).toBe(false);
   });
 
   it('purges a letter normally when legal words remain', () => {
