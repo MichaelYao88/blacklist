@@ -13,7 +13,7 @@ type StoryEventInput = {
   name: string;
   description: string;
   character: CharacterId;
-  kind: 'intro' | 'personal' | 'meeting';
+  kind: 'intro' | 'personal';
   chapter?: number;
   pair?: [CharacterId, CharacterId];
   speaker?: CharacterId;
@@ -206,7 +206,7 @@ export const PERSONAL_EVENTS: HappeningDef[] = [
 
   // ── The Curseblade ──────────────────────────────────────────────────────
   personal('shotcaller', 1, 'The Second Name',
-    'The blade whispers a name it refuses to finish. The omega mark on your wrist is fresh. The Clock is already counting.',
+    'The blade whispers a name it refuses to finish. A thin mark on your wrist is fresh. The Clock is already counting.',
     [
       { id: 'listen', label: 'Listen', description: 'Let the blade speak.', effects: [spell()], text: 'A word falls out of the whisper and into your hand.' },
       { id: 'sheathe', label: 'Sheathe it', description: 'Not yet.', effects: [maxArmor(1)], text: 'The blade goes quiet. The mark stays.' },
@@ -232,7 +232,7 @@ export const PERSONAL_EVENTS: HappeningDef[] = [
   personal('shotcaller', 5, 'One Clue, One Shot',
     'The blade speaks the full name. It is the Soldier’s missing comrade. You have been chasing your teacher’s crime.',
     [
-      { id: 'finish', label: 'Let the blade finish', description: 'Become the last word.', effects: [full(), maxHp(2)], text: 'The omega mark closes. The blade is quiet. For now.' },
+      { id: 'finish', label: 'Let the blade finish', description: 'Become the last word.', effects: [full(), maxHp(2)], text: 'The mark closes. The blade is quiet. For now.' },
       { id: 'break', label: 'Break it', description: 'Keep your unfinished name.', effects: [maxArmor(1), relic()], text: 'The blade snaps. Something rare falls out of the hilt.' },
     ]),
 

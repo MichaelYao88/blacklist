@@ -639,14 +639,14 @@ export interface HappeningOutcomeDef {
   text: string;
   effects: Effect[];
 }
-export type StoryKind = 'intro' | 'personal' | 'meeting';
+export type StoryKind = 'intro' | 'personal' | 'vignette' | 'pair';
 export interface StoryEventMeta {
   kind: StoryKind;
-  /** The character whose story this belongs to. For meetings this is the pair owner. */
+  /** The character whose story this belongs to. For vignettes this is the NPC. */
   character: CharacterId;
   /** Ascension chapter number for personal events. */
   chapter?: number;
-  /** The pair for a meeting, in alphabetical id order. */
+  /** The pair for a pair scene, in alphabetical id order. */
   pair?: [CharacterId, CharacterId];
   /** The NPC shown on the right side of a story card. */
   speaker?: CharacterId;
@@ -679,8 +679,10 @@ export interface HappeningDef {
 export interface StorySeed {
   /** Personal story ids already seen for this character. */
   seenPersonal?: string[];
-  /** Meeting ids already seen across the account. */
-  seenMeetings?: string[];
+  /** Encounter ids already seen across the account, used for discovery weighting. */
+  seenEncounters?: string[];
+  /** The last encounter shown, so the next run can avoid an immediate repeat. */
+  lastEncounter?: string;
   /** Floor 0 intro happening, chosen by the host. */
   intro?: HappeningId;
 }
@@ -799,12 +801,14 @@ export interface RunState {
   /** Scripted story progress for this run. */
   story?: {
     enabled: boolean;
-    /** Personal and meeting story ids seen in this run. */
+    /** Personal and encounter story ids seen in this run. */
     seen: string[];
     /** Floor 0 intro happening id, when one is queued. */
     intro?: HappeningId;
-    /** True once a meeting has been injected this run. */
+    /** True once an encounter has been injected this run. */
     metThisRun?: boolean;
+    /** The last encounter shown, used to avoid an immediate repeat. */
+    lastEncounter?: string;
   };
   pendingCurseRemoval: number;
   phase: PhaseKind;

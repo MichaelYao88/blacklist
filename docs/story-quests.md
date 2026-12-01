@@ -10,17 +10,21 @@ This document is the source of truth for the story-event system. Each event is i
 |---|---:|---|---|
 | Floor 0 intro | 10 | Start of a run, once per browser session, skipped on the account's first run | Character |
 | Personal quest | 50 | 5 per character; gated by Ascension and previous chapter | Character (+ optional memory figure) |
-| Character meeting | 45 | One per unordered pair; at most one per run; unseen pairs preferred | Both characters |
-| Mysterious Room line | 10 | Reaching floor 40 after that character's finale | Character + room items |
+| Mid-quest vignette | 30 | 3 per character; one encounter per run after floor 11; any player | Player + NPC |
+| Pair scene | 15 | Player must be one of the pair; same encounter slot | Both characters |
+| Mysterious Room line | 10 | Reaching the final room after that character's finale | Character + room items |
 
-Total full events: **105** (10 intros + 50 personal + 45 meetings). The 10 room lines are UI narration, not separate happenings.
+Total full events: **105** (10 intros + 50 personal + 30 vignettes + 15 pair scenes). The 10 room lines are UI narration, not separate happenings.
 
 ## ID conventions
 
 - Intro: `intro-<character>`
 - Personal: `story-<character>-a1` … `story-<character>-a5`
-- Meeting: `meet-<character-a>-<character-b>` (alphabetical by internal id)
+- Vignette: `vignette-<npc>-<slug>`
+- Pair scene: `pair-<character-a>-<character-b>` (alphabetical by internal id)
 - Room line: keyed by character in the UI
+
+Encounters are repeatable. One is guaranteed after the floor 11 round; unseen encounters are weighted 6× against seen encounters, and the last encounter is avoided.
 
 Internal character ids:
 
@@ -44,7 +48,7 @@ The tower is the **Blacklist**, a filing system for what the world agreed to for
 | Character | Search | The edit | Ambiguity |
 |---|---|---|---|
 | Soldier | The comrade behind the empty tag | Witness | The comrade may be the Soldier’s own erased name. |
-| Curseblade | The master and the second name on the editor’s blade | Redaction | The **Omega Curse** is unwriting her name letter by letter; she may be becoming the next editor. |
+| Curseblade | The master and the second name on the editor’s blade | Redaction | A mark on her wrist is unwriting her name letter by letter; she may be becoming the next editor. |
 | Pathfinder | The original route that does not loop | Relocation | The route may be the tower’s memory, not a real path. |
 | Purgamist | A lover who may or may not have ever existed | Deletion | The lover may be real, a redaction, the Founder, or a story the Purgamist wrote to survive. The missing letter is **D**. |
 | Acolyte | The Founder’s name inside the Necronomicon | Annotation | The book gives a different person each night; it may be the Acolyte. |
@@ -65,6 +69,7 @@ Bonuses are stronger than the first story draft. All are in-run unless marked pe
 | `G8` | +8 gold |
 | `G12` | +12 gold |
 | `H8` | Heal 8 HP |
+| `H10` | Heal 10 HP |
 | `H12` | Heal 12 HP |
 | `M1` | +1 max HP |
 | `M2` | +2 max HP |
@@ -177,57 +182,91 @@ Bonuses are stronger than the first story draft. All are in-run unless marked pe
 - [x] `story-phoenix-a4` — The Last Life
 - [x] `story-phoenix-a5` — The Choice to Burn
 
-### Character meetings — 45
+### Mid-quest vignettes — 30
 
-Each meeting is shared by the pair. The player's character is whichever of the two is in the run; the other is the NPC. Both sprites appear.
+Three per character. Any player can encounter them. The NPC is caught mid-quest; the player can help, ask, interfere, or leave.
 
-| ID | Pair | Hook | Bonus A | Bonus B | Status |
+#### The Soldier (`runner`)
+
+- [x] `vignette-runner-gate-count` — The Count at the Gate
+- [x] `vignette-runner-empty-salute` — The Empty Salute
+- [x] `vignette-runner-tag-name` — The Name in the Tag
+
+#### The Curseblade (`shotcaller`)
+
+- [x] `vignette-shotcaller-dummy-name` — The Name on the Dummy
+- [x] `vignette-shotcaller-clock` — The Clock She Never Winds
+- [x] `vignette-shotcaller-grave` — The Grave With Her Name
+
+#### The Pathfinder (`pathfinder`)
+
+- [x] `vignette-pathfinder-loop` — The Route That Loops
+- [x] `vignette-pathfinder-list-wall` — The List Catches Up
+- [x] `vignette-pathfinder-rival-turn` — The Rival at the Turn
+
+#### The Purgamist (`purgamist`)
+
+- [x] `vignette-purgamist-blank-line` — The Blank Line
+- [x] `vignette-purgamist-refused-letter` — The Letter That Refused
+- [x] `vignette-purgamist-love-letter` — The Love Letter
+
+#### The Acolyte (`necromancer`)
+
+- [x] `vignette-necromancer-margin` — The Book Writes Back
+- [x] `vignette-necromancer-sleeper-face` — The Sleeper's Face
+- [x] `vignette-necromancer-margin-name` — The Name in the Margins
+
+#### The Gourmand (`gourmand`)
+
+- [x] `vignette-gourmand-changing-dish` — The Dish That Changes
+- [x] `vignette-gourmand-parrot-dish` — The Parrot's Memory
+- [x] `vignette-gourmand-erased-feast` — The Feast of the Erased
+
+#### The Farmer (`farmer`)
+
+- [x] `vignette-farmer-first-row` — The First Row
+- [x] `vignette-farmer-scarecrow` — The Scarecrow's Face
+- [x] `vignette-farmer-moving-field` — The Field That Moves
+
+#### The Empty Armor (`empty-armor`)
+
+- [x] `vignette-empty-armor-outline` — The Body Outline
+- [x] `vignette-empty-armor-collar` — The Name in the Collar
+- [x] `vignette-empty-armor-salute` — The Empty Salute
+
+#### The Werewolf (`werewolf`)
+
+- [x] `vignette-werewolf-moon-notes` — The Moon's Notes
+- [x] `vignette-werewolf-pack` — The Pack That Isn't There
+- [x] `vignette-werewolf-human-face` — The Human Face
+
+#### The Phoenix (`phoenix`)
+
+- [x] `vignette-phoenix-first-ash` — The First Ash
+- [x] `vignette-phoenix-copied-face` — The Copied Face
+- [x] `vignette-phoenix-last-life` — The Last Life
+
+### Pair scenes — 15
+
+Deeper two-character scenes. The player must be one of the pair. Both characters pursue their own goals, and the choice changes what they admit or remember.
+
+| ID | Pair | Scene | Bonus A | Bonus B | Status |
 |---|---|---|---|---|---|
-| `meet-empty-armor-farmer` | Empty Armor / Farmer | The shell asks what grows; the Farmer plants a seed in the visor. | `M1` | `G8` | [x] |
-| `meet-empty-armor-gourmand` | Empty Armor / Gourmand | The Gourmand serves a meal to an empty suit; the armor remembers a table. | `H8` | `G8` | [x] |
-| `meet-empty-armor-necromancer` | Empty Armor / Acolyte | The Acolyte reads the armor's name; the page stays blank. | `S1` | `A1` | [x] |
-| `meet-empty-armor-pathfinder` | Empty Armor / Pathfinder | The Pathfinder maps the armor's echo; it leads to the gate. | `Q1` | `G8` | [x] |
-| `meet-empty-armor-phoenix` | Empty Armor / Phoenix | The Phoenix sees ash inside the armor; the armor remembers burning. | `H8` | `M1` | [x] |
-| `meet-empty-armor-purgamist` | Empty Armor / Purgamist | The Purgamist finds a D scratched inside the plate; the armor can't read it. | `R1` | `M1` | [x] |
-| `meet-empty-armor-runner` | Empty Armor / Soldier | The Soldier recognizes the old unit; the count at the gate comes back. | `A1` | `G8` | [x] |
-| `meet-empty-armor-shotcaller` | Empty Armor / Curseblade | The Curseblade sees an omega mark on the plate; it was the Censor's. | `M1` | `Q1` | [x] |
-| `meet-empty-armor-werewolf` | Empty Armor / Werewolf | The Werewolf smells no body; the armor smells like a memory. | `H8` | `G8` | [x] |
-| `meet-farmer-gourmand` | Farmer / Gourmand | The Gourmand cooks the Farmer's letters; the Farmer recognizes the taste. | `H8` | `G8` | [x] |
-| `meet-farmer-necromancer` | Farmer / Acolyte | The Acolyte wants to press a letter in the book; the Farmer says it will grow. | `S1` | `I1` | [x] |
-| `meet-farmer-pathfinder` | Farmer / Pathfinder | The field is a map; the Pathfinder has been here before. | `Q1` | `G8` | [x] |
-| `meet-farmer-phoenix` | Farmer / Phoenix | Ash fertilizes the field; the Phoenix sees a harvest they don't remember. | `M1` | `H8` | [x] |
-| `meet-farmer-purgamist` | Farmer / Purgamist | The Purgamist purges a crop; the Farmer grows it back. | `R1` | `H8` | [x] |
-| `meet-farmer-runner` | Farmer / Soldier | The Soldier remembers a field before the gate; the Farmer says it was never planted. | `M1` | `G8` | [x] |
-| `meet-farmer-shotcaller` | Farmer / Curseblade | The blade cuts a row; the Farmer says the row was already missing. | `A1` | `Q1` | [x] |
-| `meet-farmer-werewolf` | Farmer / Werewolf | The Werewolf smells the moon in the soil; the Farmer says it's just night. | `H8` | `G8` | [x] |
-| `meet-gourmand-necromancer` | Gourmand / Acolyte | The Acolyte feeds a memory to the book; the Gourmand cooks it. | `S1` | `H8` | [x] |
-| `meet-gourmand-pathfinder` | Gourmand / Pathfinder | The Pathfinder maps the smell; it loops back to the kitchen. | `Q1` | `G8` | [x] |
-| `meet-gourmand-phoenix` | Gourmand / Phoenix | The Gourmand has cooked a Phoenix before; the Phoenix doesn't remember. | `G12` | `H8` | [x] |
-| `meet-gourmand-purgamist` | Gourmand / Purgamist | The Purgamist purges a letter from the recipe; the dish changes. | `R1` | `H8` | [x] |
-| `meet-gourmand-runner` | Gourmand / Soldier | The Soldier remembers a ration; the Gourmand remembers cooking it. | `H8` | `G8` | [x] |
-| `meet-gourmand-shotcaller` | Gourmand / Curseblade | The blade smells like ink; the Gourmand wants to cook it. | `S1` | `G8` | [x] |
-| `meet-gourmand-werewolf` | Gourmand / Werewolf | The Werewolf remembers blood; the Gourmand remembers a story about blood. | `H8` | `M1` | [x] |
-| `meet-necromancer-pathfinder` | Acolyte / Pathfinder | The Acolyte finds a route in the margins; the Pathfinder recognizes it. | `Q1` | `S1` | [x] |
-| `meet-necromancer-phoenix` | Acolyte / Phoenix | The Acolyte writes a Phoenix's death in the book; it happens again. | `M1` | `H8` | [x] |
-| `meet-necromancer-purgamist` | Acolyte / Purgamist | The Purgamist purges a letter from the book; the Sleeper changes. | `R1` | `A1` | [x] |
-| `meet-necromancer-runner` | Acolyte / Soldier | The Acolyte reads the tag; the book says the name is already dead. | `S1` | `M1` | [x] |
-| `meet-necromancer-shotcaller` | Acolyte / Curseblade | The Acolyte recognizes the Censor's blade; the Curseblade recognizes the book. | `Q1` | `M1` | [x] |
-| `meet-necromancer-werewolf` | Acolyte / Werewolf | The Acolyte reads the Werewolf's name; the book gives a different animal. | `H8` | `A1` | [x] |
-| `meet-pathfinder-phoenix` | Pathfinder / Phoenix | The Pathfinder maps the Phoenix's rebirth; it loops. | `Q1` | `H8` | [x] |
-| `meet-pathfinder-purgamist` | Pathfinder / Purgamist | The Purgamist purges a letter from the map; a path disappears. | `R1` | `G8` | [x] |
-| `meet-pathfinder-runner` | Pathfinder / Soldier | The Pathfinder maps the Soldier's gate; the Soldier remembers a different gate. | `Q1` | `M1` | [x] |
-| `meet-pathfinder-shotcaller` | Pathfinder / Curseblade | The blade cuts a shortcut; the Pathfinder follows it. | `Q1` | `A1` | [x] |
-| `meet-pathfinder-werewolf` | Pathfinder / Werewolf | The Werewolf follows a scent; the Pathfinder maps it to the same turn. | `Q1` | `H8` | [x] |
-| `meet-phoenix-purgamist` | Phoenix / Purgamist | The Purgamist tries to purge a letter from the Phoenix's name; it grows back. | `R1` | `H8` | [x] |
-| `meet-phoenix-runner` | Phoenix / Soldier | The Soldier remembers a fire; the Phoenix remembers a battle. | `M1` | `G8` | [x] |
-| `meet-phoenix-shotcaller` | Phoenix / Curseblade | The blade writes an ending; the Phoenix burns it. | `M1` | `S1` | [x] |
-| `meet-phoenix-werewolf` | Phoenix / Werewolf | The Werewolf smells burnt fur; the Phoenix remembers a wolf. | `H8` | `A1` | [x] |
-| `meet-purgamist-runner` | Purgamist / Soldier | The Purgamist sees the tag; the lover and the comrade share a letter. | `R1` | `G8` | [x] |
-| `meet-purgamist-shotcaller` | Purgamist / Curseblade | The Purgamist sees the Curseblade's name losing a letter. | `R1` | `H8` | [x] |
-| `meet-purgamist-werewolf` | Purgamist / Werewolf | The Purgamist purges a letter from a word; the Werewolf loses a smell. | `R1` | `M1` | [x] |
-| `meet-runner-shotcaller` | Soldier / Curseblade | The tag is warm; the blade has the second name. | `M1` | `Q1` | [x] |
-| `meet-runner-werewolf` | Soldier / Werewolf | The Werewolf smells the gate on the Soldier; the Soldier smells the field. | `H8` | `A1` | [x] |
-| `meet-shotcaller-werewolf` | Curseblade / Werewolf | The Werewolf smells endings; the Curseblade's omega mark answers. | `M1` | `Q1` | [x] |
+| `pair-runner-shotcaller` | Soldier / Curseblade | The Gate and the Blade | `Q2` | `M2` | [x] |
+| `pair-purgamist-runner` | Purgamist / Soldier | The Same D | `R1` | `H12` | [x] |
+| `pair-empty-armor-runner` | Empty Armor / Soldier | The Old Unit | `A1` | `Q2` | [x] |
+| `pair-necromancer-runner` | Acolyte / Soldier | The Name in the Static | `S1` | `M2` | [x] |
+| `pair-pathfinder-runner` | Pathfinder / Soldier | The Gate Route | `Q2` | `M2` | [x] |
+| `pair-purgamist-shotcaller` | Purgamist / Curseblade | A Letter Fading | `R1` | `H12` | [x] |
+| `pair-necromancer-shotcaller` | Acolyte / Curseblade | The Editor's Apprentice | `Q2` | `M2` | [x] |
+| `pair-shotcaller-werewolf` | Curseblade / Werewolf | The Editor's Scent | `M2` | `Q2` | [x] |
+| `pair-pathfinder-purgamist` | Pathfinder / Purgamist | The Missing Turn | `R1` | `G12` | [x] |
+| `pair-farmer-purgamist` | Farmer / Purgamist | The Letter Harvest | `R1` | `H12` | [x] |
+| `pair-farmer-pathfinder` | Farmer / Pathfinder | Rows | `Q2` | `G12` | [x] |
+| `pair-empty-armor-necromancer` | Empty Armor / Acolyte | The Name in the Collar | `S1` | `A1` | [x] |
+| `pair-gourmand-phoenix` | Gourmand / Phoenix | The Dish That Remembers | `G12` | `H12` | [x] |
+| `pair-gourmand-werewolf` | Gourmand / Werewolf | The Taste of the Moon | `H12` | `M1` | [x] |
+| `pair-farmer-phoenix` | Farmer / Phoenix | Ashes and Seeds | `M2` | `H12` | [x] |
 
 ## Floor 0 intro narration
 
@@ -281,7 +320,7 @@ Each personal event has 2–3 dialogue options. `a5` is the finale: it records a
 
 | Event | Hook | Choices |
 |---|---|---|
-| `story-shotcaller-a1` | The blade whispers a name it refuses to finish. The omega mark is fresh. | Listen (`S1`) / Sheathe it (`A1`) |
+| `story-shotcaller-a1` | The blade whispers a name it refuses to finish. A thin mark on your wrist is fresh. | Listen (`S1`) / Sheathe it (`A1`) |
 | `story-shotcaller-a2` | A practice dummy bears the master's stance. Only the blade remembers him. | Copy the stance (`Q2`) / Break the dummy (`G12`) |
 | `story-shotcaller-a3` | The Purgamist says the master's name is missing a letter. The blade reacts. | Let them read the blade (`R1`) / Refuse (`M2`) |
 | `story-shotcaller-a4` | The first owner's grave is empty, with her own name on it. | Open it (`I1`) / Leave it (`A1`) |
@@ -388,7 +427,9 @@ The room shows the three lore-item counters. After a character's finale, it also
 
 - Story events are opt-in via a `story` seed on `newRun`, so existing runs and random event rates are unchanged.
 - Personal events are guaranteed story beats after the floor 3 round.
-- Meetings are injected after the floor 11 round with a 50% chance, one per run.
+- One encounter is guaranteed after the floor 11 round. Encounters are repeatable; unseen encounters have weight 6 and seen encounters weight 1, and the last encounter is avoided.
+- Vignettes can feature any NPC except the player's own character. Pair scenes only appear when the player is one of the pair.
 - Intros are floor 0 nodes, once per session, skipped on the account's first run.
-- The UI shows one or two character sprites for story events and hides the numeric odds for story choices.
+- The UI shows the player and NPC for vignettes, both characters for pair scenes, and hides the numeric odds for story choices.
+- The stats page shows an Encounters codex with discovered vignettes and pair scenes.
 - The Mysterious Room reads the finale choice and lore-item counts to choose its line.

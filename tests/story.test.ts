@@ -3,7 +3,7 @@ import { game } from '../src/game';
 import type { RunState } from '../src/game';
 import { HAPPENING_BY_ID } from '../src/content';
 import { INTRO_EVENTS, PERSONAL_EVENTS, STORY_CHARACTERS } from '../src/content/story';
-import { MEETING_EVENTS } from '../src/content/meetings';
+import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../src/content/encounters';
 
 function storyIds(state: RunState): string[] {
   return state.nodes
@@ -11,36 +11,80 @@ function storyIds(state: RunState): string[] {
     .filter((id): id is string => typeof id === 'string');
 }
 
+function encounterIds(state: RunState): string[] {
+  return storyIds(state).filter((id) => id.startsWith('vignette-') || id.startsWith('pair-'));
+}
+
+const ALL_ENCOUNTER_IDS = [...VIGNETTE_EVENTS, ...PAIR_EVENTS].map((event) => event.id);
+
 describe('story content', () => {
-  it('has ten intros, five chapters per character, and one meeting per pair', () => {
+  it('has ten intros, five chapters per character, thirty vignettes, and fifteen pair scenes', () => {
     expect(INTRO_EVENTS).toHaveLength(10);
     expect(PERSONAL_EVENTS).toHaveLength(50);
-    expect(MEETING_EVENTS).toHaveLength(45);
-    const ids = [...INTRO_EVENTS, ...PERSONAL_EVENTS, ...MEETING_EVENTS].map((event) => event.id);
+    expect(VIGNETTE_EVENTS).toHaveLength(30);
+    expect(PAIR_EVENTS).toHaveLength(15);
+    const ids = [
+      ...INTRO_EVENTS,
+      ...PERSONAL_EVENTS,
+      ...VIGNETTE_EVENTS,
+      ...PAIR_EVENTS,
+    ].map((event) => event.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const character of STORY_CHARACTERS) {
       const chapters = PERSONAL_EVENTS.filter((event) => event.story?.character === character);
       expect(chapters).toHaveLength(5);
       expect(chapters.map((event) => event.story?.chapter).sort()).toEqual([1, 2, 3, 4, 5]);
-    }
-    for (const event of MEETING_EVENTS) {
-      expect(event.story?.kind).toBe('meeting');
-      expect(event.story?.pair).toHaveLength(2);
-      expect(event.story?.pair?.[0]).not.toBe(event.story?.pair?.[1]);
+      const vignettes = VIGNETTE_EVENTS.filter((event) => event.story?.character === character);
+      expect(vignettes).toHaveLength(3);
+      expect(vignettes.every((event) => event.story?.kind === 'vignette')).toBe(true);
     }
   });
 
-  it('never uses a player character as their own meeting speaker', () => {
-    for (const event of MEETING_EVENTS) {
-      const pair = event.story?.pair;
-      if (!pair) continue;
-      expect(pair[0]).not.toBe(pair[1]);
-      expect(event.story?.character).toBe(pair[0]);
+  it('has the intended fifteen pair scenes', () => {
+    const expected = [
+      ['empty-armor', 'necromancer'],
+      ['empty-armor', 'runner'],
+      ['farmer', 'pathfinder'],
+      ['farmer', 'phoenix'],
+      ['farmer', 'purgamist'],
+      ['gourmand', 'phoenix'],
+      ['gourmand', 'werewolf'],
+      ['necromancer', 'runner'],
+      ['necromancer', 'shotcaller'],
+      ['pathfinder', 'purgamist'],
+      ['pathfinder', 'runner'],
+      ['purgamist', 'runner'],
+      ['purgamist', 'shotcaller'],
+      ['runner', 'shotcaller'],
+      ['shotcaller', 'werewolf'],
+    ];
+    const actual = PAIR_EVENTS.map((event) => event.story?.pair?.join('/')).sort();
+    expect(actual).toEqual(expected.map((pair) => pair.join('/')).sort());
+    for (const event of PAIR_EVENTS) {
+      expect(event.story?.kind).toBe('pair');
+      expect(event.story?.pair).toHaveLength(2);
+      expect(event.story?.pair?.[0]).not.toBe(event.story?.pair?.[1]);
+      expect(event.story?.character).toBe(event.story?.pair?.[0]);
+    }
+  });
+
+  it('never names the Curseblade mark as omega in player-facing text', () => {
+    for (const event of [...PERSONAL_EVENTS, ...VIGNETTE_EVENTS, ...PAIR_EVENTS]) {
+      const text = [
+        event.name,
+        event.description,
+        ...event.options.flatMap((option) => [
+          option.label,
+          option.description,
+          ...option.outcomes.map((outcome) => outcome.text),
+        ]),
+      ].join(' ');
+      expect(text, event.id).not.toMatch(/omega/i);
     }
   });
 });
 
-describe('story node injection', () => {
+describe('encounter injection', () => {
   it('does not inject story nodes without a story seed', () => {
     const run = game.newRun({ seed: 'no-story', character: 'runner', ascension: 5 });
     expect(storyIds(run.state)).toEqual([]);
@@ -97,68 +141,120 @@ describe('story node injection', () => {
     expect(storyIds(run.state)).not.toContain('story-shotcaller-a4');
   });
 
-  it('injects a meeting involving the run character and skips seen meetings', () => {
-    let run = game.newRun({
-      seed: 'meeting-none',
-      character: 'runner',
-      story: {},
-    });
-    for (let index = 0; index < 200; index++) {
-      run = game.newRun({
-        seed: `meeting-${index}`,
+  it('guarantees one encounter per run', () => {
+    for (let index = 0; index < 8; index++) {
+      const run = game.newRun({
+        seed: `encounter-count-${index}`,
         character: 'runner',
         story: {},
       });
-      if (storyIds(run.state).some((id) => id.startsWith('meet-'))) break;
+      expect(encounterIds(run.state)).toHaveLength(1);
     }
-    const meetingId = storyIds(run.state).find((id) => id.startsWith('meet-'));
-    expect(meetingId).toBeTruthy();
-    const meeting = HAPPENING_BY_ID.get(meetingId!);
-    expect(meeting?.story?.pair).toContain('runner');
   });
 
-  it('does not inject a meeting when every meeting is seen', () => {
-    const seenMeetings = MEETING_EVENTS.map((event) => event.id);
-    for (let index = 0; index < 40; index++) {
+  it('only selects vignettes for other characters', () => {
+    let found: string | undefined;
+    for (let index = 0; index < 80; index++) {
       const run = game.newRun({
-        seed: `meeting-seen-${index}`,
+        seed: `vignette-filter-${index}`,
         character: 'runner',
-        story: { seenMeetings },
+        story: { seenEncounters: PAIR_EVENTS.map((event) => event.id) },
       });
-      expect(storyIds(run.state).some((id) => id.startsWith('meet-'))).toBe(false);
+      const id = encounterIds(run.state)[0];
+      if (id?.startsWith('vignette-')) {
+        found = id;
+        break;
+      }
+    }
+    expect(found).toBeTruthy();
+    const event = HAPPENING_BY_ID.get(found!);
+    expect(event?.story?.kind).toBe('vignette');
+    expect(event?.story?.character).not.toBe('runner');
+  });
+
+  it('only selects pair scenes that include the run character', () => {
+    let found: string | undefined;
+    for (let index = 0; index < 80; index++) {
+      const run = game.newRun({
+        seed: `pair-filter-${index}`,
+        character: 'runner',
+        story: { seenEncounters: VIGNETTE_EVENTS.map((event) => event.id) },
+      });
+      const id = encounterIds(run.state)[0];
+      if (id?.startsWith('pair-')) {
+        found = id;
+        break;
+      }
+    }
+    expect(found).toBeTruthy();
+    const event = HAPPENING_BY_ID.get(found!);
+    expect(event?.story?.kind).toBe('pair');
+    expect(event?.story?.pair).toContain('runner');
+  });
+
+  it('still injects an encounter when every encounter has been seen', () => {
+    for (let index = 0; index < 8; index++) {
+      const run = game.newRun({
+        seed: `encounter-repeat-${index}`,
+        character: 'runner',
+        story: { seenEncounters: ALL_ENCOUNTER_IDS },
+      });
+      expect(encounterIds(run.state)).toHaveLength(1);
     }
   });
 
-  it('marks a resolved personal event as seen', () => {
+  it('avoids repeating the last encounter when other options exist', () => {
+    const last = ALL_ENCOUNTER_IDS[0];
     const run = game.newRun({
-      seed: 'story-resolve',
+      seed: 'encounter-last',
       character: 'runner',
-      ascension: 1,
+      story: {
+        seenEncounters: ALL_ENCOUNTER_IDS,
+        lastEncounter: last,
+      },
+    });
+    expect(encounterIds(run.state)[0]).not.toBe(last);
+  });
+
+  it('marks a resolved encounter as seen and remembered', () => {
+    const run = game.newRun({
+      seed: 'encounter-resolve',
+      character: 'runner',
       story: {},
     });
-    const index = run.state.nodes.findIndex((node) => node.storyId === 'story-runner-a1');
+    const id = encounterIds(run.state)[0];
+    const index = run.state.nodes.findIndex((node) => node.storyId === id);
     expect(index).toBeGreaterThan(0);
     run.state.nodeIndex = index - 1;
     run.state.phase = 'shop';
     const opened = game.step(run.state, { type: 'continue' });
     expect(opened.state.phase).toBe('happening');
-    expect(opened.state.happening?.id).toBe('story-runner-a1');
+    expect(opened.state.happening?.id).toBe(id);
     const chosen = game.step(opened.state, {
       type: 'choose',
       optionId: opened.state.happening!.options[0].id,
     });
-    expect(chosen.state.story?.seen).toContain('story-runner-a1');
+    expect(chosen.state.story?.seen).toContain(id);
+    expect(chosen.state.story?.lastEncounter).toBe(id);
     expect(chosen.events.some((event) => event.type === 'happeningResolved')).toBe(true);
   });
 
-  it('keeps story progress through serialization', () => {
+  it('keeps personal and encounter progress through serialization', () => {
     const run = game.newRun({
       seed: 'story-serialize',
       character: 'runner',
       ascension: 1,
-      story: { seenPersonal: ['story-runner-a1'] },
+      story: {
+        seenPersonal: ['story-runner-a1'],
+        seenEncounters: ['vignette-shotcaller-dummy-name'],
+        lastEncounter: 'vignette-shotcaller-dummy-name',
+      },
     });
     const restored = game.deserialize(game.serialize(run.state));
-    expect(restored?.story?.seen).toEqual(['story-runner-a1']);
+    expect(restored?.story?.seen).toEqual([
+      'story-runner-a1',
+      'vignette-shotcaller-dummy-name',
+    ]);
+    expect(restored?.story?.lastEncounter).toBe('vignette-shotcaller-dummy-name');
   });
 });

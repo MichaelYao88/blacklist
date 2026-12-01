@@ -2,6 +2,7 @@ import type { SaveStore } from '../core/host';
 import type { RunStats, StorySeed } from '../core/types';
 import { ASCENSION_MAX } from '../core/ascension';
 import { STORY_CHARACTERS } from '../content/story';
+import { PAIR_EVENTS } from '../content/encounters';
 
 const RUN_KEY = 'blacklist.run.v1';
 const META_KEY = 'blacklist.meta.v1';
@@ -67,8 +68,10 @@ export interface Meta {
   mysteriousCounts: Record<string, number>;
   /** Personal story ids seen per character. */
   storyPersonal: Record<string, string[]>;
-  /** Character meeting ids seen across the account. */
-  storyMeetings: string[];
+  /** Encounter ids discovered across the account. */
+  storyEncounters: string[];
+  /** The last encounter shown, so the next run can avoid an immediate repeat. */
+  storyLastEncounter: string;
   /** The finale option chosen per character, used by the Mysterious Room. */
   storyFinaleChoices: Record<string, string>;
   totalPlayMs: number;
@@ -104,7 +107,8 @@ const DEFAULT_META: Meta = {
   curseCounts: {},
   mysteriousCounts: { 'red-amulet': 0, 'silver-key': 0, 'nonsensical-map': 0 },
   storyPersonal: {},
-  storyMeetings: [],
+  storyEncounters: [],
+  storyLastEncounter: '',
   storyFinaleChoices: {},
   totalPlayMs: 0,
   totalSolveMs: 0,
@@ -152,7 +156,7 @@ export function hasSave(): boolean {
 export function readMeta(): Meta {
   try {
     const raw = localStorage.getItem(META_KEY);
-    if (!raw) return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts } };
+    if (!raw) return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyEncounters: [], storyLastEncounter: '', storyFinaleChoices: {} };
     const parsed = JSON.parse(raw) as Partial<Meta>;
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Number(parsed.ascension) || 0));
     const ascensionPicked = Boolean(parsed.ascensionPicked);
@@ -269,9 +273,27 @@ export function readMeta(): Meta {
         }
         return out;
       })(),
-      storyMeetings: Array.isArray(parsed.storyMeetings)
-        ? [...new Set(parsed.storyMeetings.filter((id): id is string => typeof id === 'string'))]
-        : [],
+      storyEncounters: (() => {
+        const legacy = (parsed as { storyMeetings?: unknown }).storyMeetings;
+        const raw = Array.isArray(parsed.storyEncounters)
+          ? parsed.storyEncounters
+          : Array.isArray(legacy)
+            ? legacy
+            : [];
+        const pairIds = new Set(PAIR_EVENTS.map((event) => event.id));
+        const normalize = (id: string): string | undefined => {
+          if (!id.startsWith('meet-')) return id;
+          const mapped = `pair-${id.slice(5)}`;
+          return pairIds.has(mapped) ? mapped : undefined;
+        };
+        return [...new Set(raw
+          .filter((id): id is string => typeof id === 'string')
+          .map(normalize)
+          .filter((id): id is string => Boolean(id)))];
+      })(),
+      storyLastEncounter: typeof parsed.storyLastEncounter === 'string'
+        ? parsed.storyLastEncounter
+        : '',
       storyFinaleChoices: parsed.storyFinaleChoices && typeof parsed.storyFinaleChoices === 'object'
         ? Object.fromEntries(
             Object.entries(parsed.storyFinaleChoices)
@@ -287,7 +309,7 @@ export function readMeta(): Meta {
       totalDamage: Number(parsed.totalDamage) || 0,
     };
   } catch {
-    return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyMeetings: [], storyFinaleChoices: {} };
+    return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyEncounters: [], storyLastEncounter: '', storyFinaleChoices: {} };
   }
 }
 
@@ -366,7 +388,8 @@ export function storySeedFor(character: string, intro?: string): StorySeed | und
   const meta = readMeta();
   return {
     seenPersonal: meta.storyPersonal[character] ?? [],
-    seenMeetings: meta.storyMeetings,
+    seenEncounters: meta.storyEncounters,
+    lastEncounter: meta.storyLastEncounter || undefined,
     intro,
   };
 }
@@ -379,9 +402,10 @@ export function recordStoryPersonal(character: string, id: string): void {
   writeMeta(meta);
 }
 
-export function recordStoryMeeting(id: string): void {
+export function recordStoryEncounter(id: string): void {
   const meta = readMeta();
-  meta.storyMeetings = [...new Set([...meta.storyMeetings, id])];
+  meta.storyEncounters = [...new Set([...meta.storyEncounters, id])];
+  meta.storyLastEncounter = id;
   writeMeta(meta);
 }
 

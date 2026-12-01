@@ -25,8 +25,9 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryFinale, recordStoryMeeting, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
+import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
   trackBossReached,
   trackEventChoice,
@@ -1120,8 +1121,8 @@ function processEvents(events: GameEvent[]): void {
       const story = HAPPENING_BY_ID.get(event.happening)?.story;
       if (story) {
         const storyCharacter = host.current?.character ?? 'runner';
-        if (story.kind === 'meeting') {
-          recordStoryMeeting(event.happening);
+        if (story.kind === 'pair' || story.kind === 'vignette') {
+          recordStoryEncounter(event.happening);
         } else if (story.kind === 'personal') {
           recordStoryPersonal(storyCharacter, event.happening);
         }
@@ -2695,7 +2696,7 @@ function renderTitle(): string {
         .filter((id) => id.startsWith(`story-${selectedCharacter}-a`)).length
     : 0;
   const storyProgress = STORY_CHARACTERS.includes(selectedCharacter)
-    ? `<p class="story-progress">${storyChapters >= 5 ? 'SEARCH COMPLETE' : `SEARCH ${storyChapters} / 5`}${meta.storyMeetings.length > 0 ? ` · ${meta.storyMeetings.length} / 45 MEETINGS` : ''}</p>`
+    ? `<p class="story-progress">${storyChapters >= 5 ? 'SEARCH COMPLETE' : `SEARCH ${storyChapters} / 5`}${meta.storyEncounters.length > 0 ? ` · ${meta.storyEncounters.length} / 45 ENCOUNTERS` : ''}</p>`
     : '';
   const simpleWordsBlocked = simpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
     ? '<p class="simple-words-blocked">Simple Words cannot be used with this character. Turn it off to start.</p>'
@@ -2813,6 +2814,28 @@ function renderStats(): string {
   const favorites = topEntries(gearCounts);
   const curses = topEntries(meta.curseCounts);
   const history = meta.history.slice(0, 20);
+  const discovered = new Set(meta.storyEncounters);
+  const vignetteCodex = STORY_CHARACTERS.map((id) => {
+    const character = CHARACTER_BY_ID.get(id);
+    const events = VIGNETTE_EVENTS.filter((event) => event.story?.character === id);
+    return `<div class="codex-character">
+      <b>${escapeHtml(character?.name ?? id)}</b>
+      <div class="codex-items">${events.map((event) => discovered.has(event.id)
+        ? `<span class="codex-item found">${escapeHtml(event.name)}</span>`
+        : '<span class="codex-item">???</span>').join('')}</div>
+    </div>`;
+  }).join('');
+  const pairCodex = PAIR_EVENTS.map((event) => {
+    const pair = event.story?.pair;
+    const names = pair
+      ? pair.map((id) => CHARACTER_BY_ID.get(id)?.name ?? id).join(' × ')
+      : event.name;
+    const found = discovered.has(event.id);
+    return `<div class="codex-pair ${found ? 'found' : ''}">
+      <span>${escapeHtml(names)}</span>
+      <b>${found ? escapeHtml(event.name) : '???'}</b>
+    </div>`;
+  }).join('');
 
   return `
   <div class="stats-screen">
@@ -2859,6 +2882,20 @@ function renderStats(): string {
           : `<p class="empty-note">No curses survived a run yet.</p>`}
       </section>
     </div>
+
+    <section class="history-panel codex-panel">
+      <div class="panel-head"><span class="panel-kicker">ENCOUNTERS</span><span class="count">${meta.storyEncounters.length} / 45</span></div>
+      <div class="codex-grid">
+        <div class="codex-group">
+          <p class="codex-kicker">MID-QUEST</p>
+          ${vignetteCodex}
+        </div>
+        <div class="codex-group">
+          <p class="codex-kicker">TWO SEARCHES CROSS</p>
+          ${pairCodex}
+        </div>
+      </div>
+    </section>
 
     <section class="history-panel">
       <div class="panel-head"><span class="panel-kicker">RECENT RUNS</span><span class="count">${history.length}</span></div>
@@ -3445,7 +3482,7 @@ const FINALE_ROOM_LINES: Record<string, Record<string, string>> = {
     burn: 'The room smells of ash. Something is missing, and it is not you.',
   },
   shotcaller: {
-    finish: 'The omega mark is gone. The room ticks once, then stops.',
+    finish: 'The blade is quiet. The room ticks once, then stops.',
     break: 'A broken blade rests on the shelf. The clock above it is still.',
   },
   pathfinder: {
@@ -4211,7 +4248,10 @@ function renderHappening(phase: Extract<PhaseView, { kind: 'happening' }>): stri
     const pair = story.pair;
     let left = story.character;
     let right = story.speaker && story.speaker !== left ? story.speaker : story.partner;
-    if (pair) {
+    if (story.kind === 'vignette') {
+      left = player ?? story.character;
+      right = story.character;
+    } else if (pair) {
       left = player && pair.includes(player) ? player : pair[0];
       right = pair[0] === left ? pair[1] : pair[0];
     }
@@ -4220,11 +4260,13 @@ function renderHappening(phase: Extract<PhaseView, { kind: 'happening' }>): stri
     const sprite = (id: string | undefined): string => id
       ? `<i class="character-sprite story-sprite ${characterPortraitClass(id)}" style="${spriteStyle(characterSprite(id))}" aria-hidden="true"></i>`
       : '';
-    const kicker = story.kind === 'meeting'
-      ? 'AN ENCOUNTER'
-      : story.kind === 'intro'
-        ? 'BEFORE THE FIRST FLOOR'
-        : `CHAPTER ${story.chapter ?? ''}`;
+    const kicker = story.kind === 'pair'
+      ? 'TWO SEARCHES CROSS'
+      : story.kind === 'vignette'
+        ? 'MID-QUEST'
+        : story.kind === 'intro'
+          ? 'BEFORE THE FIRST FLOOR'
+          : `CHAPTER ${story.chapter ?? ''}`;
     return `
     <div class="phase-card happening story ${story.kind}">
       <p class="panel-kicker">${kicker}</p>

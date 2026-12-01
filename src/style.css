@@ -6091,3 +6091,97 @@ button {
   letter-spacing: 0.04em;
   text-align: center;
 }
+
+/* -- encounter codex ------------------------------------------------------ */
+
+.codex-panel {
+  margin-top: 18px;
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+  padding: 6px 2px 2px;
+}
+
+.codex-group {
+  min-width: 0;
+}
+
+.codex-kicker {
+  margin: 0 0 8px;
+  color: var(--faint);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.codex-character {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.codex-character b {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.codex-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.codex-item {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--faint);
+  font-size: 0.62rem;
+  letter-spacing: 0.03em;
+}
+
+.codex-item.found {
+  border-color: rgba(231, 184, 90, 0.35);
+  color: var(--gold-soft);
+}
+
+.codex-pair {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 0.68rem;
+}
+
+.codex-pair b {
+  color: var(--faint);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.codex-pair.found {
+  color: var(--muted);
+}
+
+.codex-pair.found b {
+  color: var(--gold-soft);
+}
+
+@media (max-width: 760px) {
+  .codex-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

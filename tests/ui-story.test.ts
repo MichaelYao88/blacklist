@@ -68,27 +68,41 @@ describe('story happening UI', () => {
   });
 
   it('shows both sprites for a character meeting', async () => {
-    const { state } = game.newRun({ seed: 'ui-meeting', character: 'runner' });
+    const { state } = game.newRun({ seed: 'ui-pair', character: 'runner' });
     state.phase = 'happening';
-    state.happening = storyHappening('meet-runner-shotcaller');
+    state.happening = storyHappening('pair-runner-shotcaller');
     const root = await renderRun(state);
 
     expect(root.querySelectorAll('.story-sprite')).toHaveLength(2);
     expect(root.querySelector('.story-stage.two')).not.toBeNull();
-    expect(root.querySelector('.story-dialogue')?.textContent).toContain('tag');
+    expect(root.querySelector('.story-dialogue')?.textContent).toContain('gate');
+    expect(root.querySelector('.happening.story .panel-kicker')?.textContent).toContain('TWO SEARCHES CROSS');
+  });
+
+  it('shows the player and the NPC for a mid-quest vignette', async () => {
+    const { state } = game.newRun({ seed: 'ui-vignette', character: 'runner' });
+    state.phase = 'happening';
+    state.happening = storyHappening('vignette-shotcaller-dummy-name');
+    const root = await renderRun(state);
+
+    expect(root.querySelectorAll('.story-sprite')).toHaveLength(2);
+    expect(root.querySelector('.story-dialogue')?.textContent).toContain('carving a name');
+    expect(root.querySelector('.happening.story .panel-kicker')?.textContent).toContain('MID-QUEST');
   });
 
   it('records a meeting in meta', async () => {
-    const { state } = game.newRun({ seed: 'ui-meeting-meta', character: 'runner' });
+    const { state } = game.newRun({ seed: 'ui-pair-meta', character: 'runner' });
     state.phase = 'happening';
-    state.happening = storyHappening('meet-runner-shotcaller');
+    state.happening = storyHappening('pair-runner-shotcaller');
     const root = await renderRun(state);
 
     root.querySelector<HTMLElement>('[data-action="choose"]')!.click();
     const meta = JSON.parse(localStorage.getItem('blacklist.meta.v1')!) as {
-      storyMeetings: string[];
+      storyEncounters: string[];
+      storyLastEncounter: string;
     };
-    expect(meta.storyMeetings).toContain('meet-runner-shotcaller');
+    expect(meta.storyEncounters).toContain('pair-runner-shotcaller');
+    expect(meta.storyLastEncounter).toBe('pair-runner-shotcaller');
   });
 });
 
@@ -109,5 +123,27 @@ describe('Mysterious Room story lines', () => {
       .toContain('A name is written on the wall');
     expect(root.querySelector('.mysterious-item-line')?.textContent)
       .toContain('It remembers the gate');
+  });
+});
+
+describe('encounter codex', () => {
+  it('shows discovered vignettes and hides the rest', async () => {
+    localStorage.clear();
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      runs: 2,
+      storyEncounters: ['vignette-shotcaller-dummy-name'],
+    }));
+    document.body.innerHTML = '<div id="app"></div>';
+    vi.resetModules();
+    await import('../src/ui/app');
+    const root = document.getElementById('app') as HTMLElement;
+    root.querySelector<HTMLElement>('[data-action="stats"]')!.click();
+
+    const codex = root.querySelector<HTMLElement>('.codex-panel');
+    expect(codex).not.toBeNull();
+    expect(codex?.textContent).toContain('The Name on the Dummy');
+    expect(codex?.textContent).toContain('???');
+    expect(codex?.textContent).toContain('MID-QUEST');
+    expect(codex?.textContent).toContain('TWO SEARCHES CROSS');
   });
 });

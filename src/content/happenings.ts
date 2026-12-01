@@ -1,6 +1,6 @@
 import { defineHappening, type HappeningDef } from '../core/types';
 import { INTRO_EVENTS, PERSONAL_EVENTS } from './story';
-import { MEETING_EVENTS } from './meetings';
+import { ENCOUNTER_EVENTS } from './encounters';
 
 const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
@@ -983,7 +983,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
 export const STORY_HAPPENINGS: HappeningDef[] = [
   ...INTRO_EVENTS,
   ...PERSONAL_EVENTS,
-  ...MEETING_EVENTS,
+  ...ENCOUNTER_EVENTS,
 ];
 
 export const HAPPENINGS: HappeningDef[] = [...NORMAL_HAPPENINGS, ...STORY_HAPPENINGS];

@@ -3878,9 +3878,12 @@ export function createCore(content: Content): Core {
     applyEffects(rt, outcome.effects, { kind: 'happening', happening: def.id });
     // Some options start a battle and leave the happening phase entirely.
     if (state.phase !== 'happening') return;
-    if (def.story && state.story && !state.story.seen.includes(def.id)) {
-      state.story.seen.push(def.id);
-      if (def.story.kind === 'meeting') state.story.metThisRun = true;
+    if (def.story && state.story) {
+      if (!state.story.seen.includes(def.id)) state.story.seen.push(def.id);
+      if (def.story.kind === 'pair' || def.story.kind === 'vignette') {
+        state.story.metThisRun = true;
+        state.story.lastEncounter = def.id;
+      }
     }
     happening.resolved = {
       option: option.id,
@@ -4825,15 +4828,35 @@ export function createCore(content: Content): Core {
       }
       return undefined;
     })();
-    const nextMeeting = (() => {
+    const nextEncounter = (() => {
       if (!state.story || state.story.metThisRun) return undefined;
-      const eligible = content.happenings.filter(
-        (happening) => happening.story?.kind === 'meeting'
-          && happening.story.pair?.includes(state.character)
-          && !seen.has(happening.id),
-      );
+      const eligible = content.happenings.filter((happening) => {
+        const story = happening.story;
+        if (!story) return false;
+        if (story.kind === 'vignette') return story.character !== state.character;
+        if (story.kind === 'pair') return story.pair?.includes(state.character) ?? false;
+        return false;
+      });
       if (eligible.length === 0) return undefined;
-      return rngChance(state, 50) ? rngPick(state, eligible) : undefined;
+      const last = state.story.lastEncounter;
+      const pool = eligible.length > 1 && last
+        ? eligible.filter((happening) => happening.id !== last)
+        : eligible;
+      const candidates = pool.length > 0 ? pool : eligible;
+      const totalWeight = candidates.reduce(
+        (sum, happening) => sum + (seen.has(happening.id) ? 1 : 6),
+        0,
+      );
+      let roll = rngNext(state) * totalWeight;
+      let picked = candidates[candidates.length - 1];
+      for (const happening of candidates) {
+        roll -= seen.has(happening.id) ? 1 : 6;
+        if (roll <= 0) {
+          picked = happening;
+          break;
+        }
+      }
+      return picked;
     })();
     if (state.story?.intro && happeningById.has(state.story.intro)) {
       nodes.push({ kind: 'happening', level: 0, storyId: state.story.intro });
@@ -4851,9 +4874,9 @@ export function createCore(content: Content): Core {
         } else if (level === 3 && nextPersonal) {
           nodes.push({ kind: 'round', level });
           nodes.push({ kind: 'happening', level, storyId: nextPersonal.id });
-        } else if (level === 11 && nextMeeting) {
+        } else if (level === 11 && nextEncounter) {
           nodes.push({ kind: 'round', level });
-          nodes.push({ kind: 'happening', level, storyId: nextMeeting.id });
+          nodes.push({ kind: 'happening', level, storyId: nextEncounter.id });
           if (state.story) state.story.metThisRun = true;
         } else {
           addRound(level);
@@ -4919,10 +4942,11 @@ export function createCore(content: Content): Core {
           enabled: true,
           seen: [
             ...(opts.story.seenPersonal ?? []),
-            ...(opts.story.seenMeetings ?? []),
+            ...(opts.story.seenEncounters ?? []),
           ],
           intro: opts.story.intro,
           metThisRun: false,
+          lastEncounter: opts.story.lastEncounter,
         }
       : undefined;
     const state: RunState = {
