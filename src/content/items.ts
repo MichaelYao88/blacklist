@@ -1071,7 +1071,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'curseblade',
     name: 'Curseblade',
-    description: 'Round start: autoguess a word that leaves only one possible answer, preferring the farthest. If none exists, autoguess a low-scoring word. Damage multiplier starts 3 guesses earlier.',
+    description: 'Round start: autoguess a word that leaves only one possible answer, preferring the farthest. Damage multiplier starts 3 guesses earlier.',
     price: 0,
     kind: 'gear',
     unique: true,
