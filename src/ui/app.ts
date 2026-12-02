@@ -3629,6 +3629,7 @@ function renderSidePanel(view: RunView): string {
     : `<li class="empty"><span>—</span>empty</li>`;
 
   const hasList = view.curses.some((curse) => curse.id === 'the-list');
+  const blacklistLong = view.blacklist.length > 5;
   const blacklistTip = 'Blacklisted words can never be guessed again. The List adds the first guess of every round, and blacklisted words are never chosen as future answers. No limit.';
   const compactSpells = view.spells.length >= 4;
   const compactFloorplan = hasList || view.blacklist.length > 0 || view.curses.length > 4;
@@ -3659,8 +3660,8 @@ function renderSidePanel(view: RunView): string {
           : `<p class="empty-note">No curses yet. The first draft comes after level 2.</p>`}
       </div>
     </section>
-    ${hasList ? `<section class="blacklist-panel" tabindex="0" data-tip="${escapeHtml(blacklistTip)}" aria-label="${escapeHtml(blacklistTip)}">
-      <div class="panel-head"><span class="panel-kicker">BLACKLIST</span><span class="count">${view.blacklist.length}</span></div>
+    ${hasList ? `<section class="blacklist-panel${blacklistLong ? ' collapsed' : ''}" tabindex="0" data-tip="${escapeHtml(blacklistTip)}" aria-label="${escapeHtml(blacklistTip)}">
+      <div class="panel-head"><span class="panel-kicker">BLACKLIST</span><span class="count">${view.blacklist.length}${blacklistLong ? ' · HOVER' : ''}</span></div>
       <ol class="blacklist" data-scroll-key="blacklist">${blacklist}</ol>
     </section>` : ''}
     ${view.revealed.length ? `<section>

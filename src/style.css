@@ -6203,3 +6203,14 @@ button {
     margin: 0 auto;
   }
 }
+
+/* -- long blacklist: show five, reveal the rest on hover/focus ----------- */
+
+.blacklist-panel.collapsed .blacklist li:nth-child(n + 6) {
+  display: none;
+}
+
+.blacklist-panel.collapsed:hover .blacklist li:nth-child(n + 6),
+.blacklist-panel.collapsed:focus-within .blacklist li:nth-child(n + 6) {
+  display: flex;
+}
