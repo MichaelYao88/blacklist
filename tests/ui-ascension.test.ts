@@ -28,7 +28,6 @@ describe('ascension title UI', () => {
     expect(buttons.map((button) => button.textContent?.trim())).toEqual([
       'OFF', '1', '2',
     ]);
-    expect(root.textContent).toContain('Ascension 2 unlocked');
     expect(root.querySelector('.ascension-btn.active')?.textContent?.trim()).toBe('2');
   });
 

@@ -2650,9 +2650,6 @@ function renderTitle(): string {
   const saved = hasSave();
   const unlocked = Math.max(0, Math.min(ASCENSION_MAX, meta.ascension));
   const cleared = new Set(meta.ascensionClears[selectedCharacter] ?? []);
-  const metaLine = meta.runs > 0
-    ? `<p class="meta-line">${meta.wins} win${meta.wins === 1 ? '' : 's'} · ${meta.runs} run${meta.runs === 1 ? '' : 's'} · best level ${meta.bestLevel || '—'}${unlocked > 0 ? ` · Ascension ${unlocked} unlocked` : ''}</p>`
-    : `<p class="meta-line">A fresh list. Nothing written yet.</p>`;
   const ascensionPicker = unlocked > 0
     ? `<div class="ascension-picker">
         <div class="ascension-head">
@@ -2691,13 +2688,6 @@ function renderTitle(): string {
         ${simpleWordsPicker}
       </div>`
     : '';
-  const storyChapters = STORY_CHARACTERS.includes(selectedCharacter)
-    ? (meta.storyPersonal[selectedCharacter] ?? [])
-        .filter((id) => id.startsWith(`story-${selectedCharacter}-a`)).length
-    : 0;
-  const storyProgress = STORY_CHARACTERS.includes(selectedCharacter)
-    ? `<p class="story-progress">${storyChapters >= 5 ? 'SEARCH COMPLETE' : `SEARCH ${storyChapters} / 5`}${meta.storyEncounters.length > 0 ? ` · ${meta.storyEncounters.length} / 45 ENCOUNTERS` : ''}</p>`
-    : '';
   const simpleWordsBlocked = simpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
     ? '<p class="simple-words-blocked">Simple Words cannot be used with this character. Turn it off to start.</p>'
     : '';
@@ -2726,8 +2716,6 @@ function renderTitle(): string {
       ${titleOptions}
       ${simpleWordsBlocked}
       ${characterPicker}
-      ${storyProgress}
-      ${metaLine}
     </div>
     <p class="title-foot">BLACKLIST · v0.1 · a pure-core word roguelike</p>
   </div>
