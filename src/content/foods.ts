@@ -67,7 +67,7 @@ export const FOODS: FoodDef[] = [
     id: 'banh-mi',
     name: 'Banh Mi',
     description: 'Heal 30% of max HP. No slot.',
-    price: 3,
+    price: 1,
     effects: [{ type: 'healPercent', percent: 30 }],
   }),
   defineFood({

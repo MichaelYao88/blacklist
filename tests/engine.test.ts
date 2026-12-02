@@ -2974,7 +2974,7 @@ describe('latest balance pass', () => {
     expect(FOOD_BY_ID.get('empty-calories')?.effects).toContainEqual({ type: 'maxHp', delta: 9 });
     expect(FOOD_BY_ID.get('one-bo-hue')?.price).toBe(4);
     expect(FOOD_BY_ID.get('warm-bowl')?.price).toBe(4);
-    expect(FOOD_BY_ID.get('banh-mi')?.price).toBe(3);
+    expect(FOOD_BY_ID.get('banh-mi')?.price).toBe(1);
     expect(FOOD_BY_ID.get('banh-mi')?.effects)
       .toContainEqual({ type: 'healPercent', percent: 30 });
     expect(FOOD_BY_ID.get('beshbarmak')?.price).toBe(5);
@@ -3369,11 +3369,11 @@ describe('latest balance pass', () => {
     banh.state.phase = 'shop';
     banh.state.gold = 20;
     banh.state.hp = 5;
-    banh.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'banh-mi', price: 3 }]);
+    banh.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'banh-mi', price: 1 }]);
     const eaten = act(banh.state, { type: 'buy', offerId: 'o0' });
     expect(eaten.state.maxHp).toBe(15);
     expect(eaten.state.hp).toBe(10); // 30% of 15 max HP, rounded up
-    expect(eaten.state.gold).toBe(17);
+    expect(eaten.state.gold).toBe(19);
 
     const besh = start('beshbarmak');
     besh.state.phase = 'shop';
