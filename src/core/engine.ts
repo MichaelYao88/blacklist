@@ -48,13 +48,12 @@ import { itemHasTag, itemTags } from './itemTags';
 const VERSION = 6;
 const WORD_LENGTH = 5;
 const MAX_GUESSES = 20;
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 24;
 export const HAPPENING_CHANCE = 42;
 const MINIBOSS_LEVEL = 15;
-export const FLOOR_BOSS_LEVEL = 33;
-export const MYSTERIOUS_ROOM_LEVEL = 34;
-const FINAL_CURSE_LEVELS = [31, 32, 33] as const;
-const BOSS_PREVIEW_LEVEL = FINAL_CURSE_LEVELS[0];
+export const FLOOR_BOSS_LEVEL = 23;
+export const MYSTERIOUS_ROOM_LEVEL = 24;
+const BOSS_PREVIEW_LEVEL = FLOOR_BOSS_LEVEL;
 const LEVELS_PER_AREA = 8;
 const STARTING_ITEM_SLOTS = 4;
 const PARROT_STEAL_MS = 195_000;
@@ -4866,7 +4865,7 @@ export function createCore(content: Content): Core {
     // fights but share the fight's floor number, so they do not advance it.
     const pattern: Array<'round' | 'shop' | 'curse'> = ['round', 'shop', 'round', 'curse'];
     const extraCurses = ascensionExtraCurseCounts(state.ascension);
-    for (let level = 1; level <= MAX_LEVEL; level++) {
+    for (let level = 1; level < BOSS_PREVIEW_LEVEL; level++) {
       const kind = pattern[(level - 1) % pattern.length];
       if (kind === 'round') {
         if (level === MINIBOSS_LEVEL) {
@@ -4891,25 +4890,23 @@ export function createCore(content: Content): Core {
       }
     }
 
-    // The counter stops at 30, but the finale runs past it. Floor 31 shows the
-    // Floor Boss card but opens the first final curse draft. The remaining
-    // drafts sit on 32 and 33, then the Floor Boss fight starts on 33 without
-    // another intro. The Mysterious Room waits on 34, so a finished run reads
-    // 34/30.
+    // Floor 23 is the finale. It opens with the Floor Boss card, then takes
+    // three final curse drafts on the same floor, then starts the boss fight
+    // without another intro. The Mysterious Room waits on 24, so the counter
+    // reads 24/24 at the end.
     nodes.push({
       kind: 'boss',
       level: BOSS_PREVIEW_LEVEL,
       boss: 'floor-boss',
       bossPreview: true,
     });
-    for (const level of FINAL_CURSE_LEVELS) {
-      if (level !== BOSS_PREVIEW_LEVEL) {
-        nodes.push({ kind: 'curse', level, excludeShop: true });
-      }
-      const extra = extraCurses.get(level) ?? 0;
-      for (let draft = 0; draft < extra; draft++) {
-        nodes.push({ kind: 'curse', level, excludeShop: true });
-      }
+    const finalCurseCount = 2 + (extraCurses.get(BOSS_PREVIEW_LEVEL) ?? 0);
+    for (let draft = 0; draft < finalCurseCount; draft++) {
+      nodes.push({
+        kind: 'curse',
+        level: BOSS_PREVIEW_LEVEL,
+        excludeShop: true,
+      });
     }
     nodes.push({
       kind: 'boss',

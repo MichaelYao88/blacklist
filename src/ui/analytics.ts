@@ -17,10 +17,10 @@ const POSTHOG_HOST = 'https://us.i.posthog.com';
 export const RUN_REF_KEY = 'blacklist.analytics.run';
 
 /**
- * The run counter shows 30 floors (`MAX_LEVEL` in src/core/engine.ts). The
- * Mysterious Room sits past it on level 34, so a cleared run reports level 34.
+ * The run counter shows 24 floors (`MAX_LEVEL` in src/core/engine.ts). The
+ * Mysterious Room is level 24, so a cleared run reports level 24.
  */
-export const GAUNTLET_FLOORS = 30;
+export const GAUNTLET_FLOORS = 24;
 
 export const ANALYTICS_EVENTS = [
   'game_loaded',

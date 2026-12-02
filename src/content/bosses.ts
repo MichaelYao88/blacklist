@@ -31,15 +31,15 @@ export const BOSSES: BossDef[] = [
     damageBonus: 10,
     timerFromCurse: true,
     rules: [
-      'Floor 30 is the last shop. Floor 31 shows the boss card, then opens the first of three final curse drafts.',
-      'The remaining final drafts are on floors 32 and 33, then the fight starts on floor 33.',
+      'Floor 22 is the last shop. Floor 23 shows the boss card, then opens the first of three final curse drafts.',
+      'The other two final drafts follow on floor 23, then the fight starts on the same floor.',
       'Three standard rounds, back to back.',
       'Base damage is 10 higher than a normal encounter.',
       'No shop or curse between rounds.',
       'Armor refills only at the start of the encounter.',
       'Your active curses are the boss mechanics.',
       'A clock, if you have one, is shared across all three rounds.',
-      'Beat all three words to reach the Mysterious Room.',
+      'Beat all three words to reach the Mysterious Room on floor 24.',
     ],
   }),
 ];

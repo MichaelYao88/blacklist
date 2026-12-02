@@ -2,7 +2,7 @@
 
 A word roguelike about the burdens you choose.
 
-A 30-floor curse run. The blacklist and the clock start disabled. Floors cycle fight → shop → fight → curse; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 15 is the Miniboss: see the intro, draft 1 curse, then beat two words to gain a slot and a full heal, then choose one reward. Floor 30 is the last shop. Floor 31 shows the Floor Boss card but opens the first of three final curse drafts; the drafts finish on floors 32 and 33, and the fight starts on 33. Floor 34 is the Mysterious Room: claim victory. The floor counter stays at /30, so a finished run reads 34/30. One active save, and defeat wipes it.
+A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle fight → shop → fight → curse; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 15 is the Miniboss: see the intro, draft 1 curse, then beat two words to gain a slot and a full heal, then choose one reward. Floor 22 is the last shop. Floor 23 shows the Floor Boss card, then the final three curse drafts, then the fight. Floor 24 is the Mysterious Room: claim victory. The floor counter stays at /24. One active save, and defeat wipes it.
 
 **Play:** https://michaelayao88.github.io/blacklist/
 
@@ -13,18 +13,18 @@ A 30-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 ## What is in the vertical slice
 
 - Wordle-style scoring with duplicate-letter handling
-- A 30-floor curse run: the Miniboss waits on floor 15, the Floor Boss card appears on floor 31, the fight starts on floor 33, and the Mysterious Room is on floor 34; the counter shows /30 and ends at 34/30; no starting clock, no starting blacklist
+- A 24-floor curse run: the Miniboss waits on floor 15, the Floor Boss card appears on floor 23, the fight starts on floor 23, and the Mysterious Room is on floor 24; the counter shows /24; no starting clock, no starting blacklist
 - Round loop: `round → 42% event → shop`, then `round → 42% event → curse`
-- Floors cycle fight → shop → fight → curse; curses count as floors and events do not. The Miniboss opens with its intro, then demands 1 curse draft before its fight, and floor 30 is the final shop before the finale; floor 31 shows the Floor Boss card but opens the first final curse draft, with the other drafts on 32 and 33 and the fight starting on 33
+- Floors cycle fight → shop → fight → curse; curses count as floors and events do not. The Miniboss opens with its intro, then demands 1 curse draft before its fight, and floor 22 is the final shop before the finale; floor 23 shows the Floor Boss card, then opens the three final curse drafts, then the fight starts on the same floor
 - Curse drafts draw from the weighted pool; The List and The Clock get a 3x weight until they first appear in a draft, then normal
 - Curse drafts use the same rarity floors as shops (40% rare and below, 45% uncommon and below, 15% common only), but do not display rarity. A common curse becomes uncommon for the rest of the run after it is offered or selected
 - Hover or focus a curse in the HUD to read its rules
 - Floor 15 is the Miniboss: see the intro, draft 1 curse, then beat two words. It deals **+5 base damage**, and beating it grants **+1 item slot**, a full heal, and a choice between a random rare food and a random rare item
-- Floor 30 is the final shop. Floor 31 shows the Floor Boss card but opens the first of three final curse drafts; the other drafts are on 32 and 33, then the fight starts on 33. It deals **+10 base damage**. Bosses ignore the **Second Wind** curse, and each boss word starts with the normal free guess
+- Floor 22 is the final shop. Floor 23 shows the Floor Boss card, then opens the three final curse drafts, then the fight starts. It deals **+10 base damage**. Bosses ignore the **Second Wind** curse, and each boss word starts with the normal free guess
 - **The Peddler's Table** is where you pick one of the Red Amulet, Silver Key or Nonsensical Map. The Mysterious Room on floor 34 remembers only those event picks: each chosen item adds one to its cross-run counter, and the room shows the three counters before you **Claim victory**
 - **Second Wind** is a retired rare curse: after you solve a word, a second word appears with one free guess. It no longer appears in new curse drafts
 - Each word in a **Second Wind** or boss gauntlet counts as its own solve for solve-triggered items, solve gold and run stats
-- The Toll is only offered through level 34; The Tax and The Chained are only offered through level 20
+- The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20
 - Base encounter damage is **3 + 1.3 per curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; characters that start with curses subtract **1.3 per starting curse stack**, and Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
 - A round is solved automatically on its **20th guess**, including autoguesses; the 20th guess cannot deal damage
 - Vision curses are usually rare. **Take the L** is common, while **Hard R**, **Without the D**, and **IP Theft** are uncommon; the first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
@@ -268,7 +268,7 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 | Normal timer | none until The Clock curse |
 | Clock curse | first stack 5:00, each later stack -40%, floor 0:30 |
 | Miniboss | floor 15, 2 words, 1 curse draft, +5 base damage |
-| Floor Boss | boss card on floor 31, final curse drafts on 31-33, fight starts on floor 33; floor 30 is the last shop; shared clock if active |
+| Floor Boss | boss card on floor 23, final curse drafts and fight on floor 23; floor 22 is the last shop; shared clock if active |
 | Base damage | `3 + floor(1.3 × total curse stacks) − (1.3 × starting curse stacks) + floor(gold spent / 60)`, then Heavy Hand and other modifiers apply |
 | Paid guess damage | curse-scaled base; after the fifth guess in each puzzle each later wrong guess increases the multiplier (`×2, ×3, ×4...`), counting autoguesses |
 | Boss damage | Miniboss +5 base, Floor Boss +10 base, plus curses |
@@ -351,7 +351,7 @@ Every event carries super properties `site` and `platform`:
 | `boss_reached` | The miniboss or floor boss starts | `boss`, `level`, `run_number`, `run_id`, `character`, `ascension` |
 | `event_choice` | A happening resolves | `happening`, `option`, `success`, `level`, `run_number`, `run_id` |
 
-`run_number` is how many runs this browser has started, the same counter as the stats page. A continued save sends `run_resumed` and keeps that number. `duration_ms` is the run's recorded play time. Floors 1-30 are the base run; the Floor Boss card is level 31, the final curse drafts run to 33, the fight starts on 33, and the Mysterious Room is level 34, so a win reports `level` 34.
+`run_number` is how many runs this browser has started, the same counter as the stats page. A continued save sends `run_resumed` and keeps that number. `duration_ms` is the run's recorded play time. Floors 1-22 are the base run; floor 23 is the Floor Boss card, the final curse drafts, and the fight; the Mysterious Room is level 24, so a win reports `level` 24.
 
 Finish rate is `run_ended` over `run_started`. A second run is `run_started` with `run_number` of 2 or more. Players who come back on a later day show up in a retention insight on `game_loaded`. Itch and GitHub Pages are separate origins, so break those charts down by `site`.
 

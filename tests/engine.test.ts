@@ -244,40 +244,32 @@ describe('cursed run setup', () => {
     expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1 }]);
   });
 
-  it('builds a 30-floor map with the Miniboss on 15, the Floor Boss preview on 31, the fight on 33, and the Mysterious Room on 34', () => {
+  it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {
     const { state } = start();
     expect(nodeAt(state, (node) => node.kind === 'boss')).toBeGreaterThan(0);
     expect(state.nodes.filter((node) => node.kind === 'boss')).toHaveLength(3);
-    expect(state.nodes.filter((node) => node.kind === 'round')).toHaveLength(14);
-    expect(state.nodes.filter((node) => node.kind === 'shop')).toHaveLength(8);
-    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(9);
+    expect(state.nodes.filter((node) => node.kind === 'round')).toHaveLength(10);
+    expect(state.nodes.filter((node) => node.kind === 'shop')).toHaveLength(6);
+    expect(state.nodes.filter((node) => node.kind === 'curse')).toHaveLength(7);
     expect(state.nodes.filter((node) => node.kind === 'mysteriousRoom')).toHaveLength(1);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.boss === 'miniboss')?.level)
       .toBe(15);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.bossPreview)?.level)
-      .toBe(31);
+      .toBe(23);
     expect(state.nodes.find((node) => node.kind === 'boss' && node.skipIntro)?.level)
-      .toBe(33);
+      .toBe(23);
     expect(state.nodes.find((node) => node.kind === 'mysteriousRoom')?.level)
-      .toBe(34);
+      .toBe(24);
     expect(state.nodes.some((node) => node.kind === 'boss' && node.level === 27)).toBe(false);
     expect(state.nodes
-      .filter((node) => node.level === 30)
+      .filter((node) => node.level === 22)
       .map((node) => node.kind))
       .toEqual(['shop']);
     expect(state.nodes
-      .filter((node) => node.level === 31)
+      .filter((node) => node.level === 23)
       .map((node) => node.kind))
-      .toEqual(['boss']);
-    expect(state.nodes
-      .filter((node) => node.level === 32)
-      .map((node) => node.kind))
-      .toEqual(['curse']);
-    expect(state.nodes
-      .filter((node) => node.level === 33)
-      .map((node) => node.kind))
-      .toEqual(['curse', 'boss']);
-    expect(state.nodes.every((node) => (node.level ?? 0) <= 34)).toBe(true);
+      .toEqual(['boss', 'curse', 'curse', 'boss']);
+    expect(state.nodes.every((node) => (node.level ?? 0) <= 24)).toBe(true);
 
     const labeled = state.nodes
       .filter((node) => node.kind !== 'happening')
@@ -4677,34 +4669,26 @@ describe('The Unredaction', () => {
 });
 
 describe('Floor Boss', () => {
-  it('shows the boss card on 31, drafts through 33, and starts the fight on 33', () => {
+  it('shows the boss card on 23, drafts three curses there, and starts the fight on 23', () => {
     const { state } = start('boss-prep');
     const previewIndex = nodeAt(
       state,
       (node) => node.kind === 'boss' && node.bossPreview === true,
     );
-    expect(state.nodes[previewIndex]?.level).toBe(31);
-    expect(state.nodes[previewIndex - 1]).toMatchObject({ kind: 'shop', level: 30 });
+    expect(state.nodes[previewIndex]?.level).toBe(23);
+    expect(state.nodes[previewIndex - 1]).toMatchObject({ kind: 'shop', level: 22 });
     expect(state.nodes
-      .filter((node) => node.level === 31)
+      .filter((node) => node.level === 23)
       .map((node) => node.kind))
-      .toEqual(['boss']);
-    expect(state.nodes
-      .filter((node) => node.level === 32)
-      .map((node) => node.kind))
-      .toEqual(['curse']);
-    expect(state.nodes
-      .filter((node) => node.level === 33)
-      .map((node) => node.kind))
-      .toEqual(['curse', 'boss']);
-    expect(state.nodes[previewIndex + 1]).toMatchObject({ kind: 'curse', level: 32 });
+      .toEqual(['boss', 'curse', 'curse', 'boss']);
+    expect(state.nodes[previewIndex + 1]).toMatchObject({ kind: 'curse', level: 23 });
 
     const fightIndex = nodeAt(
       state,
       (node) => node.kind === 'boss' && node.skipIntro === true,
     );
-    expect(state.nodes[fightIndex]?.level).toBe(33);
-    expect(state.nodes[fightIndex - 1]).toMatchObject({ kind: 'curse', level: 33 });
+    expect(state.nodes[fightIndex]?.level).toBe(23);
+    expect(state.nodes[fightIndex - 1]).toMatchObject({ kind: 'curse', level: 23 });
 
     state.nodeIndex = previewIndex - 1;
     state.phase = 'shop';
@@ -4726,13 +4710,13 @@ describe('Floor Boss', () => {
       curseId: phase.options[0],
     });
     expect(chosen.state.phase).toBe('curse');
-    expect(chosen.state.level).toBe(32);
+    expect(chosen.state.level).toBe(23);
   });
 
   it('never offers shop curses during the final boss drafts', () => {
     for (let index = 0; index < 20; index++) {
       const { state } = start(`boss-shop-draft-${index}`);
-      for (const level of [32, 33]) {
+      for (const level of [23]) {
         const curseIndex = nodeAt(
           state,
           (node) => node.kind === 'curse' && node.level === level,
@@ -4770,7 +4754,7 @@ describe('Floor Boss', () => {
     const current = act(result.state, { type: 'continue' }).state;
     expect(current.phase).toBe('mysteriousRoom');
     expect(current.over).toBeUndefined();
-    expect(current.level).toBe(34);
+    expect(current.level).toBe(24);
 
     const won = act(current, { type: 'claimVictory' });
     expect(won.state.phase).toBe('over');
@@ -6184,8 +6168,8 @@ describe('Second Wind and late curse pool', () => {
     expect(result.state.round?.freeLeft).toBe(1);
   });
 
-  it('stops offering Chained and Tax after level 20 and Toll after level 34', () => {
-    expect(CURSE_BY_ID.get('toll')?.maxLevel).toBe(34);
+  it('stops offering Chained and Tax after level 20 and Toll after level 24', () => {
+    expect(CURSE_BY_ID.get('toll')?.maxLevel).toBe(24);
     expect(CURSE_BY_ID.get('chained')?.maxLevel).toBe(20);
     expect(CURSE_BY_ID.get('tax')?.maxLevel).toBe(20);
     for (let index = 0; index < 40; index++) {
@@ -6203,7 +6187,7 @@ describe('Second Wind and late curse pool', () => {
     for (let index = 0; index < 40; index++) {
       const { state } = start(`late-toll-${index}`);
       state.nodeIndex = 0;
-      state.nodes[1] = { kind: 'curse', level: 35 };
+      state.nodes[1] = { kind: 'curse', level: 25 };
       state.phase = 'shop';
       const opened = act(state, { type: 'continue' });
       if (opened.state.phase !== 'curse') continue;
@@ -6880,8 +6864,8 @@ describe('phoenix egg and random guesses', () => {
 
   it('turns off the Simple Words exception list for the Curseblade and Purgamist', () => {
     const cases = [
-      ['shotcaller', 'simple-shotcaller-8'],
-      ['purgamist', 'simple-purgamist-1'],
+      ['shotcaller', 'simple-shotcaller-6'],
+      ['purgamist', 'simple-purgamist-0'],
     ] as const;
     for (const [character, seed] of cases) {
       const { state } = game.newRun({ seed, character, simpleWords: true });

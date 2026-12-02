@@ -19,7 +19,7 @@ describe('Mysterious Room UI', () => {
     const { state } = game.newRun({ seed: 'mysterious-ui', character: 'runner' });
     const roomIndex = state.nodes.findIndex((node) => node.kind === 'mysteriousRoom');
     state.nodeIndex = roomIndex;
-    state.level = 34;
+    state.level = 24;
     state.phase = 'mysteriousRoom';
     state.mysteriousCounted = true;
     state.mysteriousBrought = ['red-amulet', 'silver-key'];
@@ -32,7 +32,7 @@ describe('Mysterious Room UI', () => {
   });
 
   it('shows exactly three emoji with their lifetime counters', () => {
-    expect(root.querySelector('.rail-level-value')?.textContent).toBe('34/30');
+    expect(root.querySelector('.rail-level-value')?.textContent).toBe('24/24');
     const items = [...root.querySelectorAll<HTMLElement>('.mysterious-room .mysterious-item')];
     expect(items).toHaveLength(3);
     expect(items.map((item) => item.querySelector('.mysterious-emoji')?.textContent))

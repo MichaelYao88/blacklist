@@ -2734,7 +2734,7 @@ function renderHelp(): string {
     <div class="rules-grid">
       <article class="rule-card">
         <h3>The run</h3>
-        <p>Thirty floors. The loop cycles <b>fight → shop → fight → curse</b>; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 15 is the <b>Miniboss</b>: see the intro, draft <b>1 curse</b>, then beat two words to gain a slot and a full heal, then choose one reward. Floor 30 is the last shop. Floor 31 is the <b>Floor Boss</b>: beat three words, then take the final three curse drafts on floors 31–33. Floor 34 is the <b>Mysterious Room</b>: claim victory. The counter stays at /30, so the end of a run reads <b>34/30</b>.</p>
+        <p>Twenty-four floors. The loop cycles <b>fight → shop → fight → curse</b>; fights, shops and curses each count as a floor, while events happen between floors and do not. Floor 15 is the <b>Miniboss</b>: see the intro, draft <b>1 curse</b>, then beat two words to gain a slot and a full heal, then choose one reward. Floor 22 is the last shop. Floor 23 shows the <b>Floor Boss</b> card, then the final three curse drafts, then the fight. Floor 24 is the <b>Mysterious Room</b>: claim victory. The counter stays at /24.</p>
       </article>
       <article class="rule-card">
         <h3>Damage</h3>
@@ -3266,8 +3266,8 @@ const RAIL_NODE_POINTS = [
 ];
 
 function renderLevelBadge(view: RunView): string {
-  // The counter always reads x/30. The finale deliberately runs past it, so a
-  // finished run shows 34/30; use the real highest node only for map bounds.
+  // The counter always reads x/24. The finale stays on floor 23 and the
+  // Mysterious Room ends on 24, so a finished run reads 24/24.
   const highestLevel = view.nodes.reduce((max, node) => Math.max(max, node.level ?? 0), view.level);
   const slots = [3, 2, 1, 0, -1].map((offset) => {
     const level = view.level + offset;
@@ -4381,7 +4381,7 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     <p class="kicker">RUN OVER</p>
     <h1>${victory ? 'THE LIST IS YOURS' : 'THE LIST CLOSES'}</h1>
     <p class="tagline">${victory
-      ? 'Thirty floors. Every curse. The words you gave up are the ones that carried you.'
+      ? 'Twenty-four floors. Every curse. The words you gave up are the ones that carried you.'
       : 'The word that ended you is written below. It will not be so kind next time.'}</p>
     ${ascNote ? `<p class="ascension-result">${ascNote}</p>` : ''}
     ${simpleWordsAsk}
