@@ -6185,3 +6185,21 @@ button {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* -- letter ledger in the left rail -------------------------------------- */
+
+.letter-ledger .revealed:first-child,
+.letter-ledger .purged:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 860px) {
+  .letter-ledger {
+    grid-column: 1;
+    grid-row: auto;
+    order: 4;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+}

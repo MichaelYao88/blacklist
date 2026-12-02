@@ -3663,18 +3663,25 @@ function renderSidePanel(view: RunView): string {
       <div class="panel-head"><span class="panel-kicker">BLACKLIST</span><span class="count">${view.blacklist.length}</span></div>
       <ol class="blacklist" data-scroll-key="blacklist">${blacklist}</ol>
     </section>` : ''}
-    ${(view.collectedReveals.length || view.revealed.length || view.purged.length) ? `<section>
-      ${view.collectedReveals.length ? `<div class="revealed collected">
-        <span class="panel-kicker">COLLECTED LETTERS</span>
-        <div>${view.collectedReveals.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="Permanently revealed for the rest of the run">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div>
-      </div>` : ''}
-      ${view.revealed.length ? `<div class="revealed">
+    ${view.revealed.length ? `<section>
+      <div class="revealed">
         <span class="panel-kicker">${view.phase.kind === 'round' || view.phase.kind === 'summary' ? 'REVEALED THIS PUZZLE' : 'REVEALED'}</span>
         <div>${view.revealed.map(({ letter, status }) => `<span class="reveal-chip ${status}"><b>${escapeHtml(letter.toUpperCase())}</b><em>${status === 'present' ? 'IN WORD' : 'RULED OUT'}</em></span>`).join('')}</div>
-      </div>` : ''}
-      ${view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : ''}
+      </div>
     </section>` : ''}
   </aside>`;
+}
+
+function renderLetterLedger(view: RunView): string {
+  if (!view.collectedReveals.length && !view.purged.length) return '';
+  return `
+  <section class="panel letter-ledger">
+    ${view.collectedReveals.length ? `<div class="revealed collected">
+      <span class="panel-kicker">COLLECTED LETTERS</span>
+      <div>${view.collectedReveals.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="Permanently revealed for the rest of the run">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div>
+    </div>` : ''}
+    ${view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : ''}
+  </section>`;
 }
 
 function slotLabel(slots: number): string {
@@ -4620,6 +4627,7 @@ function renderRun(view: RunView): string {
                 : phase.kind === 'mysteriousRoom'
                   ? `${renderMysteriousRail(view)}${renderItemsPanel(view)}`
                   : `${renderBattleRail(view, bossId)}${renderItemsPanel(view)}`}
+            ${renderLetterLedger(view)}
           </div>
           <section class="center-column">${phasePanel(view)}</section>
           ${renderSidePanel(view)}
