@@ -75,7 +75,7 @@ A 30-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Yellow1** is an 11g uncommon item that autoguesses once per round on your player guess with exactly one yellow and no green; **Green1** is an 11g uncommon item that does the same for exactly one green and no yellow. Neither counts ally or auto-guesses
 - **Second Hand** and **Counterclockwise** (formerly Engine) are 8g items that cross-cast spells on cast at 80%
 - **Last Cast** only reacts to spells you cast manually; autocast spells never trigger it
-- **Genie Summon** is an 8g uncommon item: after your 3rd player guess each round, autocast a free random spell
+- **Genie Summon** is an 8g uncommon item: after 3 total guesses each round, autocast a free random spell
 - **Combustion Engine** is a 10g rare item with a 3x appearance weight: after you autocast a spell, it has a 25% chance to autocast a free random spell. It does not retrigger itself, and autocast chains cap at 10 spells per step
 - **Encore** now costs 7g
 - **Panacea Pouch** (formerly Spellhoarder) is a 9g item: every 3rd spell cast casts Heal

@@ -5353,7 +5353,7 @@ describe('autocast and random-guess batch', () => {
 });
 
 describe('Genie Summon and Combustion Engine', () => {
-  it('Genie Summon autocasts after the third player guess of the round', () => {
+  it('Genie Summon autocasts after the third total guess of the round', () => {
     const { state } = start('genie-summon');
     state.items.push({
       instance: 'i-genie',
@@ -5361,21 +5361,32 @@ describe('Genie Summon and Combustion Engine', () => {
       data: { guesses: 0 },
       equipped: true,
     });
-    state.spells = [{ instance: 's-phone', id: 'phone-friend' }];
-    setAnswer(state, 'crane');
-    state.round!.freeLeft = 0;
-    const first = act(state, { type: 'guess', word: 'slate' });
-    const phone = act(first.state, { type: 'castSpell', instance: 's-phone' });
-    expect(phone.state.items.find((item) => item.id === 'genie-summon')?.data.guesses).toBe(1);
-    const second = act(phone.state, { type: 'guess', word: 'brick' });
-    const third = act(second.state, { type: 'guess', word: 'vamps' });
-    expect(first.events.some((event) => event.type === 'spellCast' && event.auto)).toBe(false);
-    expect(phone.events.some((event) => event.type === 'spellCast' && event.auto)).toBe(false);
-    expect(second.events.some((event) => event.type === 'spellCast' && event.auto)).toBe(false);
-    expect(third.events.some((event) => event.type === 'spellCast' && event.auto)).toBe(true);
-    expect(third.state.items.find((item) => item.id === 'genie-summon')?.data.guesses).toBe(3);
+    state.spells = [];
+    state.permanentRoundStartWord = 'eieio';
+    const started = nextRound(state);
+    const genie = (): number => started.state.items.find(
+      (item) => item.id === 'genie-summon',
+    )!.data.guesses;
+    expect(genie()).toBe(1);
+    expect(started.events.some((event) => event.type === 'spellCast' && event.auto))
+      .toBe(false);
+
+    setAnswer(started.state, 'crane');
+    started.state.round!.freeLeft = 0;
+    const second = act(started.state, { type: 'guess', word: 'slate' });
+    expect(second.events.some((event) => event.type === 'spellCast' && event.auto))
+      .toBe(false);
+    expect(second.state.items.find((item) => item.id === 'genie-summon')?.data.guesses)
+      .toBe(2);
+
+    const third = act(second.state, { type: 'guess', word: 'trade' });
+    expect(third.events.some((event) => event.type === 'spellCast' && event.auto))
+      .toBe(true);
+    expect(third.state.items.find((item) => item.id === 'genie-summon')?.data.guesses)
+      .toBe(3);
     expect(ITEM_BY_ID.get('genie-summon')?.price).toBe(8);
     expect(ITEM_BY_ID.get('genie-summon')?.rarity).toBe('uncommon');
+    expect(ITEM_BY_ID.get('genie-summon')?.description).toContain('3 total guesses');
   });
 
   it('caps a round-start autocast chain', () => {

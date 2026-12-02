@@ -971,15 +971,14 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'genie-summon',
     name: 'Genie Summon',
-    description: 'After your 3rd player guess each round: autocast a free random spell.',
+    description: 'After 3 total guesses each round: autocast a free random spell.',
     price: 8,
     kind: 'gear',
     rarity: 'uncommon',
     initial: { guesses: 0 },
     on: {
       onRoundStart: () => [{ type: 'setItemData', stat: 'guesses', value: 0 }],
-      onGuessScored: (ctx, p) => {
-        if (p.guess.by !== 'player') return [];
+      onGuessScored: (ctx) => {
         const next = ctx.self.data.guesses + 1;
         return [
           { type: 'grow', stat: 'guesses', by: 1 },
