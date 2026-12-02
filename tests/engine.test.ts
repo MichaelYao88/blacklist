@@ -2996,7 +2996,7 @@ describe('latest balance pass', () => {
     expect(FOOD_BY_ID.get('packed-lunch')).toBeUndefined();
     expect(ITEM_BY_ID.get('bookend')?.price).toBe(7);
     expect(ITEM_BY_ID.get('bookend')?.description).toContain('+2 gold');
-    expect(FOOD_BY_ID.get('gg-gum')?.price).toBe(16);
+    expect(FOOD_BY_ID.get('gg-gum')?.price).toBe(12);
     expect(ITEM_BY_ID.get('overachiever')).toBeUndefined();
     expect(ITEM_BY_ID.get('miser')).toBeUndefined();
     expect(FOOD_BY_ID.get('old-mcdonald')).toBeDefined();
@@ -4294,7 +4294,7 @@ describe('spells and foods', () => {
     const aSteak = FOOD_BY_ID.get('a-steak');
     expect(aSteak?.rarity).toBe('rare');
     expect(aSteak?.shopRarity).toBeUndefined();
-    expect(aSteak?.price).toBe(13);
+    expect(aSteak?.price).toBe(17);
     expect(aSteak?.effects).toContainEqual({ type: 'revealLetter', letter: 'a' });
 
     for (const food of FOODS) {
