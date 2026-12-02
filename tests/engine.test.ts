@@ -6863,14 +6863,21 @@ describe('phoenix egg and random guesses', () => {
   });
 
   it('turns off the Simple Words exception list for the Curseblade and Purgamist', () => {
-    const cases = [
-      ['shotcaller', 'simple-shotcaller-6'],
-      ['purgamist', 'simple-purgamist-0'],
-    ] as const;
-    for (const [character, seed] of cases) {
-      const { state } = game.newRun({ seed, character, simpleWords: true });
-      expect(state.simpleWords).toBe(true);
-      expect(CONTENT.simpleExcluded.has(state.round?.answer ?? ''), character).toBe(true);
+    for (const character of ['shotcaller', 'purgamist']) {
+      let foundExcluded = false;
+      for (let index = 0; index < 200; index++) {
+        const { state } = game.newRun({
+          seed: `simple-${character}-${index}`,
+          character,
+          simpleWords: true,
+        });
+        expect(state.simpleWords).toBe(true);
+        if (CONTENT.simpleExcluded.has(state.round?.answer ?? '')) {
+          foundExcluded = true;
+          break;
+        }
+      }
+      expect(foundExcluded, character).toBe(true);
     }
   });
 
