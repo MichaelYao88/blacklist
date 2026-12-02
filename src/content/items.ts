@@ -1764,7 +1764,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'clean-slate',
     name: 'Clean Slate',
-    description: 'Once per round: a guess sharing no letters with the previous guess: +1 max HP or +1 max armor at random.',
+    description: 'Once per round: a guess sharing no letters with the previous guess: +1 max HP or +1 max armor.',
     price: 9,
     kind: 'gear',
     initial: { used: 0 },

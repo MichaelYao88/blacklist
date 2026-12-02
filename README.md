@@ -147,7 +147,7 @@ A 30-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Iron Ration** is a 12g rare food: +2 max armor. **One Bo Hue** is a 4g uncommon food; **Plating** is uncommon and learns whether P, L, A, T and E are in the word for the next two rounds; **Taco Pizza Party** is rare
 - **Gravy** is a 5g food: learns whether G, R, A, V and Y are in the word for the next two rounds, with a 5% chance to remove a random curse
 - **Golden Carrot** is a 14g rare food: vision curse trigger chances drop from 50% to 30% and from 80% to 60%. No slot
-- **Clean Slate** gives +1 max HP or +1 max armor at random when its condition triggers, once per round
+- **Clean Slate** gives +1 max HP or +1 max armor when its condition triggers, once per round
 - **Double Dip** is Kase's new name; it keeps the +1 max armor and queued-answer effect
 - **The Naked Curse** is a level-20+ curse that removes all max armor; curse drafts offer two choices
 - Blacklisted words are never chosen as round targets; if a late run runs out of legal targets, the List releases one
