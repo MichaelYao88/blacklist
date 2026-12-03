@@ -42,7 +42,7 @@ import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
 import { chooseCursebladeWord } from './curseblade';
-import { ASCENSION_MAX, ascensionExtraCurseCounts } from './ascension';
+import { ASCENSION_MAX } from './ascension';
 import { itemHasTag, itemTags } from './itemTags';
 
 const VERSION = 6;
@@ -2095,25 +2095,29 @@ export function createCore(content: Content): Core {
     const remaining = clock === null ? null : Math.max(30_000, clock + state.bonusTimeMs);
     const timerStart = remaining;
 
-    // Encounter damage is 3 plus 1.3 per curse stack, rounded down. Characters
-    // that start with curses subtract 1.3 per starting curse stack. Curses are
-    // the only growth; Heavy Hand still multiplies the total.
-    const curseTotal = state.curses.reduce((sum, entry) => sum + entry.stacks, 0);
+    // Encounter damage is 3 plus 1.3 per non-starting curse stack, rounded
+    // down. Starting curses never add curse damage; instead each starting
+    // stack subtracts 1 from the final base damage. Heavy Hand still
+    // multiplies the curse growth.
+    const startingCurseStacks = state.curses.reduce(
+      (sum, entry) => sum + (entry.startingStacks ?? 0),
+      0,
+    );
+    const curseTotal = state.curses.reduce(
+      (sum, entry) => sum + Math.max(0, entry.stacks - (entry.startingStacks ?? 0)),
+      0,
+    );
     const curseDamage = Math.floor((curseTotal * 13) / 10);
-    const character = content.characters.find((entry) => entry.id === state.character);
-    const startingCursePenalty = (character?.curses.length ?? 0) * 13 / 10;
     const normalBaseDamage = Math.max(
       0,
-      Math.round(
-        (3 + curseDamage - startingCursePenalty) * damageMultiplier(state)
-          + state.bonusBaseDamage,
-      ),
+      Math.round((3 + curseDamage) * damageMultiplier(state) + state.bonusBaseDamage)
+        - startingCurseStacks,
     );
     const baseDamage = normalBaseDamage + (boss?.damageBonus ?? 0);
     const baseParts = {
       flat: 3,
       curses: curseDamage,
-      startingPenalty: startingCursePenalty,
+      startingPenalty: startingCurseStacks,
       heavyHand: damageMultiplier(state),
       permanent: state.bonusBaseDamage,
       boss: boss?.damageBonus ?? 0,
@@ -4027,7 +4031,7 @@ export function createCore(content: Content): Core {
     return dropped;
   }
 
-  function applyCurse(rt: Runtime, id: CurseId, silent = false): void {
+  function applyCurse(rt: Runtime, id: CurseId, silent = false, starting = false): void {
     const state = rt.state;
     const def = curseById.get(id);
     if (!def) return;
@@ -4039,6 +4043,9 @@ export function createCore(content: Content): Core {
       state.curses.push(entry);
     }
     entry.stacks++;
+    if (starting) {
+      entry.startingStacks = (entry.startingStacks ?? 0) + 1;
+    }
     if (def.maxHpMult) {
       const before = state.maxHp;
       state.maxHp = Math.max(1, Math.floor(state.maxHp * def.maxHpMult));
@@ -4093,7 +4100,7 @@ export function createCore(content: Content): Core {
         state.upgradedCommonCurses.push(id);
       }
     }
-    applyCurse(rt, curseId);
+    applyCurse(rt, curseId, false, draft.starting === true);
     draft.chosen = curseId;
     if (draft.returnToHappening) {
       state.curse = undefined;
@@ -4131,6 +4138,9 @@ export function createCore(content: Content): Core {
     if (index < 0) return false;
     const entry = state.curses[index];
     const def = curseById.get(curseId);
+    if ((entry.startingStacks ?? 0) > 0 && entry.stacks <= (entry.startingStacks ?? 0)) {
+      entry.startingStacks = Math.max(0, (entry.startingStacks ?? 0) - 1);
+    }
     entry.stacks--;
     if (def?.slotDelta) {
       state.slots = Math.max(0, state.slots - def.slotDelta);
@@ -4840,7 +4850,6 @@ export function createCore(content: Content): Core {
     // Every fight, shop and curse is its own floor. Events are inserted after
     // fights but share the fight's floor number, so they do not advance it.
     const pattern: Array<'round' | 'shop' | 'curse'> = ['round', 'shop', 'round', 'curse'];
-    const extraCurses = ascensionExtraCurseCounts(state.ascension);
     for (let level = 1; level < BOSS_PREVIEW_LEVEL; level++) {
       const kind = pattern[(level - 1) % pattern.length];
       if (kind === 'round') {
@@ -4859,11 +4868,6 @@ export function createCore(content: Content): Core {
       } else {
         nodes.push({ kind, level });
       }
-      // Ascension adds more drafts to the same curse floors.
-      const extra = extraCurses.get(level) ?? 0;
-      for (let draft = 0; draft < extra; draft++) {
-        nodes.push({ kind: 'curse', level });
-      }
     }
 
     // Floor 23 is the finale. It opens with the Floor Boss card, then takes
@@ -4876,7 +4880,7 @@ export function createCore(content: Content): Core {
       boss: 'floor-boss',
       bossPreview: true,
     });
-    const finalCurseCount = 2 + (extraCurses.get(BOSS_PREVIEW_LEVEL) ?? 0);
+    const finalCurseCount = 2;
     for (let draft = 0; draft < finalCurseCount; draft++) {
       nodes.push({
         kind: 'curse',
@@ -4901,7 +4905,7 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed; bonusGold?: number }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
@@ -4940,7 +4944,7 @@ export function createCore(content: Content): Core {
       maxHp,
       armor: startArmor,
       maxArmor: startArmor,
-      gold: character.startingGold ?? 12,
+      gold: (character.startingGold ?? 12) + Math.max(0, Math.floor(opts.bonusGold ?? 0)),
       goldSpent: 0,
       slots: STARTING_ITEM_SLOTS + (character.bonusSlots ?? 0),
       bonusTimeMs: 0,
@@ -4968,7 +4972,7 @@ export function createCore(content: Content): Core {
       curses: [],
       seenCurses: [],
       upgradedCommonCurses: [],
-      pendingStartingCurses: 0,
+      pendingStartingCurses: ascension,
       bossCursesLeft: 0,
       pendingCurseRemoval: 0,
       shopWildcardBonus: 0,
@@ -5008,7 +5012,7 @@ export function createCore(content: Content): Core {
     }
     if (spellById.has('omen')) addSpell(rt, 'omen');
     for (const item of character.items) addItem(rt, item);
-    for (const curse of character.curses) applyCurse(rt, curse, true);
+    for (const curse of character.curses) applyCurse(rt, curse, true, true);
     for (const foodId of character.startingFoods ?? []) {
       const food = foodById.get(foodId);
       if (!food) continue;
@@ -5101,6 +5105,19 @@ export function createCore(content: Content): Core {
         .filter((id) => curseById.has(id));
       for (const curse of state.curses) {
         if (!state.seenCurses.includes(curse.id)) state.seenCurses.push(curse.id);
+      }
+      const characterDef = content.characters.find((entry) => entry.id === state.character);
+      for (const curse of state.curses) {
+        if (curse.startingStacks === undefined) {
+          curse.startingStacks = characterDef?.curses.includes(curse.id)
+            ? Math.min(1, curse.stacks)
+            : 0;
+        } else {
+          curse.startingStacks = Math.max(
+            0,
+            Math.min(curse.stacks, Math.floor(Number(curse.startingStacks)) || 0),
+          );
+        }
       }
       if (!Array.isArray(state.upgradedCommonCurses)) state.upgradedCommonCurses = [];
       state.upgradedCommonCurses = state.upgradedCommonCurses.filter(

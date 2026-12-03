@@ -153,7 +153,7 @@ describe('cursed run setup', () => {
     expect(shotcaller.armor).toBe(1);
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
-    expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1 }]);
+    expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1, startingStacks: 1 }]);
     expect(shotcaller.purged).toEqual(['s', 'd']);
     expect(shotcaller.round?.answer).not.toContain('s');
     expect(shotcaller.round?.answer).not.toContain('d');
@@ -208,7 +208,7 @@ describe('cursed run setup', () => {
     expect(farmer.items.some((item) => item.id === 'beets' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'chard' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'early-bird' && item.equipped)).toBe(true);
-    expect(farmer.curses).toEqual([{ id: 'clumsy', stacks: 1 }]);
+    expect(farmer.curses).toEqual([{ id: 'clumsy', stacks: 1, startingStacks: 1 }]);
 
     const emptyArmor = game.newRun({ seed: 'preset-empty-armor', character: 'empty-armor' }).state;
     expect(emptyArmor.character).toBe('empty-armor');
@@ -241,7 +241,7 @@ describe('cursed run setup', () => {
     expect(phoenix.gold).toBe(10);
     expect(phoenix.items.some((item) => item.id === 'firebreak' && item.equipped)).toBe(true);
     expect(phoenix.items.some((item) => item.id === 'phoenix-ashes' && item.equipped)).toBe(true);
-    expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1 }]);
+    expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1, startingStacks: 1 }]);
   });
 
   it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {
@@ -287,60 +287,53 @@ describe('cursed run setup', () => {
     }
   });
 
-  it('adds Ascension curse drafts on later floors and caps at 20', () => {
-    const curseCount = (seed: string, ascension: number, level: number): number => {
-      const { state } = start(seed, ascension);
-      return state.nodes.filter((node) => node.kind === 'curse' && node.level === level).length;
-    };
-    const base4 = curseCount('asc-base-4', 0, 4);
-    const base8 = curseCount('asc-base-8', 0, 8);
-    const base12 = curseCount('asc-base-12', 0, 12);
+  it('drafts all Ascension curses before floor 1 and caps at 20', () => {
+    const baseCurses = start('asc-base-total').state.nodes
+      .filter((node) => node.kind === 'curse').length;
 
     const one = start('asc1', 1);
-    expect(one.state.phase).toBe('round');
-    expect(one.state.pendingStartingCurses).toBe(0);
-    expect(curseCount('asc1', 1, 4)).toBe(base4 + 1);
-    expect(curseCount('asc1', 1, 8)).toBe(base8);
+    expect(one.state.phase).toBe('curse');
+    expect(one.state.pendingStartingCurses).toBe(1);
+    expect(one.state.nodes.filter((node) => node.kind === 'curse').length)
+      .toBe(baseCurses);
 
-    expect(curseCount('asc2', 2, 4)).toBe(base4 + 1);
-    expect(curseCount('asc2', 2, 8)).toBe(base8 + 1);
-    expect(curseCount('asc2', 2, 12)).toBe(base12);
+    const two = start('asc2', 2);
+    expect(two.state.phase).toBe('curse');
+    expect(two.state.pendingStartingCurses).toBe(2);
 
-    expect(curseCount('asc3', 3, 4)).toBe(base4 + 1);
-    expect(curseCount('asc3', 3, 8)).toBe(base8 + 1);
-    expect(curseCount('asc3', 3, 12)).toBe(base12 + 1);
-
-    const baseCurses = start('asc-base-total', 0).state.nodes
-      .filter((node) => node.kind === 'curse').length;
     const twenty = start('asc20', 20);
     expect(twenty.state.ascension).toBe(20);
-    expect(twenty.state.pendingStartingCurses).toBe(0);
+    expect(twenty.state.phase).toBe('curse');
+    expect(twenty.state.pendingStartingCurses).toBe(20);
     expect(twenty.state.nodes.filter((node) => node.kind === 'curse').length)
-      .toBe(baseCurses + 20);
+      .toBe(baseCurses);
 
     const clamped = start('asc21', 21);
     expect(clamped.state.ascension).toBe(20);
+    expect(clamped.state.pendingStartingCurses).toBe(20);
   });
 });
 
 describe('curse drafting', () => {
-  it('opens an extra Ascension curse draft at level 4', () => {
-    const { state } = start('ascension-level-four', 1);
-    const firstCurse = state.nodes.findIndex(
-      (node) => node.kind === 'curse' && node.level === 4,
-    );
-    state.nodeIndex = firstCurse - 1;
-    state.phase = 'shop';
-    state.shop = shopState();
+  it('opens Ascension curse drafts before the run starts', () => {
+    const { state } = start('ascension-start', 2);
+    expect(state.phase).toBe('curse');
+    expect(state.pendingStartingCurses).toBe(2);
 
-    const draft = act(state, { type: 'continue' });
-    expect(draft.state.phase).toBe('curse');
-    const phase = game.view(draft.state).phase;
-    if (phase.kind !== 'curse') throw new Error('expected curse phase');
-    const chosen = act(draft.state, { type: 'chooseCurse', curseId: phase.options[0] });
-    expect(chosen.state.curses).toHaveLength(1);
-    // The extra Ascension draft sits on the same floor, right after the normal one.
-    expect(chosen.state.phase).toBe('curse');
+    const firstPhase = game.view(state).phase;
+    if (firstPhase.kind !== 'curse') throw new Error('expected curse phase');
+    const first = act(state, { type: 'chooseCurse', curseId: firstPhase.options[0] });
+    expect(first.state.pendingStartingCurses).toBe(1);
+    expect(first.state.phase).toBe('curse');
+    expect(first.state.curses[0]?.startingStacks).toBe(1);
+
+    const secondPhase = game.view(first.state).phase;
+    if (secondPhase.kind !== 'curse') throw new Error('expected curse phase');
+    const second = act(first.state, { type: 'chooseCurse', curseId: secondPhase.options[0] });
+    expect(second.state.pendingStartingCurses).toBe(0);
+    expect(second.state.phase).toBe('round');
+    expect(second.state.curses.reduce((sum, curse) => sum + (curse.startingStacks ?? 0), 0))
+      .toBe(2);
   });
 
   it('offers two curses on a curse node and applies the chosen one', () => {
@@ -729,12 +722,12 @@ describe('damage and curses', () => {
     expect(normal.state.hp).toBe(12); // later unarmored hits are normal
   });
 
-  it('offsets base damage by 1.3 per starting curse stack', () => {
+  it('treats starting curses as flat damage relief, not curse growth', () => {
     const pathfinder = game.newRun({ seed: 'starting-curse-damage', character: 'pathfinder' }).state;
-    expect(pathfinder.round?.baseDamage).toBe(3); // 3 + 1 - 1.3 -> 3 after rounding
+    expect(pathfinder.round?.baseDamage).toBe(2); // 3 - 1 starting curse
 
     const werewolf = game.newRun({ seed: 'starting-curse-damage-wolf', character: 'werewolf' }).state;
-    expect(werewolf.round?.baseDamage).toBe(2); // 3 + 2 - 2.6 -> 2 after rounding
+    expect(werewolf.round?.baseDamage).toBe(1); // 3 - 2 starting curses
   });
 
   it('adds Turtle Shell and Pain au Chocolat', () => {

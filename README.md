@@ -25,7 +25,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Second Wind** is a retired rare curse: after you solve a word, a second word appears with one free guess. It no longer appears in new curse drafts
 - Each word in a **Second Wind** or boss gauntlet counts as its own solve for solve-triggered items, solve gold and run stats
 - The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20
-- Base encounter damage is **3 + 1.3 per curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; characters that start with curses subtract **1.3 per starting curse stack**, and Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
+- Base encounter damage is **3 + 1.3 per non-starting curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; **starting curses never add curse damage** and instead subtract **1** from the final base damage per starting stack, while Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
 - A round is solved automatically on its **20th guess**, including autoguesses; the 20th guess cannot deal damage
 - Vision curses are usually rare. **Take the L** is common, while **Hard R**, **Without the D**, and **IP Theft** are uncommon; the first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
 - The blacklist is disabled and hidden until **The List** curse is taken; The List is a single curse, never stacks, and arrives stocked with the first guess from every earlier round
@@ -35,7 +35,8 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Time Freeze** gives a free, unobscured guess that does not count towards solve-count items (Hat Trick, Bloom, Growth Spurt, etc.); the clock stays frozen until your next own guess, and autoguesses or friend guesses do not end it; Time Freeze and Immunity lock until your next guess
 - Within-X solve items count **player guesses only**; solve gold is a random 4-8, independent of guess count and auto-guesses
 - Curse Collector, Curse Bulwark and Reliquary trigger on gaining a curse ("Whenever you gain a curse: Gain …"). Curse Collector grants +6 max HP and heals 6
-- Ascension A1-A20 add extra curse drafts during the run: A1 adds one at level 4, A2 adds one at level 4 and level 8, and higher levels add more along the way
+- Ascension A1-A20 add extra curse drafts **before floor 1**: A1 drafts one, A2 drafts two, and A20 drafts twenty. These count as starting curses for damage
+- Reach **floor 8** in a completed run (defeat or victory) to bank **+7 gold** for the next run. The run-over screen shows the pop-up; abandoning a run forfeits it
 - **Simple Words** hides 600+ rare, irregular and loanword answers from both normal and boss answer pools; every word is still accepted as a guess. It stays hidden until your first death before level 8, then appears as a title-screen toggle (default off) and as a post-loss offer. The offer only appears on deaths before level 8, at most once every 20 runs. Your very first run starts with it quietly on and switches it off after you beat the Miniboss. **The Curseblade and Purgamist cannot start a run with Simple Words on**; their answer pools ignore the exception list if an older save already has it enabled
 - Shops with rerolls that start at 1g and double in price: three items, two foods and one wildcard; the wildcard is always food or a spell, never an item, and one random offer is always 50% off. When your item slots are full, one item offer is replaced by food. **Shop Upgrade** permanently adds two more wildcards: one item/food/spell and one item/food
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
@@ -269,7 +270,7 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 | Clock curse | first stack 5:00, each later stack -40%, floor 0:30 |
 | Miniboss | floor 15, 2 words, 1 curse draft, +5 base damage |
 | Floor Boss | boss card on floor 23, final curse drafts and fight on floor 23; floor 22 is the last shop; shared clock if active |
-| Base damage | `3 + floor(1.3 × total curse stacks) − (1.3 × starting curse stacks) + floor(gold spent / 60)`, then Heavy Hand and other modifiers apply |
+| Base damage | `3 + floor(1.3 × non-starting curse stacks) − starting curse stacks + floor(gold spent / 60)`, then Heavy Hand and other modifiers apply |
 | Paid guess damage | curse-scaled base; after the fifth guess in each puzzle each later wrong guess increases the multiplier (`×2, ×3, ×4...`), counting autoguesses |
 | Boss damage | Miniboss +5 base, Floor Boss +10 base, plus curses |
 | Timeout | ends the run immediately; armor, immunity and boss mechanics cannot prevent it |
@@ -282,13 +283,13 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 
 ### Ascension
 
-Ascension adds extra curse drafts during the run. It does not change stats or add curses before level 1.
+Ascension adds extra curse drafts **before floor 1**. It does not change stats. All of those curses count as starting curses: they do not add curse damage and subtract **1** from the base damage per stack.
 
 | Level | Modifier |
 |---|---|
-| A1 | Draft an extra curse at level 4 |
-| A2 | Draft an extra curse at level 4 and level 8 |
-| A3-A20 | Draft 3-20 extra curses along the way |
+| A1 | Draft 1 extra curse before the run starts |
+| A2 | Draft 2 extra curses before the run starts |
+| A3-A20 | Draft 3-20 extra curses before the run starts |
 
 Beating a run unlocks the next Ascension, up to A20.
 
@@ -345,7 +346,7 @@ Every event carries super properties `site` and `platform`:
 |---|---|---|
 | `game_loaded` | The shell has rendered | `has_save`, `prior_runs` |
 | `run_started` | A new run begins | `run_number`, `run_id`, `character`, `ascension` |
-| `run_ended` | The run is won or lost | `result` (`won` or `lost`), `ended_by` (`cleared`, `timeout`, or `hp`), `level`, `gauntlet_floors` (40), `duration_ms`, `run_number`, `run_id`, `character`, `ascension` |
+| `run_ended` | The run is won or lost | `result` (`won` or `lost`), `ended_by` (`cleared`, `timeout`, or `hp`), `level`, `gauntlet_floors` (24), `duration_ms`, `run_number`, `run_id`, `character`, `ascension` |
 | `run_resumed` | A saved run continues | `run_number`, `run_id`, `level`, `character`, `ascension` |
 | `run_abandoned` | Abandon, or replace an active run | `reason` (`abandon` or `replaced`), `level`, `run_number`, `run_id`, `character`, `ascension` |
 | `boss_reached` | The miniboss or floor boss starts | `boss`, `level`, `run_number`, `run_id`, `character`, `ascension` |

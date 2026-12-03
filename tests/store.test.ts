@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { dismissCharacterTip, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
+import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -255,6 +255,18 @@ describe('run history store', () => {
     const meta = readMeta();
     expect(meta.simpleWordsUnlocked).toBe(true);
     expect(meta.simpleWordsAskedRun).toBe(2);
+  });
+
+  it('banks one next-run gold bonus and consumes it', () => {
+    expect(readMeta().nextRunGold).toBe(0);
+    grantNextRunGold(7);
+    expect(readMeta().nextRunGold).toBe(7);
+    grantNextRunGold(7);
+    expect(readMeta().nextRunGold).toBe(7);
+
+    expect(consumeNextRunGold()).toBe(7);
+    expect(readMeta().nextRunGold).toBe(0);
+    expect(consumeNextRunGold()).toBe(0);
   });
 
   it('keeps an explicit ascension choice when a higher level unlocks', () => {

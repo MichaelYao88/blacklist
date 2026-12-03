@@ -45,6 +45,8 @@ export interface Meta {
   simpleWordsUnlocked: boolean;
   /** Run number when the defeat prompt last asked about Simple Words (0 = never). */
   simpleWordsAskedRun: number;
+  /** Bonus gold granted to the next run for reaching floor 8. Consumed at start. */
+  nextRunGold: number;
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -94,6 +96,7 @@ const DEFAULT_META: Meta = {
   simpleWords: false,
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
+  nextRunGold: 0,
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -179,6 +182,7 @@ export function readMeta(): Meta {
       simpleWords,
       simpleWordsUnlocked,
       simpleWordsAskedRun,
+      nextRunGold: Math.max(0, Number(parsed.nextRunGold) || 0),
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -343,6 +347,24 @@ export function recordSimpleWordsAsk(): void {
   meta.simpleWordsUnlocked = true;
   meta.simpleWordsAskedRun = Math.max(1, meta.runs);
   writeMeta(meta);
+}
+
+/** Grant a one-run gold bonus, without stacking multiple grants. */
+export function grantNextRunGold(amount: number): void {
+  const meta = readMeta();
+  meta.nextRunGold = Math.max(meta.nextRunGold, Math.max(0, Math.floor(amount) || 0));
+  writeMeta(meta);
+}
+
+/** Take the pending next-run gold bonus and clear it. */
+export function consumeNextRunGold(): number {
+  const meta = readMeta();
+  const amount = Math.max(0, meta.nextRunGold);
+  if (amount > 0) {
+    meta.nextRunGold = 0;
+    writeMeta(meta);
+  }
+  return amount;
 }
 
 export function recordStart(): void {

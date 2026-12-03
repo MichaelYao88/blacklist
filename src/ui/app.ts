@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, dismissCharacterTip, dismissDamageTutorial, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -1262,6 +1262,7 @@ function processEvents(events: GameEvent[]): void {
           .map((item) => item.id) ?? [],
         stats: event.stats,
       });
+      if ((view?.level ?? 0) >= 8) grantNextRunGold(7);
       simpleWordsAskOffered = false;
       if (event.result === 'defeat') {
         const meta = readMeta();
@@ -1398,9 +1399,11 @@ function startNewRun(preferredCharacter?: string): void {
     ? undefined
     : `intro-${character}`;
   const story = storySeedFor(character, intro);
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story);
+  const bonusGold = consumeNextRunGold();
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold);
   music.beginRun();
   recordStart();
+  if (bonusGold > 0) notify(`Head start: +${bonusGold} gold.`, 'good');
   trackRunStarted({
     runNumber: readMeta().runs,
     character,
@@ -2752,7 +2755,7 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Damage</h3>
-        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
+        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. Starting curses never add curse damage; each starting stack instead subtracts <b>1</b> from the base. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
       </article>
       <article class="rule-card">
         <h3>Armor</h3>
@@ -4418,6 +4421,13 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     : !victory && simpleWords
       ? `<p class="simple-words-on">SIMPLE WORDS IS ON FOR YOUR NEXT RUN</p>`
       : '';
+  const nextRunGold = readMeta().nextRunGold;
+  const nextRunGoldPopup = nextRunGold > 0
+    ? `<div class="over-gold-bonus" role="status">
+        <span class="over-answer-label">THE EIGHTH FLOOR REMEMBERS</span>
+        <b>NEXT RUN: +${nextRunGold} GOLD</b>
+      </div>`
+    : '';
   return `
   <div class="over-screen ${victory ? 'victory' : 'defeat'}">
     ${defeatFighter}
@@ -4429,6 +4439,7 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
     ${ascNote ? `<p class="ascension-result">${ascNote}</p>` : ''}
     ${simpleWordsAsk}
     ${reveal}
+    ${nextRunGoldPopup}
     <div class="stats-grid">
       <div><b>${stats.rounds}</b><span>rounds</span></div>
       <div><b>${stats.guesses}</b><span>guesses</span></div>

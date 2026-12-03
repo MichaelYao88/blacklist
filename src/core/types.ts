@@ -284,6 +284,8 @@ export interface CurseDef {
 export interface CurseStack {
   id: CurseId;
   stacks: number;
+  /** Stacks gained before floor 1. These do not add curse damage. */
+  startingStacks?: number;
 }
 
 /** A preset runner with its own starting stats, gear and curses. */
@@ -1109,7 +1111,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed; bonusGold?: number }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;
