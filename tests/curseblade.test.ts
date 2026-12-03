@@ -29,8 +29,21 @@ describe('Curseblade', () => {
     expect(chosen).toBe('plumb');
   });
 
-  it('relaxes to a 4-shared-letter clue when no 2-point clue exists', () => {
+  it('relaxes to a 3-point clue when no 2-point clue exists', () => {
     const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
+    const chosen = chooseCursebladeWord({
+      answers,
+      order: (items) => Array.from(items),
+      valid: new Set(answers),
+      answer: 'crane',
+      excluded: new Set(),
+      pick: (items) => items[0],
+    });
+    expect(chosen).toBe('brick');
+  });
+
+  it('relaxes to a 4-point clue when no 3-point clue exists', () => {
+    const answers = ['crane', 'slate', 'plumb', 'trace'];
     const chosen = chooseCursebladeWord({
       answers,
       order: (items) => Array.from(items),

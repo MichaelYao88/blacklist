@@ -15,8 +15,8 @@ const WORD_LENGTH = 5;
 const POWERS = [1, 3, 9, 27, 81] as const;
 /** Green = 2 points, yellow = 1 point. */
 const ACCEPTABLE_SCORE = 2;
-/** If no clue meets the point threshold, accept up to this many shared letters. */
-const RELAXED_SHARED = 4;
+/** Relaxation thresholds after the preferred score. */
+const RELAXED_SCORES = [3, 4] as const;
 /** Bound the expensive uniqueness checks so a bad answer cannot stall a round. */
 const MAX_CHECKS = 300;
 
@@ -182,9 +182,9 @@ function lowestAboveOne(
  * than collecting every clue and picking the absolute farthest.
  *
  * A green is worth 2 points and a yellow is worth 1, so the first pass accepts
- * a unique clue worth 2 points or less. If none exists, it relaxes to a unique
- * clue sharing at most 4 letters. If that also fails, it picks the lowest
- * 2/1/0-score word above one.
+ * a unique clue worth 2 points or less. If none exists, it relaxes to 3 points,
+ * then 4 points. If that also fails, it picks the lowest 2/1/0-score word above
+ * one.
  */
 export function chooseCursebladeWord(options: CursebladeOptions): string | null {
   const { answers, valid, answer, excluded, pick, order } = options;
@@ -195,9 +195,10 @@ export function chooseCursebladeWord(options: CursebladeOptions): string | null 
   const answerOffset = answerPool.length > 0 ? seed % answerPool.length : 0;
   const validOffset = validPool.length > 0 ? seed % validPool.length : 0;
 
-  return findClue(answerPool, answerOffset, answers, answer, excluded, ACCEPTABLE_SCORE, ACCEPTABLE_SCORE)
-    ?? findClue(validPool, validOffset, answers, answer, excluded, ACCEPTABLE_SCORE, ACCEPTABLE_SCORE)
-    ?? findClue(answerPool, answerOffset, answers, answer, excluded, RELAXED_SHARED, Number.POSITIVE_INFINITY)
-    ?? findClue(validPool, validOffset, answers, answer, excluded, RELAXED_SHARED, Number.POSITIVE_INFINITY)
-    ?? lowestAboveOne(validPool, answer, excluded, pick);
+  for (const score of [ACCEPTABLE_SCORE, ...RELAXED_SCORES]) {
+    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score)
+      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score);
+    if (clue) return clue;
+  }
+  return lowestAboveOne(validPool, answer, excluded, pick);
 }
