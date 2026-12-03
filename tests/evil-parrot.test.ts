@@ -82,6 +82,7 @@ describe('Evil Parrot', () => {
 
   it('suggests on the round timer even when no clock is visible', () => {
     const { state } = game.newRun({ seed: 'parrot-timer', character: 'runner' });
+    state.gold = 5;
     state.round!.remainingMs = null;
     state.round!.elapsedMs = 0;
     state.round!.answer = 'crane';
@@ -89,6 +90,8 @@ describe('Evil Parrot', () => {
 
     const ticked = game.step(state, { type: 'tick', dtMs: 2 });
     expect(suggestionOf(ticked.events)).not.toBeNull();
+    expect(ticked.state.gold).toBe(5);
+    expect(parrot(ticked.state)?.data._roundHints).toBe(1);
     expect(ticked.state.round?.remainingMs).toBeNull();
   });
 
@@ -123,6 +126,7 @@ describe('Evil Parrot', () => {
     expect(suggestionOf(ticked.events)).not.toBeNull();
     const item = parrot(ticked.state)!;
     expect(item.data._suggestions).toBe(1);
+    expect(item.data._roundHints).toBe(1);
     expect(game.view(ticked.state).items
       .find((entry) => entry.id === 'evil-parrot')?.sellValue).toBe(7);
 
@@ -165,6 +169,7 @@ describe('Evil Parrot', () => {
       if (suggestionOf(used.events)) {
         suggestions++;
         expect(after.data._suggestions).toBe(1);
+        expect(after.data._roundHints).toBe(1);
         expect(gap).toBeGreaterThanOrEqual(31_000);
         expect(gap).toBeLessThanOrEqual(61_000);
       } else {
@@ -172,6 +177,7 @@ describe('Evil Parrot', () => {
         expect(PARROT_REFUSALS.some((line) => line === sayingOf(used.events)))
           .toBe(true);
         expect(after.data._suggestions).toBe(0);
+        expect(after.data._roundHints ?? 0).toBe(0);
         expect(gap).toBeGreaterThanOrEqual(30_000);
         expect(gap).toBeLessThanOrEqual(60_000);
       }
@@ -188,6 +194,7 @@ describe('Evil Parrot', () => {
     expect(event?.word).toBeTruthy();
     expect(event?.flavor).toBe('stupid-cracker');
     expect(parrot(used.state)?.data._suggestions).toBe(1);
+    expect(parrot(used.state)?.data._roundHints).toBe(1);
     const gap = (parrot(used.state)?.data.readyAt ?? 0)
       - (used.state.round?.elapsedMs ?? 0);
     expect(gap).toBeGreaterThanOrEqual(31_000);
@@ -217,6 +224,7 @@ describe('Evil Parrot', () => {
     expect(event?.word).toBeTruthy();
     expect(event?.flavor).toBeUndefined();
     expect(parrot(used.state)?.data._suggestions).toBe(1);
+    expect(parrot(used.state)?.data._roundHints).toBe(1);
   });
 
   it('asks for another cracker on the 49% band', () => {
@@ -226,14 +234,16 @@ describe('Evil Parrot', () => {
     expect(PARROT_REFUSALS.some((line) => line === sayingOf(used.events)))
       .toBe(true);
     expect(parrot(used.state)?.data._suggestions).toBe(0);
+    expect(parrot(used.state)?.data._roundHints ?? 0).toBe(0);
     const gap = (parrot(used.state)?.data.readyAt ?? 0)
       - (used.state.round?.elapsedMs ?? 0);
     expect(gap).toBeGreaterThanOrEqual(30_000);
     expect(gap).toBeLessThanOrEqual(60_000);
   });
 
-  it('gives one free word per round and only more when bribed', () => {
-    const { state } = game.newRun({ seed: 'parrot-once', character: 'runner' });
+  it('gives continuous hints and steals 0g, then 1g, then 2g...', () => {
+    const { state } = game.newRun({ seed: 'parrot-continuous', character: 'runner' });
+    state.gold = 5;
     state.round!.remainingMs = null;
     state.round!.elapsedMs = 0;
     state.round!.answer = 'crane';
@@ -242,29 +252,40 @@ describe('Evil Parrot', () => {
 
     const first = game.step(state, { type: 'tick', dtMs: 2 });
     expect(suggestionOf(first.events)).not.toBeNull();
-    expect(parrot(first.state)?.data._freeUsed).toBe(1);
+    expect(first.state.gold).toBe(5);
+    expect(parrot(first.state)?.data._roundHints).toBe(1);
     expect(parrot(first.state)?.data._suggestions).toBe(1);
 
     parrot(first.state)!.data.readyAt = 1;
     const second = game.step(first.state, { type: 'tick', dtMs: 2 });
-    expect(suggestionOf(second.events)).toBeNull();
+    expect(suggestionOf(second.events)).not.toBeNull();
+    expect(second.state.gold).toBe(4);
+    expect(parrot(second.state)?.data._roundHints).toBe(2);
+    expect(second.events.some(
+      (event) => event.type === 'message' && event.text === 'The Evil Parrot swipes 1 gold.',
+    )).toBe(true);
 
-    second.state.gold = 5;
-    second.state.rng = 200;
-    const bribed = game.step(second.state, {
-      type: 'useItem',
-      instance: parrot(second.state)!.instance,
-    });
-    expect(suggestionOf(bribed.events)).not.toBeNull();
-    expect(parrot(bribed.state)?.data._suggestions).toBe(2);
+    parrot(second.state)!.data.readyAt = 1;
+    const third = game.step(second.state, { type: 'tick', dtMs: 2 });
+    expect(suggestionOf(third.events)).not.toBeNull();
+    expect(third.state.gold).toBe(2);
+    expect(parrot(third.state)?.data._roundHints).toBe(3);
+
+    parrot(third.state)!.data.readyAt = 1;
+    const fourth = game.step(third.state, { type: 'tick', dtMs: 2 });
+    expect(suggestionOf(fourth.events)).toBeNull();
+    expect(fourth.state.gold).toBe(2);
+    expect(sayingOf(fourth.events)).toContain('3 gold');
+    expect((parrot(fourth.state)?.data.readyAt ?? 0))
+      .toBeGreaterThan(fourth.state.round?.elapsedMs ?? 0);
   });
 
-  it('restores the free word at the start of the next round', () => {
+  it('restores the free hint at the start of the next round', () => {
     const { state } = game.newRun({ seed: 'parrot-next-round', character: 'runner' });
-    parrot(state)!.data._freeUsed = 1;
+    parrot(state)!.data._roundHints = 2;
 
     const next = nextRound(state);
-    expect(parrot(next.state)?.data._freeUsed).toBe(0);
+    expect(parrot(next.state)?.data._roundHints).toBe(0);
     const gap = (parrot(next.state)?.data.readyAt ?? 0)
       - (next.state.round?.elapsedMs ?? 0);
     expect(gap).toBeGreaterThanOrEqual(30_000);

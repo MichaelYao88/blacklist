@@ -2,44 +2,44 @@ import { describe, expect, it } from 'vitest';
 import { game } from '../src/game';
 import type { RunState } from '../src/core/types';
 
-function idleState(character: string, seed: string): RunState {
+function hintState(character: string, seed: string): RunState {
   const { state } = game.newRun({ seed, character });
   state.gold = 10;
   state.round!.remainingMs = null;
-  state.round!.parrotIdleMs = 194_000;
+  state.round!.elapsedMs = 0;
+  state.round!.answer = 'crane';
+  const item = state.items.find((entry) => entry.id === 'evil-parrot');
+  if (!item) throw new Error('expected a parrot');
+  item.data.readyAt = 1;
   return state;
 }
 
-function swipes(events: Array<{ type: string; text?: string }>): string[] {
-  return events
-    .filter((event) => event.type === 'message' && event.text?.includes('swipes'))
-    .map((event) => event.text ?? '');
+function suggestion(events: Array<{ type: string; word?: string }>): string | null {
+  return events.find((event) => event.type === 'parrotSuggestion')?.word ?? null;
 }
 
-describe('Evil Parrot idle theft is Soldier-only', () => {
-  it('still steals for the Soldier', () => {
-    const state = idleState('runner', 'steal-soldier');
-    const ticked = game.step(state, { type: 'tick', dtMs: 1_000 });
-    expect(ticked.state.gold).toBe(6);
-    expect(swipes(ticked.events)).toEqual(['The Evil Parrot swipes 4 gold.']);
-    expect(ticked.state.round?.parrotIdleMs).toBe(0);
-  });
+describe('Evil Parrot hint costs apply to every owner', () => {
+  for (const character of ['runner', 'gourmand']) {
+    it(`gives ${character} a free first hint`, () => {
+      const state = hintState(character, `parrot-hint-${character}`);
+      const ticked = game.step(state, { type: 'tick', dtMs: 2 });
+      expect(suggestion(ticked.events)).not.toBeNull();
+      expect(ticked.state.gold).toBe(10);
+    });
+  }
 
-  it('never steals for the Gourmand even while they own a parrot', () => {
-    const state = idleState('gourmand', 'steal-gourmand');
-    expect(state.items.some((item) => item.id === 'evil-parrot')).toBe(true);
-    const ticked = game.step(state, { type: 'tick', dtMs: 1_000 });
-    expect(ticked.state.gold).toBe(10);
-    expect(swipes(ticked.events)).toHaveLength(0);
-    expect(ticked.state.round?.parrotIdleMs).toBe(194_000);
-  });
+  it('charges the Gourmand the same escalating gold', () => {
+    const state = hintState('gourmand', 'parrot-hint-gourmand-cost');
+    const first = game.step(state, { type: 'tick', dtMs: 2 });
+    expect(first.state.gold).toBe(10);
 
-  it('does not steal for any other class', () => {
-    for (const character of ['necromancer', 'gourmand', 'farmer', 'werewolf']) {
-      const state = idleState(character, `steal-${character}`);
-      const ticked = game.step(state, { type: 'tick', dtMs: 1_000 });
-      expect(ticked.state.gold, character).toBe(10);
-      expect(swipes(ticked.events), character).toHaveLength(0);
-    }
+    const item = first.state.items.find((entry) => entry.id === 'evil-parrot')!;
+    item.data.readyAt = 1;
+    const second = game.step(first.state, { type: 'tick', dtMs: 2 });
+    expect(suggestion(second.events)).not.toBeNull();
+    expect(second.state.gold).toBe(9);
+    expect(second.events.some(
+      (event) => event.type === 'message' && event.text === 'The Evil Parrot swipes 1 gold.',
+    )).toBe(true);
   });
 });

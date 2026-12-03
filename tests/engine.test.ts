@@ -125,8 +125,8 @@ describe('cursed run setup', () => {
     const { state, events } = start();
     expect(state.phase).toBe('round');
     expect(state.level).toBe(1);
-    expect(state.hp).toBe(15);
-    expect(state.maxHp).toBe(15);
+    expect(state.hp).toBe(18);
+    expect(state.maxHp).toBe(18);
     expect(state.armor).toBe(7);
     expect(state.gold).toBe(12);
     expect(state.slots).toBe(4);
@@ -142,7 +142,7 @@ describe('cursed run setup', () => {
   it('applies preset character starts', () => {
     const soldier = game.newRun({ seed: 'preset-soldier' }).state;
     expect(soldier.character).toBe('runner');
-    expect(soldier.maxHp).toBe(15);
+    expect(soldier.maxHp).toBe(18);
     expect(soldier.maxArmor).toBe(7);
     expect(soldier.gold).toBe(12);
 
@@ -698,10 +698,10 @@ describe('damage and curses', () => {
 
     state.armor = 1;
     const soaked = act(state, { type: 'guess', word: 'slate' });
-    expect(soaked.state.hp).toBe(11); // 1 armor, then 4 HP damage, not reduced
+    expect(soaked.state.hp).toBe(14); // 1 armor, then 4 HP damage, not reduced
 
     const unarmored = act(soaked.state, { type: 'guess', word: 'brick' });
-    expect(unarmored.state.hp).toBe(8); // 5 unarmored damage, reduced by 40% to 3
+    expect(unarmored.state.hp).toBe(11); // 5 unarmored damage, reduced by 40% to 3
   });
 
   it('Pain au Chocolat halves only the first hit armor does not soak', () => {
@@ -718,15 +718,15 @@ describe('damage and curses', () => {
     setAnswer(eaten, 'crane');
     eaten.armor = 1;
     const soaked = act(eaten, { type: 'guess', word: 'slate' });
-    expect(soaked.state.hp).toBe(13); // armor soaked this one, so the charge remains
+    expect(soaked.state.hp).toBe(16); // armor soaked this one, so the charge remains
     expect(soaked.state.unarmoredHalfCharges).toBe(1);
 
     const soft = act(soaked.state, { type: 'guess', word: 'brick' });
-    expect(soft.state.hp).toBe(12); // first unarmored hit is halved
+    expect(soft.state.hp).toBe(15); // first unarmored hit is halved
     expect(soft.state.unarmoredHalfCharges).toBe(0);
 
     const normal = act(soft.state, { type: 'guess', word: 'vamps' });
-    expect(normal.state.hp).toBe(9); // later unarmored hits are normal
+    expect(normal.state.hp).toBe(12); // later unarmored hits are normal
   });
 
   it('offsets base damage by 1.3 per starting curse stack', () => {
@@ -942,7 +942,7 @@ describe('timer curses', () => {
     expect(cast.state.round?.nextFreeUnobscured).toBe(true);
 
     const guess = act(cast.state, { type: 'guess', word: 'tiger' });
-    expect(guess.state.hp).toBe(15);
+    expect(guess.state.hp).toBe(18);
     expect(guess.state.round?.guesses.at(-1)?.free).toBe(true);
     expect(guess.state.round?.nextFreeUnobscured).toBe(false);
     const view = game.view(guess.state).phase;
@@ -1051,7 +1051,7 @@ describe('timer curses', () => {
     current = act(current, { type: 'castSpell', instance: 's-tf2' }).state;
     current = act(current, { type: 'guess', word: 'brick' }).state;
     const solved = act(current, { type: 'guess', word: 'crane' });
-    expect(solved.state.maxHp).toBe(18);
+    expect(solved.state.maxHp).toBe(21);
   });
 
   it('locks Immunity and Time Freeze until the player guesses', () => {
@@ -1340,7 +1340,7 @@ describe('shop curses', () => {
     state.phase = 'happening';
     state.happening = { id: 'redaction', options: [] };
     const rested = act(state, { type: 'choose', optionId: 'rest' });
-    expect(rested.state.maxHp).toBe(16);
+    expect(rested.state.maxHp).toBe(19);
   });
 
   it('The Confessional sells 45/75/100% curse removal at 5/10/15 gold', () => {
@@ -1790,8 +1790,8 @@ describe('curse-triggered items', () => {
     state.curse = { options: ['censor'], starting: false };
     state.phase = 'curse';
     const chosen = act(state, { type: 'chooseCurse', curseId: 'censor' });
-    expect(chosen.state.maxHp).toBe(21);
-    expect(chosen.state.hp).toBe(21);
+    expect(chosen.state.maxHp).toBe(24);
+    expect(chosen.state.hp).toBe(24);
     expect(chosen.state.maxArmor).toBe(9);
     expect(chosen.state.slots).toBe(5);
     expect(chosen.state.spells).toHaveLength(1);
@@ -1867,7 +1867,7 @@ describe('item and food batch', () => {
     const guess = next.state.round?.guesses.find((entry) => entry.word === 'eieio');
     expect(guess).toBeDefined();
     expect(guess?.free).toBe(true);
-    expect(next.state.hp).toBe(15);
+    expect(next.state.hp).toBe(18);
     expect(next.state.nextRoundWord).toBeUndefined();
     const second = nextRound(next.state);
     expect(second.state.round?.guesses.some((entry) => entry.word === 'eieio')).toBe(false);
@@ -1964,12 +1964,12 @@ describe('new item and event batch', () => {
     bloom.state.items.push({ instance: 'i-bloom', id: 'bloom', data: { hp: 5 }, equipped: true });
     setAnswer(bloom.state, 'crane');
     const grown = act(bloom.state, { type: 'guess', word: 'crane' });
-    expect(grown.state.maxHp).toBe(20);
+    expect(grown.state.maxHp).toBe(23);
     expect(grown.state.items.find((item) => item.id === 'bloom')?.data.hp).toBe(6);
     const bloomNext = nextRound(grown.state);
     setAnswer(bloomNext.state, 'crane');
     const grownAgain = act(bloomNext.state, { type: 'guess', word: 'crane' });
-    expect(grownAgain.state.maxHp).toBe(26);
+    expect(grownAgain.state.maxHp).toBe(29);
   });
 
   it('says player guess on items that ignore autoguesses', () => {
@@ -2129,7 +2129,7 @@ describe('new item and event batch', () => {
     state.phase = 'happening';
     state.happening = { id: 'endless-table', options: [] };
     const eaten = act(state, { type: 'choose', optionId: 'eat' });
-    expect(eaten.state.maxHp).toBe(22);
+    expect(eaten.state.maxHp).toBe(25);
   });
 
   it('Pen Club pays a random 1-5 gold', () => {
@@ -2148,13 +2148,13 @@ describe('new item and event batch', () => {
     eater.state.gold = 50;
     eater.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'snack', price: 3 }]);
     const eaten = act(eater.state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.maxHp).toBe(16);
+    expect(eaten.state.maxHp).toBe(19);
 
     const caster = start('gourmand-cast');
     caster.state.items.push({ instance: 'i-gour', id: 'gourmand', data: {}, equipped: true });
     caster.state.spells.push({ instance: 's-omen', id: 'omen' });
     const cast = act(caster.state, { type: 'castSpell', instance: 's-omen' });
-    expect(cast.state.maxHp).toBe(16);
+    expect(cast.state.maxHp).toBe(19);
   });
 
   it('Muffin Tin is a 3g food that grants permanent armor for food eaten this shop', () => {
@@ -2349,16 +2349,16 @@ describe('new item and event batch', () => {
     expect(cast.state.round?.immuneGuesses).toBe(1);
 
     const first = act(cast.state, { type: 'guess', word: 'slate' });
-    expect(first.state.hp).toBe(15);
+    expect(first.state.hp).toBe(18);
     expect(first.state.round?.immuneGuesses).toBe(0);
     expect(first.state.round?.guessImmuneUntilMs).toBe(4_000);
 
     const second = act(first.state, { type: 'guess', word: 'brick' });
-    expect(second.state.hp).toBe(15);
+    expect(second.state.hp).toBe(18);
 
     second.state.round!.elapsedMs = 5_000;
     const third = act(second.state, { type: 'guess', word: 'vamps' });
-    expect(third.state.hp).toBe(12);
+    expect(third.state.hp).toBe(15);
   });
 
   it('applies the tuned content text and values', () => {
@@ -2612,7 +2612,7 @@ describe('latest balance pass', () => {
     state.round!.freeLeft = 0;
     const guess = act(state, { type: 'guess', word: 'slate' });
     expect(guess.state.armor).toBe(3);
-    expect(guess.state.hp).toBe(13);
+    expect(guess.state.hp).toBe(16);
   });
 
   it('uses the normal curse pool for the first draft', () => {
@@ -2702,7 +2702,7 @@ describe('latest balance pass', () => {
     state.gold = 20;
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'leftovers', price: 2 }]);
     const eaten = act(state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.hp).toBe(11);
+    expect(eaten.state.hp).toBe(12);
   });
 
   it('removes Shortcut', () => {
@@ -2721,7 +2721,7 @@ describe('latest balance pass', () => {
     expect(cast.state.round?.guesses.filter((guess) => guess.by === 'friend').length)
       .toBeGreaterThanOrEqual(1);
     const solved = act(cast.state, { type: 'guess', word: 'crane' });
-    expect(solved.state.maxHp).toBe(18); // one player guess, despite multiple friend guesses
+    expect(solved.state.maxHp).toBe(21); // one player guess, despite multiple friend guesses
   });
 
   it('Bookend pays 2 gold for matching first and last letters', () => {
@@ -3000,7 +3000,7 @@ describe('latest balance pass', () => {
     state.gold = 10;
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'die-coke', price: 1 }]);
     const eaten = act(state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.hp).toBe(15);
+    expect(eaten.state.hp).toBe(18);
     expect(eaten.state.gold).toBeGreaterThanOrEqual(10);
     expect(eaten.state.gold).toBeLessThanOrEqual(15);
   });
@@ -3013,8 +3013,8 @@ describe('latest balance pass', () => {
       { id: 'o0', kind: 'eat', def: 'overhealers-delight', price: 6 },
     ]);
     const eaten = act(delight.state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.maxHp).toBe(23);
-    expect(eaten.state.hp).toBe(23);
+    expect(eaten.state.maxHp).toBe(26);
+    expect(eaten.state.hp).toBe(26);
 
     const delicacy = start('overhealers-delicacy');
     delicacy.state.phase = 'shop';
@@ -3023,8 +3023,8 @@ describe('latest balance pass', () => {
       { id: 'o0', kind: 'eat', def: 'overhealers-delicacy', price: 12 },
     ]);
     const feasted = act(delicacy.state, { type: 'buy', offerId: 'o0' });
-    expect(feasted.state.maxHp).toBe(27);
-    expect(feasted.state.hp).toBe(27);
+    expect(feasted.state.maxHp).toBe(30);
+    expect(feasted.state.hp).toBe(30);
   });
 
   it('sells the newest meal batch', () => {
@@ -3088,7 +3088,7 @@ describe('latest balance pass', () => {
     arepa.state.hp = 5;
     arepa.state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'arepa', price: 2 }]);
     const fed = act(arepa.state, { type: 'buy', offerId: 'f0' });
-    expect(fed.state.hp).toBe(10); // 20% of 15 max HP (3) + 2
+    expect(fed.state.hp).toBe(11); // 20% of 18 max HP (4) + 2
     expect(FOOD_BY_ID.get('plov')?.price).toBe(2);
     expect(FOOD_BY_ID.get('plov')?.effects)
       .toContainEqual({ type: 'healPercent', percent: 30 });
@@ -3109,7 +3109,7 @@ describe('latest balance pass', () => {
     burger.state.armor = 4;
     burger.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'cheeseburger', price: 3 }]);
     const eaten = act(burger.state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.maxHp).toBe(18);
+    expect(eaten.state.maxHp).toBe(21);
     expect(eaten.state.hp).toBe(9);
     expect(eaten.state.armor).toBe(4);
   });
@@ -3197,8 +3197,8 @@ describe('latest balance pass', () => {
     expect(bought.state.nextSpellDouble).toBe(true);
 
     const cast = act(bought.state, { type: 'castSpell', instance: 's-heal' });
-    expect(cast.state.maxHp).toBe(17); // two Heals raise max HP by 1 each
-    expect(cast.state.hp).toBe(17); // heal 8 then 9, capped at 17
+    expect(cast.state.maxHp).toBe(20); // two Heals raise max HP by 1 each
+    expect(cast.state.hp).toBe(20); // heal 10 then 10, capped at 20
     expect(cast.state.nextSpellDouble).toBe(false);
   });
 
@@ -3303,7 +3303,7 @@ describe('latest balance pass', () => {
     const armorBefore = state.maxArmor;
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'taco-pizza-party', price: 6 }]);
     const eaten = act(state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.hp).toBe(15);
+    expect(eaten.state.hp).toBe(17);
     expect(eaten.state.maxArmor).toBe(armorBefore + 1);
     expect(eaten.state.gold).toBe(14);
   });
@@ -3343,7 +3343,7 @@ describe('latest balance pass', () => {
     dog.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'jumbo-hot-dog', price: 6 }]);
     const eaten = act(dog.state, { type: 'buy', offerId: 'o0' });
     expect(eaten.state.slots).toBe(6);
-    expect(eaten.state.maxHp).toBe(5); // 15 - 10
+    expect(eaten.state.maxHp).toBe(8); // 18 - 10
   });
 
   it('Masala Dosa rerolls the shop offers', () => {
@@ -3363,8 +3363,8 @@ describe('latest balance pass', () => {
     banh.state.hp = 5;
     banh.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'banh-mi', price: 1 }]);
     const eaten = act(banh.state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.maxHp).toBe(15);
-    expect(eaten.state.hp).toBe(10); // 30% of 15 max HP, rounded up
+    expect(eaten.state.maxHp).toBe(18);
+    expect(eaten.state.hp).toBe(11); // 30% of 18 max HP, rounded up
     expect(eaten.state.gold).toBe(19);
 
     const besh = start('beshbarmak');
@@ -3373,7 +3373,7 @@ describe('latest balance pass', () => {
     besh.state.hp = 5;
     besh.state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'beshbarmak', price: 5 }]);
     const feasted = act(besh.state, { type: 'buy', offerId: 'o0' });
-    expect(feasted.state.maxHp).toBe(16); // +5% max HP (16 → 17)
+    expect(feasted.state.maxHp).toBe(19); // +5% max HP (18 → 19)
     expect(feasted.state.hp).toBe(6); // heal 5% of 17, rounded up
     expect(feasted.state.gold).toBe(15);
   });
@@ -3387,8 +3387,8 @@ describe('latest balance pass', () => {
     grow.state.phase = 'happening';
     grow.state.happening = { id: 'the-scales', options: [] };
     const grown = act(grow.state, { type: 'choose', optionId: 'grow' });
-    expect(grown.state.maxHp).toBe(30);
-    expect(grown.state.hp).toBe(8);
+    expect(grown.state.maxHp).toBe(36);
+    expect(grown.state.hp).toBe(9);
 
     const plate = start('scales-plate');
     plate.state.phase = 'happening';
@@ -3529,7 +3529,7 @@ describe('latest balance pass', () => {
     first.state.round!.elapsedMs = 5_000;
     const shielded = act(first.state, { type: 'guess', word: 'slate' });
     expect(shielded.state.round?.guesses[0].free).toBe(true);
-    expect(shielded.state.hp).toBe(15);
+    expect(shielded.state.hp).toBe(18);
 
     const late = start('head-start-late');
     late.state.items.push({ instance: 'i-hs', id: 'head-start', data: {}, equipped: true });
@@ -3540,7 +3540,7 @@ describe('latest balance pass', () => {
     second.state.armor = 0;
     const unshielded = act(second.state, { type: 'guess', word: 'slate' });
     expect(unshielded.state.round?.guesses[0].free).toBe(false);
-    expect(unshielded.state.hp).toBe(12);
+    expect(unshielded.state.hp).toBe(15);
   });
 
   it('Head Start keeps its opening guess safe but still spends the free guess', () => {
@@ -3846,7 +3846,7 @@ describe('latest balance pass', () => {
     let current = state;
     current = act(current, { type: 'buy', offerId: 'f0' }).state;
     current = act(current, { type: 'buy', offerId: 'f1' }).state;
-    expect(current.maxHp).toBe(23);
+    expect(current.maxHp).toBe(26);
   });
 
   it('applies the latest tweaks and text', () => {
@@ -4870,123 +4870,6 @@ describe('Mysterious Room', () => {
   });
 });
 
-describe('Evil Parrot theft', () => {
-  function idleRun(seed: string) {
-    const { state } = start(seed);
-    state.items = state.items.filter((item) => item.id !== 'evil-parrot');
-    state.gold = 10;
-    state.round!.remainingMs = null;
-    state.round!.parrotIdleMs = 0;
-    return state;
-  }
-
-  function stepMs(state: RunState, ms: number): StepResult {
-    let current = state;
-    const events: GameEvent[] = [];
-    for (let elapsed = 0; elapsed < ms; elapsed += 1_000) {
-      const result = act(current, { type: 'tick', dtMs: 1_000 });
-      current = result.state;
-      events.push(...result.events);
-    }
-    return { state: current, events };
-  }
-
-  it('does not need a parrot in the inventory', () => {
-    const state = idleRun('parrot-steal-none');
-    expect(state.items.some((item) => item.id === 'evil-parrot')).toBe(false);
-    state.round!.parrotIdleMs = 194_000;
-    const ticked = act(state, { type: 'tick', dtMs: 1_000 });
-    expect(ticked.state.gold).toBe(6);
-    expect(ticked.events.some(
-      (event) => event.type === 'message' && event.text === 'The Evil Parrot swipes 4 gold.',
-    )).toBe(true);
-  });
-
-  it('waits 194 full seconds and steals at 195', () => {
-    const before = idleRun('parrot-steal-boundary');
-    before.round!.parrotIdleMs = 193_000;
-    const at194 = act(before, { type: 'tick', dtMs: 1_000 });
-    expect(at194.state.gold).toBe(10);
-    expect(at194.state.round?.parrotIdleMs).toBe(194_000);
-
-    const at195 = act(at194.state, { type: 'tick', dtMs: 1_000 });
-    expect(at195.state.gold).toBe(6);
-    expect(at195.state.round?.parrotIdleMs).toBe(0);
-  });
-
-  it('takes all remaining gold when under 4', () => {
-    const state = idleRun('parrot-steal-small');
-    state.gold = 3;
-    state.round!.parrotIdleMs = 194_000;
-    const ticked = act(state, { type: 'tick', dtMs: 1_000 });
-    expect(ticked.state.gold).toBe(0);
-    expect(ticked.events.some(
-      (event) => event.type === 'message' && event.text === 'The Evil Parrot swipes 3 gold.',
-    )).toBe(true);
-  });
-
-  it('takes nothing at 0 gold but still resets the timer', () => {
-    const state = idleRun('parrot-steal-broke');
-    state.gold = 0;
-    state.round!.parrotIdleMs = 194_000;
-    const ticked = act(state, { type: 'tick', dtMs: 1_000 });
-    expect(ticked.state.gold).toBe(0);
-    expect(ticked.state.round?.parrotIdleMs).toBe(0);
-    expect(ticked.events.some((event) => event.type === 'goldChanged')).toBe(false);
-    expect(ticked.events.some(
-      (event) => event.type === 'message' && event.text.includes('swipes'),
-    )).toBe(false);
-  });
-
-  it('repeats after another 195 seconds of inactivity', () => {
-    const state = idleRun('parrot-steal-repeat');
-    state.round!.parrotIdleMs = 194_000;
-    const first = act(state, { type: 'tick', dtMs: 1_000 });
-    expect(first.state.gold).toBe(6);
-
-    const second = stepMs(first.state, 195_000);
-    expect(second.state.gold).toBe(2);
-    const steals = second.events.filter(
-      (event) => event.type === 'message' && event.text.includes('swipes'),
-    );
-    expect(steals).toHaveLength(1);
-  });
-
-  it('resets the idle counter on a player guess but not on a friend guess', () => {
-    const state = idleRun('parrot-steal-reset');
-    state.round!.remainingMs = null;
-    state.round!.answer = 'crane';
-    state.round!.parrotIdleMs = 120_000;
-    const guessed = act(state, { type: 'guess', word: 'slate' });
-    expect(guessed.state.round?.parrotIdleMs).toBe(0);
-
-    guessed.state.round!.parrotIdleMs = 120_000;
-    guessed.state.spells = [{ instance: 's-phone', id: 'phone-friend' }];
-    const cast = act(guessed.state, { type: 'castSpell', instance: 's-phone' });
-    expect(cast.state.round?.parrotIdleMs).toBe(120_000);
-  });
-
-  it('does not count paused or non-round time', () => {
-    const state = idleRun('parrot-steal-pause');
-    state.round!.parrotIdleMs = 100_000;
-    state.round!.frozenUntilGuess = true;
-    const frozen = act(state, { type: 'tick', dtMs: 1_000 });
-    expect(frozen.state.round?.parrotIdleMs).toBe(100_000);
-
-    frozen.state.phase = 'shop';
-    frozen.state.shop = shopState();
-    const shopping = act(frozen.state, { type: 'tick', dtMs: 1_000 });
-    expect(shopping.state.round?.parrotIdleMs).toBe(100_000);
-  });
-
-  it('resets at the start of each round', () => {
-    const state = idleRun('parrot-steal-next-round');
-    state.round!.parrotIdleMs = 150_000;
-    const next = nextRound(state);
-    expect(next.state.round?.parrotIdleMs).toBe(0);
-  });
-});
-
 describe('The Toll Collector', () => {
   it('pays 11 gold and resolves the event', () => {
     const run = findHappeningById('toll-pay', 'toll-collector');
@@ -5756,8 +5639,8 @@ describe('spellbroker and ledger additions', () => {
 
     const heal = trade('heal', 'heal');
     expect(heal.state.spells.some((spell) => spell.id === 'heal')).toBe(false);
-    expect(heal.state.maxHp).toBe(25);
-    expect(heal.state.hp).toBe(25);
+    expect(heal.state.maxHp).toBe(28);
+    expect(heal.state.hp).toBe(28);
 
     const immunity = trade('immunity', 'immunity');
     expect(immunity.state.spells.some((spell) => spell.id === 'immunity')).toBe(false);
@@ -6764,7 +6647,7 @@ describe('damage doubling and slots', () => {
     expect(phase.board.damageBreakdown).toContainEqual({ label: 'Extra item slots', amount: 1, kind: 'add' });
 
     const guessed = act(state, { type: 'guess', word: 'slate' });
-    expect(guessed.state.hp).toBe(11);
+    expect(guessed.state.hp).toBe(14);
   });
 
   it('exposes the Short Fuse ramp for the guess outline', () => {
@@ -6793,7 +6676,7 @@ describe('damage doubling and slots', () => {
     state.maxArmor = 0;
 
     const guessed = act(state, { type: 'guess', word: 'slate' });
-    expect(guessed.state.hp).toBe(12);
+    expect(guessed.state.hp).toBe(15);
   });
 
 });

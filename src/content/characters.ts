@@ -6,7 +6,7 @@ export const CHARACTERS: CharacterDef[] = [
     name: 'The Soldier',
     tagline: 'Armored and ready.',
     description: 'The original listwalker. More armor, fewer hit points, no extra baggage.',
-    maxHp: 15,
+    maxHp: 18,
     armor: 7,
     items: ['evil-parrot'],
     curses: [],

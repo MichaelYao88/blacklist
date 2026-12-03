@@ -174,7 +174,7 @@ function parrotSchedule(ctx: ItemCtx, extraSuggestions = 0): Effect[] {
 
 function parrotRoundReset(ctx: ItemCtx): Effect[] {
   return [
-    { type: 'setItemData', stat: '_freeUsed', value: 0 },
+    { type: 'setItemData', stat: '_roundHints', value: 0 },
     ...parrotSchedule(ctx),
   ];
 }
@@ -1964,7 +1964,12 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'evil-parrot',
     name: 'Evil Parrot',
-    description: 'Suggests a possible word once per round. Bribe it for more with a cracker costing 🪙.',
+    description: 'Gives continuous hints while you fight. The first hint each round is free, then it steals 1g, 2g, 3g... Bribe it with a cracker for an immediate hint. The suggestion is a possible word and will not be the answer word unless it is the only one left.',
+    dynamicDescription: (data) => {
+      const hints = data._roundHints ?? 0;
+      const next = hints === 0 ? 'free' : `${hints}g`;
+      return `Continuous hints while you fight. The next hint this round is ${next}, then it steals 1g more each time. Bribe it with a cracker for an immediate hint. The suggestion is a possible word and will not be the answer word unless it is the only one left.`;
+    },
     price: 16,
     kind: 'gear',
     slots: 1,
@@ -1972,19 +1977,37 @@ export const ITEMS: ItemDef[] = [
     noSpawn: true,
     useLabel: '🪙',
     useOnlyInRound: true,
-    initial: { readyAt: 0, _suggestions: 0, _freeUsed: 0 },
+    initial: { readyAt: 0, _suggestions: 0, _roundHints: 0 },
     onAcquire: parrotRoundReset,
     on: {
       onRoundStart: parrotRoundReset,
       onGuessScored: (ctx, p) => (p.guess.by === 'player' ? parrotSchedule(ctx) : []),
       onTimerTick: (ctx, p) => {
         if (!ctx.state.round) return [];
-        if ((ctx.self.data._freeUsed ?? 0) > 0) return [];
         const readyAt = ctx.self.data.readyAt ?? 0;
         if (readyAt <= 0) return parrotSchedule(ctx);
         if (p.elapsedMs < readyAt) return [];
+        const hints = ctx.self.data._roundHints ?? 0;
+        if (hints > 0 && ctx.state.gold < hints) {
+          return [
+            ...parrotSchedule(ctx),
+            {
+              type: 'parrotSay',
+              text: `Squawk! ${hints} gold for the next word.`,
+            },
+          ];
+        }
         return [
-          { type: 'setItemData', stat: '_freeUsed', value: 1 },
+          ...(hints > 0
+            ? [
+                { type: 'gold' as const, amount: -hints },
+                {
+                  type: 'message' as const,
+                  text: `The Evil Parrot swipes ${hints} gold.`,
+                },
+              ]
+            : []),
+          { type: 'setItemData', stat: '_roundHints', value: hints + 1 },
           {
             type: 'setItemData',
             stat: '_suggestions',
@@ -2014,6 +2037,11 @@ export const ITEMS: ItemDef[] = [
         ...parrotSchedule(ctx, gave ? 1 : 0),
         ...(gave
           ? [
+              {
+                type: 'setItemData' as const,
+                stat: '_roundHints',
+                value: (ctx.self.data._roundHints ?? 0) + 1,
+              },
               {
                 type: 'setItemData' as const,
                 stat: '_suggestions',

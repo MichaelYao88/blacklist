@@ -56,8 +56,6 @@ export const MYSTERIOUS_ROOM_LEVEL = 24;
 const BOSS_PREVIEW_LEVEL = FLOOR_BOSS_LEVEL;
 const LEVELS_PER_AREA = 8;
 const STARTING_ITEM_SLOTS = 4;
-const PARROT_STEAL_MS = 195_000;
-const PARROT_STEAL_GOLD = 4;
 const LORE_ITEM_IDS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
 const LORE_ITEM_SET = new Set<string>(LORE_ITEM_IDS);
 const NO_SIMPLE_EXCEPTION_CHARACTERS = new Set<CharacterId>(['shotcaller', 'purgamist']);
@@ -4392,26 +4390,6 @@ export function createCore(content: Content): Core {
 
   // ── tick ─────────────────────────────────────────────────────────────────
 
-  /** The Evil Parrot steals from anyone who stays silent too long. */
-  function advanceParrotIdle(rt: Runtime, dtMs: number): void {
-    const state = rt.state;
-    const round = state.round;
-    if (!round || dtMs <= 0) return;
-    // Only the Soldier's parrot steals. Other classes still get its free
-    // whisper and paid cracker, but never the idle theft.
-    if (state.character !== 'runner') return;
-    round.parrotIdleMs = (round.parrotIdleMs ?? 0) + dtMs;
-    while (round.parrotIdleMs >= PARROT_STEAL_MS) {
-      round.parrotIdleMs -= PARROT_STEAL_MS;
-      if (state.gold > 0) {
-        const stolen = Math.min(PARROT_STEAL_GOLD, state.gold);
-        changeGold(rt, -stolen, RULES);
-        emit(rt, { type: 'message', text: `The Evil Parrot swipes ${stolen} gold.` });
-      }
-      if (isOver(state)) return;
-    }
-  }
-
   function tick(rt: Runtime, dtMs: number): void {
     const state = rt.state;
     const round = state.round;
@@ -4443,7 +4421,6 @@ export function createCore(content: Content): Core {
         elapsedMs: round.elapsedMs,
         dtMs: dt,
       });
-      advanceParrotIdle(rt, dt);
       return;
     }
 
@@ -4454,7 +4431,6 @@ export function createCore(content: Content): Core {
       elapsedMs: round.elapsedMs,
       dtMs: dt,
     });
-    advanceParrotIdle(rt, dt);
     if (isOver(state)) return;
     if (round.remainingMs <= 0) expireRound(rt);
   }
