@@ -25,7 +25,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Second Wind** is a retired rare curse: after you solve a word, a second word appears with one free guess. It no longer appears in new curse drafts
 - Each word in a **Second Wind** or boss gauntlet counts as its own solve for solve-triggered items, solve gold and run stats
 - The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20
-- Base encounter damage is **3 + 1.3 per non-starting curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; **starting curses never add curse damage** and instead subtract **1** from the final base damage per starting stack, while Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
+- Base encounter damage is **3 + 1.3 per curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; **starting curses count as normal curse stacks, then each starting stack subtracts 1 after multipliers**, while Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
 - A round is solved automatically on its **20th guess**, including autoguesses; the 20th guess cannot deal damage
 - Vision curses are usually rare. **Take the L** is common, while **Hard R**, **Without the D**, and **IP Theft** are uncommon; the first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
 - The blacklist is disabled and hidden until **The List** curse is taken; The List is a single curse, never stacks, and arrives stocked with the first guess from every earlier round
@@ -238,7 +238,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Clumsy** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start, starts at 3g sell value, and gains 1g per shop visit.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
-- **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 11 HP, 6 armor and 10 gold.
+- **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 24 HP, 1 armor and 10 gold.
 - Once any character is unlocked, the title screen shows all ten character cards in a 5-by-2 desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Story
@@ -270,7 +270,7 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 | Clock curse | first stack 5:00, each later stack -40%, floor 0:30 |
 | Miniboss | floor 15, 2 words, 1 curse draft, +5 base damage |
 | Floor Boss | boss card on floor 23, final curse drafts and fight on floor 23; floor 22 is the last shop; shared clock if active |
-| Base damage | `3 + floor(1.3 × non-starting curse stacks) − starting curse stacks + floor(gold spent / 60)`, then Heavy Hand and other modifiers apply |
+| Base damage | `3 + floor(1.3 × curse stacks)`, then Heavy Hand and other multipliers, then −1 per starting curse stack |
 | Paid guess damage | curse-scaled base; after the fifth guess in each puzzle each later wrong guess increases the multiplier (`×2, ×3, ×4...`), counting autoguesses |
 | Boss damage | Miniboss +5 base, Floor Boss +10 base, plus curses |
 | Timeout | ends the run immediately; armor, immunity and boss mechanics cannot prevent it |
@@ -283,7 +283,7 @@ The Soldier and Orc sprites are from **Tiny RPG Character Asset Pack 01** by [Ze
 
 ### Ascension
 
-Ascension adds extra curse drafts **before floor 1**. It does not change stats. All of those curses count as starting curses: they do not add curse damage and subtract **1** from the base damage per stack.
+Ascension adds extra curse drafts **before floor 1**. It does not change stats. All of those curses count as starting curses: they add normal curse damage, but each starting stack subtracts **1** after multipliers.
 
 | Level | Modifier |
 |---|---|

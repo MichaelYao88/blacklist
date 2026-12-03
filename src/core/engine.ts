@@ -2095,18 +2095,14 @@ export function createCore(content: Content): Core {
     const remaining = clock === null ? null : Math.max(30_000, clock + state.bonusTimeMs);
     const timerStart = remaining;
 
-    // Encounter damage is 3 plus 1.3 per non-starting curse stack, rounded
-    // down. Starting curses never add curse damage; instead each starting
-    // stack subtracts 1 from the final base damage. Heavy Hand still
-    // multiplies the curse growth.
+    // Encounter damage is 3 plus 1.3 per curse stack, rounded down. Starting
+    // curses still count as curses; the -1 per starting stack is applied
+    // after all multipliers, so it cannot be amplified by Heavy Hand.
     const startingCurseStacks = state.curses.reduce(
       (sum, entry) => sum + (entry.startingStacks ?? 0),
       0,
     );
-    const curseTotal = state.curses.reduce(
-      (sum, entry) => sum + Math.max(0, entry.stacks - (entry.startingStacks ?? 0)),
-      0,
-    );
+    const curseTotal = state.curses.reduce((sum, entry) => sum + entry.stacks, 0);
     const curseDamage = Math.floor((curseTotal * 13) / 10);
     const normalBaseDamage = Math.max(
       0,

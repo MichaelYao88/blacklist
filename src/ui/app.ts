@@ -2787,7 +2787,7 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Damage</h3>
-        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. Starting curses never add curse damage; each starting stack instead subtracts <b>1</b> from the base. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
+        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. Starting curses count toward curse damage, but each starting stack subtracts <b>1</b> after multipliers. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
       </article>
       <article class="rule-card">
         <h3>Armor</h3>
