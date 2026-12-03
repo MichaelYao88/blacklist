@@ -465,6 +465,10 @@ interface Notice {
 }
 let screen: Screen = 'title';
 let titleSplashDone = false;
+let titleFadeStarted = false;
+let titleFadeTimer: number | null = null;
+let titleSkipCleanup: (() => void) | null = null;
+const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
@@ -2311,6 +2315,7 @@ function render(): void {
   }
   if (screen !== 'title') {
     dismissIntroSplash();
+    cancelTitleFade();
     titleSplashDone = true;
   }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
@@ -2684,14 +2689,64 @@ function renderCharacterTip(): string {
   </div>`;
 }
 
-function beginTitleSplash(): void {
+function clearTitleFadeTimer(): void {
+  if (titleFadeTimer !== null) {
+    window.clearTimeout(titleFadeTimer);
+    titleFadeTimer = null;
+  }
+}
+
+function removeTitleSkipListeners(): void {
+  titleSkipCleanup?.();
+  titleSkipCleanup = null;
+}
+
+function cancelTitleFade(): void {
+  clearTitleFadeTimer();
+  removeTitleSkipListeners();
+}
+
+function enterTitleMenu(): void {
   if (titleSplashDone) return;
-  startIntroSplash({
-    onEnterMenu: () => {
-      titleSplashDone = true;
-      render();
-    },
-  });
+  titleSplashDone = true;
+  titleFadeStarted = true;
+  cancelTitleFade();
+  render();
+}
+
+function installTitleSkipListeners(): void {
+  if (titleSkipCleanup) return;
+  const onKeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'Escape') return;
+    enterTitleMenu();
+  };
+  const onClick = (): void => {
+    enterTitleMenu();
+  };
+  window.addEventListener('keydown', onKeydown);
+  window.addEventListener('click', onClick);
+  titleSkipCleanup = () => {
+    window.removeEventListener('keydown', onKeydown);
+    window.removeEventListener('click', onClick);
+  };
+}
+
+function beginTitleFade(): void {
+  if (screen !== 'title' || titleSplashDone || titleFadeStarted) return;
+  titleFadeStarted = true;
+  dismissIntroSplash();
+  render();
+  installTitleSkipListeners();
+  clearTitleFadeTimer();
+  titleFadeTimer = window.setTimeout(() => {
+    titleFadeTimer = null;
+    enterTitleMenu();
+  }, TITLE_FADE_TO_MENU_MS);
+}
+
+function beginTitleSplash(): void {
+  if (titleSplashDone || titleFadeStarted) return;
+  startIntroSplash({ onFlashEnd: beginTitleFade });
 }
 
 function renderTitle(): string {
@@ -2742,7 +2797,7 @@ function renderTitle(): string {
     : '';
 
   return `
-  <div class="title-screen ${titleSplashDone ? 'loaded' : 'splash'}">
+  <div class="title-screen ${titleSplashDone ? 'loaded' : titleFadeStarted ? 'splash' : 'pending'}">
     <div class="title-music">${renderMusicControls()}</div>
     <div class="title-splash">
       <div class="title-mark" aria-hidden="true">
