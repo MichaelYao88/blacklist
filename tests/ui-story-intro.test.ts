@@ -22,10 +22,10 @@ describe('floor 0 story intro', () => {
     sessionStorage.clear();
   });
 
-  it('skips the intro on the account first run', async () => {
+  it('shows the intro on the account first run', async () => {
     const root = await boot({ runs: 0 });
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
-    expect(root.querySelector('.happening.story')).toBeNull();
+    expect(root.querySelector('.happening.story.intro')).not.toBeNull();
   });
 
   it('shows the intro on a later run and marks it for the session', async () => {

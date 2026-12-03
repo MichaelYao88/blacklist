@@ -8,7 +8,7 @@ This document is the source of truth for the story-event system. Each event is i
 
 | Type | Count | Trigger | Sprite |
 |---|---:|---|---|
-| Floor 0 intro | 10 | Start of a run, once per browser session, skipped on the account's first run | Character |
+| Floor 0 intro | 10 | Start of a run, once per browser session, including the account's first run | Character |
 | Personal quest | 50 | 5 per character; gated by Ascension and previous chapter | Character (+ optional memory figure) |
 | Mid-quest vignette | 30 | 3 per character; one encounter per run after floor 11; any player | Player + NPC |
 | Pair scene | 15 | Player must be one of the pair; same encounter slot | Both characters |
@@ -429,7 +429,7 @@ The room shows the three lore-item counters. After a character's finale, it also
 - Personal events are guaranteed story beats after the floor 3 round.
 - One encounter is guaranteed after the floor 11 round. Encounters are repeatable; unseen encounters have weight 6 and seen encounters weight 1, and the last encounter is avoided.
 - Vignettes can feature any NPC except the player's own character. Pair scenes only appear when the player is one of the pair.
-- Intros are floor 0 nodes, once per session, skipped on the account's first run.
+- Intros are floor 0 nodes, once per session, including on the account's first run.
 - The UI shows the player and NPC for vignettes, both characters for pair scenes, and hides the numeric odds for story choices.
 - The stats page shows an Encounters codex with discovered vignettes and pair scenes.
 - The Mysterious Room reads the finale choice and lore-item counts to choose its line.

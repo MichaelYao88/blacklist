@@ -21,6 +21,8 @@ describe('browser UI', () => {
     const newRun = root.querySelector<HTMLElement>('[data-action="new-run"]');
     expect(newRun).not.toBeNull();
     newRun!.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="choose"]')?.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="continue"]')?.click();
 
     expect(root.querySelector('.board')).not.toBeNull();
     expect(root.querySelector('.path')).toBeNull();

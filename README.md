@@ -247,7 +247,7 @@ Each of the ten characters has a five-part personal quest, one chapter per Ascen
 
 Every run has one guaranteed encounter after floor 11: a universal **mid-quest vignette** featuring one of the other characters, or a deeper **pair scene** when your character is one of the two. Encounters are repeatable, unseen ones are weighted heavily, and the last encounter is avoided. The stats page tracks discovered vignettes and pair scenes. All story events show character sprites and hide numeric odds. The full event catalog, narration, and bonus list live in [`docs/story-quests.md`](docs/story-quests.md).
 
-On a later run, each character gets a short narration-only intro on floor 0. The intro appears once per browser session and is skipped on the account’s first run. Reaching the Mysterious Room after a character’s fifth chapter adds a character-specific epilogue line, and bringing that character’s associated lore item changes the line again.
+Each character gets a short narration-only intro on floor 0. The intro appears once per browser session, including on the account’s first run. Reaching the Mysterious Room after a character’s fifth chapter adds a character-specific epilogue line, and bringing that character’s associated lore item changes the line again.
 
 ## Sprites
 

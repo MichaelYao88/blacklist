@@ -25,6 +25,8 @@ describe('run-over screen', () => {
     root = document.getElementById('app') as HTMLElement;
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="choose"]')?.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="continue"]')?.click();
 
     const raw = localStorage.getItem(RUN_KEY);
     if (raw) {

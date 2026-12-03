@@ -20,6 +20,8 @@ describe('Purgamist setup', () => {
     root = document.getElementById('app') as HTMLElement;
     root.querySelector<HTMLElement>('[data-action="character"][data-id="purgamist"]')!.click();
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="choose"]')!.click();
+    root.querySelector<HTMLElement>('.happening.story.intro [data-action="continue"]')!.click();
   });
 
   it('starts in a live round with the merged Soapstone and no purge modal', () => {
