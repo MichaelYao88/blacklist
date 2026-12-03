@@ -3930,7 +3930,7 @@ export function createCore(content: Content): Core {
   ): CurseDef[] {
     return content.curses.filter((def) => {
       if (def.noSpawn) return false;
-      if (excludeShop && def.tags.includes('shop')) return false;
+      if (excludeShop && (def.tags.includes('shop') || def.bossFinaleExcluded)) return false;
       if (curseStacks(state, def.id) >= def.maxStacks) return false;
       if (starting && def.startingEligible === false) return false;
       if (def.minLevel && state.level < def.minLevel) return false;

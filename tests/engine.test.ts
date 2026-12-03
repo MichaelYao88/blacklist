@@ -4713,7 +4713,7 @@ describe('Floor Boss', () => {
     expect(chosen.state.level).toBe(23);
   });
 
-  it('never offers shop curses during the final boss drafts', () => {
+  it('never offers shop or finale-excluded curses during the final boss drafts', () => {
     for (let index = 0; index < 20; index++) {
       const { state } = start(`boss-shop-draft-${index}`);
       for (const level of [23]) {
@@ -4731,6 +4731,7 @@ describe('Floor Boss', () => {
         for (const id of phase.options) {
           expect(CURSE_BY_ID.get(id)?.tags ?? [], `${level}:${id}`)
             .not.toContain('shop');
+          expect(id, `${level}:${id}`).not.toBe('slow-mending');
         }
       }
     }
@@ -6120,6 +6121,7 @@ describe('curse rarity and trigger curses', () => {
     expect(CURSE_BY_ID.get('short-fuse')?.damageRampEarlyPerStack).toBe(1);
     expect(CURSE_BY_ID.get('no-help')).toBeUndefined();
     expect(CURSE_BY_ID.get('slow-mending')?.noSpawn).toBeFalsy();
+    expect(CURSE_BY_ID.get('slow-mending')?.bossFinaleExcluded).toBe(true);
     expect(CURSE_BY_ID.get('slow-mending')?.healMult).toBe(0.5);
     expect(CURSE_BY_ID.get('triggerless')?.name).toBe('Triggerless');
     expect(CURSE_BY_ID.get('triggerless')?.minLevel).toBe(20);

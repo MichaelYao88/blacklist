@@ -267,6 +267,8 @@ export interface CurseDef {
   noSell?: boolean;
   /** Character-only curses never appear in drafts. */
   noSpawn?: boolean;
+  /** Never offered in the final boss curse drafts. */
+  bossFinaleExcluded?: boolean;
   /** Base draft rarity. Vision curses are rare unless explicitly overridden. */
   rarity?: 'common' | 'uncommon' | 'rare';
   /** Item and food autoguesses fail this percentage of the time. */

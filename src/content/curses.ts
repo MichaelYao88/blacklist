@@ -326,6 +326,7 @@ export const CURSES: CurseDef[] = [
     tags: ['body'],
     rarity: 'uncommon',
     maxStacks: Infinity,
+    bossFinaleExcluded: true,
     healMult: 0.5,
   }),
   defineCurse({
