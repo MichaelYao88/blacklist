@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chooseParrotWord, possibleWords } from '../src/core/parrot';
 import { ITEM_BY_ID } from '../src/content';
-import { glossaryText } from '../src/ui/glossary';
 import { parrotLine, parrotStupidLine } from '../src/ui/format';
 
 const empty = {
@@ -72,10 +71,11 @@ describe('Evil Parrot word filter', () => {
     expect(candidates).toEqual([]);
   });
 
-  it('explains possible words in the item description', () => {
-    const html = glossaryText(ITEM_BY_ID.get('evil-parrot')?.description ?? '');
-    expect(html).toContain('data-tip');
-    expect(html).toContain('will not be the answer');
+  it('uses the concise hint and bribe description', () => {
+    const text = ITEM_BY_ID.get('evil-parrot')?.description ?? '';
+    expect(text).toContain('Continuous hints while you fight');
+    expect(text).toContain('at an increasing price');
+    expect(text).toContain('Can be bribed');
   });
 
   it('alternates between try and squawk in the popup', () => {

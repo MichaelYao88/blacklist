@@ -11,7 +11,6 @@ describe('Evil Parrot item card', () => {
     const parrot = state.items.find((item) => item.id === 'evil-parrot');
     parrot!.data.readyAt = 45_000;
     parrot!.data._suggestions = 3;
-    parrot!.data._roundHints = 2;
     localStorage.setItem('blacklist.run.v1', game.serialize(state));
 
     document.body.innerHTML = '<div id="app"></div>';
@@ -29,12 +28,12 @@ describe('Evil Parrot item card', () => {
     expect(card?.textContent).not.toContain('suggestions');
   });
 
-  it('describes the escalating hint cost and the cracker bribe', () => {
+  it('describes the escalating hint cost and the bribe', () => {
     const card = [...root.querySelectorAll<HTMLElement>('.item-card')]
       .find((entry) => entry.textContent?.includes('Evil Parrot')) ?? null;
     expect(card?.textContent).toContain('Continuous hints while you fight');
-    expect(card?.textContent).toContain('next hint this round is 2g');
-    expect(card?.textContent).toContain('Bribe it with a cracker');
+    expect(card?.textContent).toContain('at an increasing price');
+    expect(card?.textContent).toContain('Can be bribed');
     const button = card?.querySelector<HTMLElement>('[data-action="use"]') ?? null;
     expect(button?.textContent?.trim()).toBe('🪙');
     expect(button?.hasAttribute('disabled')).toBe(false);
