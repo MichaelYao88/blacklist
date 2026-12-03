@@ -124,7 +124,7 @@ export const CHARACTERS: CharacterDef[] = [
     name: 'The Phoenix',
     tagline: 'Rise from the ashes.',
     description: 'A burning wizard with a huge health pool and almost no armor. Firebreak blunts each guess, and Phoenix Ashes turns a one-hit-point solve into a full heal.',
-    maxHp: 24,
+    maxHp: 29,
     armor: 1,
     startingGold: 10,
     items: ['firebreak', 'phoenix-ashes'],
