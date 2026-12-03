@@ -16,16 +16,30 @@ describe('Curseblade', () => {
     expect(phase.board.damageRampEarly).toBe(3);
   });
 
-  it('chooses the farthest one-word clue', () => {
-    const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
+  it('stops at the first one-word clue worth 2 points or less', () => {
+    const answers = ['crane', 'slate', 'brick', 'plumb'];
     const chosen = chooseCursebladeWord({
       answers,
+      order: (items) => Array.from(items),
       valid: new Set(answers),
       answer: 'crane',
       excluded: new Set(),
       pick: (items) => items[0],
     });
-    expect(chosen).toBe('brick');
+    expect(chosen).toBe('plumb');
+  });
+
+  it('relaxes to a 4-shared-letter clue when no 2-point clue exists', () => {
+    const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
+    const chosen = chooseCursebladeWord({
+      answers,
+      order: (items) => Array.from(items),
+      valid: new Set(answers),
+      answer: 'crane',
+      excluded: new Set(),
+      pick: (items) => items[0],
+    });
+    expect(chosen).toBe('slate');
   });
 
   it('falls back to the lowest score above one when no one-word clue exists', () => {
@@ -34,6 +48,7 @@ describe('Curseblade', () => {
     const answers = ['crane', 'crane', 'slate'];
     const chosen = chooseCursebladeWord({
       answers,
+      order: (items) => Array.from(items),
       valid: new Set(['crane', 'slate']),
       answer: 'crane',
       excluded: new Set(),

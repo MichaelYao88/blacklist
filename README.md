@@ -128,7 +128,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Ballast** is a 10g uncommon item: every autoguess grants +3 max HP
 - **Ultra Instinct** is a 23g rare item: every autoguess grants +1 armor; **Muscle Memory** is a 14g uncommon item: every autoguess or overheal grants +2 max HP
 - **Firebreak** and **Phoenix Ashes** are The Phoenix's character-only items. Firebreak reduces damage by 1 for each green or yellow letter in the current guess. Phoenix Ashes heals to full and pays 2 gold for each trigger whenever The Phoenix solves at exactly 1 HP
-- **Curseblade** is The Curseblade's signature item: round start autoguesses a word whose own feedback leaves only one possible answer, preferring the farthest such word. If no one-word clue exists, it uses the full accepted dictionary and picks the lowest 3/1/0 score above 1. It also starts the damage multiplier 3 guesses earlier
+- **Curseblade** is The Curseblade's signature item: round start autoguesses a word whose own feedback leaves only one possible answer. It stops at the first clue worth 2 points or less (green = 2, yellow = 1), relaxes to a clue sharing at most 4 letters, then picks the lowest 2/1/0 score above 1. It also starts the damage multiplier 3 guesses earlier
 - **Long Fuse** is an uncommon character-only item: the damage multiplier starts 1 guess later
 - **H&P** is an 11g uncommon item: any guess with H or P grants +1 max HP and heals 1
 - **Zed Plate** is a 9g uncommon item: a player guess with Z grants +1 max armor
