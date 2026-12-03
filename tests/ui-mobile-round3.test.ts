@@ -110,7 +110,8 @@ describe('mobile parrot and Necronomicon tabs', () => {
     root = await boot(true, 'mobile-round3-items', giveParrotAndNecro);
     const tabs = root.querySelectorAll<HTMLElement>('.mobile-item-tab');
     expect(tabs).toHaveLength(2);
-    expect(root.querySelector('.mobile-spells-tab')).toBeNull();
+    const spellsTab = root.querySelector<HTMLElement>('.mobile-spells-tab');
+    expect(spellsTab).not.toBeNull();
     const parrotTab = root.querySelector<HTMLElement>('[data-action="toggle-parrot"]');
     const necroTab = root.querySelector<HTMLElement>('[data-action="toggle-necro"]');
     expect(tabs[0]).toBe(necroTab);
@@ -123,8 +124,10 @@ describe('mobile parrot and Necronomicon tabs', () => {
     expect(parrotTab?.getAttribute('title')).toContain('Evil Parrot');
     expect(necroTab?.getAttribute('aria-label')).toContain('Necronomicon');
     expect(necroTab?.getAttribute('title')).toContain('Necronomicon');
-    expect(necroTab?.style.getPropertyValue('--tab-offset')).toBe('0px');
-    expect(parrotTab?.style.getPropertyValue('--tab-offset')).toBe('40px');
+    expect(spellsTab?.style.getPropertyValue('--tab-offset')).toBe('0px');
+    expect(necroTab?.style.getPropertyValue('--tab-offset')).toBe('82px');
+    expect(parrotTab?.style.getPropertyValue('--tab-offset')).toBe('122px');
+    expect(spellsTab?.style.getPropertyValue('--tab-z')).toBe('63');
     expect(necroTab?.style.getPropertyValue('--tab-z')).toBe('62');
     expect(parrotTab?.style.getPropertyValue('--tab-z')).toBe('61');
     expect(root.querySelector('.mobile-item')?.classList.contains('open')).toBe(false);
@@ -284,7 +287,7 @@ describe('mobile item tabs only render for owned items', () => {
     expect(root.querySelectorAll('.mobile-item-tab')).toHaveLength(0);
     expect(root.querySelector('[data-action="toggle-parrot"]')).toBeNull();
     expect(root.querySelector('[data-action="toggle-necro"]')).toBeNull();
-    expect(root.querySelector('.mobile-spells-tab')).toBeNull();
+    expect(root.querySelector('.mobile-spells-tab')).not.toBeNull();
   });
 
   it('shows only the tab for the item that is actually owned', async () => {
@@ -301,7 +304,7 @@ describe('mobile item tabs only render for owned items', () => {
     expect(root.querySelector('[data-action="toggle-parrot"]')).toBeNull();
     const necroTab = root.querySelector<HTMLElement>('[data-action="toggle-necro"]');
     expect(necroTab).not.toBeNull();
-    expect(necroTab?.style.getPropertyValue('--tab-offset')).toBe('0px');
+    expect(necroTab?.style.getPropertyValue('--tab-offset')).toBe('82px');
     expect(necroTab?.style.getPropertyValue('--tab-z')).toBe('62');
   });
 
@@ -317,7 +320,7 @@ describe('mobile item tabs only render for owned items', () => {
       ];
     });
     const parrotTab = root.querySelector<HTMLElement>('[data-action="toggle-parrot"]');
-    expect(parrotTab?.style.getPropertyValue('--tab-offset')).toBe('0px');
+    expect(parrotTab?.style.getPropertyValue('--tab-offset')).toBe('82px');
     expect(parrotTab?.style.getPropertyValue('--tab-z')).toBe('61');
   });
 
@@ -375,12 +378,12 @@ describe('mobile spells live in the side panel', () => {
     expect(tabs[1].style.getPropertyValue('--tab-z')).toBe('61');
   });
 
-  it('shows spells under the side-panel category instead of a tab', async () => {
+  it('shows the spells tab and keeps the side-panel section', async () => {
     const root = await boot(true, 'mobile-round4-with-spells', (state) => {
       state.spells = [{ instance: 's-round4-omen', id: 'omen' }];
     });
-    expect(root.querySelector('.mobile-spells-tab')).toBeNull();
-    expect(root.querySelector('.mobile-spells')).toBeNull();
+    expect(root.querySelector('.mobile-spells-tab')).not.toBeNull();
+    expect(root.querySelector('.mobile-spells')).not.toBeNull();
     const section = root.querySelector<HTMLElement>('.side-panel .spells-section');
     expect(section).not.toBeNull();
     expect(section?.querySelectorAll('.spell-card')).toHaveLength(1);

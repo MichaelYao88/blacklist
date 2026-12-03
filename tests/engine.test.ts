@@ -6863,21 +6863,29 @@ describe('phoenix egg and random guesses', () => {
   });
 
   it('turns off the Simple Words exception list for the Curseblade and Purgamist', () => {
+    const answers = ['choir', 'crane', 'slate', 'brick', 'prism', 'vamps'];
+    const target = 'choir';
+    const core = createCore({
+      ...CONTENT,
+      answers,
+      hardAnswers: [],
+      simpleExcluded: new Set([target]),
+    });
     for (const character of ['shotcaller', 'purgamist']) {
-      let foundExcluded = false;
-      for (let index = 0; index < 200; index++) {
-        const { state } = game.newRun({
-          seed: `simple-${character}-${index}`,
-          character,
-          simpleWords: true,
-        });
-        expect(state.simpleWords).toBe(true);
-        if (CONTENT.simpleExcluded.has(state.round?.answer ?? '')) {
-          foundExcluded = true;
-          break;
-        }
-      }
-      expect(foundExcluded, character).toBe(true);
+      const { state } = core.newRun({
+        seed: `simple-${character}`,
+        character,
+        simpleWords: true,
+      });
+      expect(state.simpleWords).toBe(true);
+      state.blacklist = answers.filter((word) => word !== target);
+      state.usedAnswers = answers.filter((word) => word !== target);
+      const index = state.nodeIndex;
+      state.nodes[index + 1] = { kind: 'round', level: state.level + 1 };
+      state.phase = 'shop';
+      state.shop = shopState();
+      const next = core.step(state, { type: 'continue' });
+      expect(next.state.round?.answer, character).toBe(target);
     }
   });
 

@@ -278,6 +278,7 @@ mobileTimerRoot.setAttribute('aria-live', 'polite');
 mobileTimerRoot.setAttribute('aria-hidden', 'true');
 document.body.appendChild(mobileTimerRoot);
 let mobileTimerTarget: HTMLElement | null = null;
+let spellsDrawerOpen = false;
 let parrotDrawerOpen = false;
 let necroDrawerOpen = false;
 let listDrawerOpen = false;
@@ -294,8 +295,9 @@ const MOBILE_ITEM_TABS = [
 
 type MobileItemKey = (typeof MOBILE_ITEM_TABS)[number]['key'];
 
-const MOBILE_TAB_HEIGHTS = { item: 44 } as const;
+const MOBILE_TAB_HEIGHTS = { spells: 91, item: 44 } as const;
 const MOBILE_TAB_OVERLAP = 0.1;
+const MOBILE_SPELLS_TAB_Z = 63;
 const MOBILE_ITEM_TAB_Z: Record<MobileItemKey, number> = { necro: 62, parrot: 61, list: 60 };
 const MOBILE_OPEN_TAB_Z = 66;
 
@@ -310,6 +312,7 @@ function isItemDrawerOpen(key: MobileItemKey): boolean {
 }
 
 function closeMobileDrawers(): void {
+  spellsDrawerOpen = false;
   parrotDrawerOpen = false;
   necroDrawerOpen = false;
   listDrawerOpen = false;
@@ -1774,6 +1777,17 @@ app.addEventListener('click', (event) => {
       render();
       break;
     }
+    case 'toggle-spells': {
+      const next = !spellsDrawerOpen;
+      closeMobileDrawers();
+      spellsDrawerOpen = next;
+      render();
+      break;
+    }
+    case 'close-spells':
+      closeMobileDrawers();
+      render();
+      break;
     case 'toggle-parrot': {
       const next = !parrotDrawerOpen;
       closeMobileDrawers();
@@ -3549,13 +3563,42 @@ function renderMysteriousRoom(): string {
   </div>`;
 }
 
+function renderMobileSpells(view: RunView): string {
+  if (!isMobileLayout()) return '';
+  if (view.spells.length === 0) {
+    spellsDrawerOpen = false;
+    return '';
+  }
+  const stacks = new Map<string, { spell: SpellView; count: number }>();
+  for (const spell of view.spells) {
+    const entry = stacks.get(spell.id);
+    if (entry) entry.count += 1;
+    else stacks.set(spell.id, { spell, count: 1 });
+  }
+  const spells = [...stacks.values()]
+    .map(({ spell, count }) => renderSpell(view, spell, count))
+    .join('');
+  const spellsTabZ = spellsDrawerOpen ? MOBILE_OPEN_TAB_Z : MOBILE_SPELLS_TAB_Z;
+  return `<div class="mobile-spells ${spellsDrawerOpen ? 'open' : ''}" data-morph-key="mobile-spells">
+    <button class="mobile-spells-tab" style="--tab-offset:0px;--tab-z:${spellsTabZ};z-index:${spellsTabZ}" data-action="toggle-spells" aria-expanded="${spellsDrawerOpen}" aria-label="Spells" title="Spells">
+      <span>SPELLS</span><b>${view.spells.length}</b>
+    </button>
+    <div class="mobile-spells-scrim" data-action="close-spells" aria-hidden="${spellsDrawerOpen ? 'false' : 'true'}"></div>
+    <aside class="mobile-spells-drawer" aria-label="Spells" aria-hidden="${spellsDrawerOpen ? 'false' : 'true'}">
+      <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}</span></div>
+      <div class="spell-list" data-scroll-key="mobile-spells">${spells}</div>
+    </aside>
+  </div>`;
+}
+
 function renderMobileItemDrawers(view: RunView): string {
   if (!isMobileLayout()) return '';
   const owned = MOBILE_ITEM_TABS.filter((tab) => (
     view.items.some((item) => item.id === tab.id
       && (tab.id !== 'the-list-glossary' || item.equipped))
   ));
-  let nextOffset = 0;
+  const hasSpellsTab = view.spells.length > 0;
+  let nextOffset = hasSpellsTab ? mobileTabStep(MOBILE_TAB_HEIGHTS.spells) : 0;
   return owned.map((tab) => {
     const item = view.items.find((entry) => entry.id === tab.id)!;
     const open = isItemDrawerOpen(tab.key);
@@ -4621,6 +4664,7 @@ function renderRun(view: RunView): string {
           <section class="center-column">${phasePanel(view)}</section>
           ${renderSidePanel(view)}
         </main>`}
+    ${!over ? renderMobileSpells(view) : ''}
     ${!over ? renderMobileItemDrawers(view) : ''}
     ${damageTutorialOpen && !over ? renderDamageTutorial() : ''}
     ${renderPurgeModal(view)}

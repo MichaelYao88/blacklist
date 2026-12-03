@@ -5734,10 +5734,6 @@ button {
     display: block;
   }
 
-  .side-panel .spells-section {
-    display: none;
-  }
-
   .mobile-spells,
   .mobile-item {
     display: block;

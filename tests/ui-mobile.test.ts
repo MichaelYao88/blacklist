@@ -92,18 +92,38 @@ describe('mobile floating timer and spell tab', () => {
     expect(floatRoot.classList.contains('is-visible')).toBe(false);
   });
 
-  it('renders spells under the side panel category instead of a drawer', () => {
-    expect(root.querySelector('.mobile-spells-tab')).toBeNull();
-    expect(root.querySelector('.mobile-spells')).toBeNull();
+  it('also shows the spells section below the keyboard', () => {
     const section = root.querySelector<HTMLElement>('.side-panel .spells-section');
     expect(section).not.toBeNull();
     expect(section?.textContent).toContain('SPELLS');
     expect(section?.querySelectorAll('.spell-card')).toHaveLength(2);
+  });
+
+  it('opens the spell drawer, shows counts, casts, and closes on scrim or tab', () => {
+    const tab = root.querySelector<HTMLElement>('.mobile-spells-tab');
+    expect(tab).not.toBeNull();
+    expect(tab?.textContent).toContain('SPELLS');
+    expect(tab?.querySelector('b')?.textContent).toBe('2');
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(false);
+
+    tab!.click();
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(true);
+    expect(root.querySelector('.mobile-spells-drawer')?.getAttribute('aria-hidden')).toBe('false');
+    expect(root.querySelectorAll('.mobile-spells-drawer .spell-card')).toHaveLength(2);
 
     const cast = root.querySelector<HTMLElement>('[data-action="cast"][data-id="s-heal"]');
     expect(cast).not.toBeNull();
     cast!.click();
     expect(saved()?.hp).toBeGreaterThan(1);
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(true);
+
+    root.querySelector<HTMLElement>('[data-action="close-spells"]')!.click();
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(false);
+
+    root.querySelector<HTMLElement>('[data-action="toggle-spells"]')!.click();
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(true);
+    root.querySelector<HTMLElement>('[data-action="toggle-spells"]')!.click();
+    expect(root.querySelector('.mobile-spells')?.classList.contains('open')).toBe(false);
   });
 });
 

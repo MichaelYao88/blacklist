@@ -181,10 +181,10 @@ describe('Purgamanual mobile tab', () => {
     expect(listTab.getAttribute('aria-label')).toBe('Purgamanual');
     expect(listTab.getAttribute('title')).toBe('Purgamanual');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-necro"]')?.style.getPropertyValue('--tab-offset'))
-      .toBe('0px');
+      .toBe('82px');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-parrot"]')?.style.getPropertyValue('--tab-offset'))
-      .toBe('40px');
-    expect(listTab.style.getPropertyValue('--tab-offset')).toBe('80px');
+      .toBe('122px');
+    expect(listTab.style.getPropertyValue('--tab-offset')).toBe('162px');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-necro"]')?.style.getPropertyValue('--tab-z'))
       .toBe('62');
     expect(root.querySelector<HTMLElement>('[data-action="toggle-parrot"]')?.style.getPropertyValue('--tab-z'))
