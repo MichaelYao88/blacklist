@@ -148,7 +148,7 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     pattern: /\bcurse\b/gi,
-    tip: 'A permanent rule taken from a curse draft. It affects every future encounter.',
+    tip: 'A permanent burden taken from a curse draft. It stays for the rest of the run and makes future encounters harder.',
   },
   {
     pattern: /\bPhone a Friend\b/g,

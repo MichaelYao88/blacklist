@@ -42,7 +42,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel
 - **Loose Tongue**, a 12g uncommon item that lets you guess five-letter nonsense for free-form probes
-- Spells stack by type and come from food, item triggers and the shop wildcard slot
+- Spells stack by type and there is no cap on how many you can hold; they come from food, item triggers and the shop wildcard slot
 - **Restore** clears the blacklist, refills armor, and ignores vision curses - including position curses - for the rest of the round; **Contrapuntal** gains 1 item slot and turns into a random rare item if you cast all six spell types
 - Happenings with visible odds and persistent consequences
 - **Purge the Letter** offers two random letters: the first has a 100% chance to purge and the second has an 80% chance; you may also leave

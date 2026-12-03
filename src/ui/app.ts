@@ -2799,7 +2799,7 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Curses</h3>
-        <p>Curses are permanent rules. Vision curses hide tiles or letters; others change damage, shops, healing, slots, HP, gold or the clock. Some stack; boolean vision curses are one copy each. <b>Counter-Intelligence</b> shows correct/misplaced counts after the first vision curse.</p>
+        <p>Curses are permanent burdens: once taken, they stay for the rest of the run and make the climb harder. Vision curses hide tiles or letters; others change damage, shops, healing, slots, HP, gold or the clock. Some stack; boolean vision curses are one copy each. <b>Counter-Intelligence</b> shows correct/misplaced counts after the first vision curse.</p>
       </article>
       <article class="rule-card">
         <h3>Words you will see</h3>
@@ -4557,7 +4557,7 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
     {
       kicker: 'SPELLS',
       title: 'Spells are your actions.',
-      body: 'Spells you own live here. Cast them during a fight. Shops can sell more.',
+      body: 'Spells you own live here. Cast them during a fight. There is no limit to how many spells you can hold, and shops can sell more.',
       target: '[data-tutorial="spells"]',
     },
     {
@@ -4570,20 +4570,20 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
   curse: [
     {
       kicker: 'CURSE DRAFT',
-      title: 'Choose a burden.',
-      body: 'You must take one curse. It lasts for the rest of the run.',
+      title: 'Take one curse.',
+      body: 'You must take one. A curse is permanent: it stays with you for the rest of the run and makes the climb harder.',
       target: '[data-tutorial="curse-grid"]',
     },
     {
       kicker: 'WHAT CURSES DO',
-      title: 'They change the rules.',
-      body: 'Curses can change damage, HP, slots, shops, or the clock. Some stack; some do not.',
+      title: 'Every curse twists a rule.',
+      body: 'Each one raises the cost somewhere: damage, HP, slots, shops, healing, or the clock. Some stack; some do not.',
       target: '[data-tutorial="curse-card"]',
     },
     {
       kicker: 'CONFIRM',
       title: 'Select, then confirm.',
-      body: 'Tap a curse to inspect it. Nothing is taken until you confirm.',
+      body: 'Tap a curse to inspect its burden. Nothing is taken until you confirm.',
       target: '[data-tutorial="curse-confirm"]',
     },
   ],
