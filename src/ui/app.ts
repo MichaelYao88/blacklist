@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -469,6 +469,14 @@ let titleSplashTimer: number | undefined;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
+type TutorialKind = 'shop' | 'curse';
+interface TutorialState {
+  kind: TutorialKind;
+  step: number;
+  mode: 'spotlight' | 'static';
+  replay: boolean;
+}
+let tutorial: TutorialState | null = null;
 let input = '';
 let notice: Notice | null = null;
 let noticeTimer: number | undefined;
@@ -1438,6 +1446,7 @@ function startNewRun(preferredCharacter?: string): void {
   damageTutorialOpen = false;
   damageTutorialSeen = false;
   damageTutorialMute = false;
+  tutorial = null;
   clearProcFeed();
   clearSpellPopups();
   clearChronicle();
@@ -1504,6 +1513,7 @@ function resumeRun(): void {
   damageTutorialSeen = (host.current?.stats.damageTaken ?? 0) > 0
     || readMeta().damageTutorialDismissed;
   damageTutorialMute = false;
+  tutorial = null;
   clearProcFeed();
   clearSpellPopups();
   clearChronicle();
@@ -1726,6 +1736,22 @@ app.addEventListener('click', (event) => {
       damageTutorialMute = false;
       render();
       break;
+    case 'tutorial-skip':
+      closeTutorial();
+      render();
+      break;
+    case 'tutorial-back':
+      advanceTutorial(-1);
+      break;
+    case 'tutorial-next':
+      advanceTutorial(1);
+      break;
+    case 'replay-tutorial': {
+      const kind: TutorialKind = target.dataset.kind === 'curse' ? 'curse' : 'shop';
+      tutorial = { kind, step: 0, mode: 'static', replay: true };
+      render();
+      break;
+    }
     case 'help':
       screen = 'help';
       lastTick = performance.now();
@@ -2144,6 +2170,9 @@ if (typeof window.addEventListener === 'function') {
   window.addEventListener('scroll', updateMobileTimerVisibility, { passive: true });
   window.addEventListener('scroll', updateMobileDamageVisibility, { passive: true });
   window.addEventListener('scroll', updateMobileVitalsVisibility, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (tutorial?.mode === 'spotlight') positionTutorial();
+  }, { passive: true });
   window.addEventListener('resize', () => {
     updateMobileTimerVisibility();
     updateMobileDamageVisibility();
@@ -2304,6 +2333,7 @@ function render(): void {
   );
   music.setBoss(bossMusic);
   if (screen === 'run' && view) music.setLevel(view.level);
+  if (screen === 'run' && view) maybeStartTutorial(view);
 
   let html: string;
   if (screen === 'title') {
@@ -2317,7 +2347,9 @@ function render(): void {
   }
   html += noticeHtml();
   if (characterUnlock) html += renderCharacterUnlock();
+  if (tutorial) html += renderTutorial();
   morphApp(html);
+  if (tutorial?.mode === 'spotlight') requestAnimationFrame(positionTutorial);
   if (listInputWasFocused) {
     const next = app!.querySelector<HTMLInputElement>('[data-list-input]');
     if (next) {
@@ -2779,12 +2811,20 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Ascension</h3>
-        <p>Ascension adds extra curse drafts during the run. A1 adds one at level 4, A2 adds one at levels 4 and 8, and higher levels add more along the way, up to A20.</p>
+        <p>Ascension drafts extra curses <b>before the run starts</b>. A1 drafts one, A2 drafts two, and higher levels draft more, up to A20.</p>
       </article>
       <article class="rule-card">
         <h3>Controls</h3>
         <p>Type letters, <b>Backspace</b> to delete, <b>Enter</b> to submit. <b>Space</b> or <b>Esc</b> pauses. Click the <b>MUSIC</b> name to cycle tracks; the mute button is separate. More Power only plays for bosses. Non-English keyboard layouts use the physical QWERTY key positions.</p>
       </article>
+    </div>
+    <div class="help-tutorials">
+      <p class="panel-kicker">TUTORIALS</p>
+      <p class="muted">Replay the first-run explanations.</p>
+      <div class="help-tutorial-actions">
+        <button class="btn" data-action="replay-tutorial" data-kind="shop">SHOP &amp; INVENTORY</button>
+        <button class="btn" data-action="replay-tutorial" data-kind="curse">CURSE DRAFTING</button>
+      </div>
     </div>
     <div class="help-actions">
       <button class="btn primary" data-action="back">GOT IT</button>
@@ -3583,7 +3623,7 @@ function renderMobileSpells(view: RunView): string {
     .join('');
   const spellsTabZ = spellsDrawerOpen ? MOBILE_OPEN_TAB_Z : MOBILE_SPELLS_TAB_Z;
   return `<div class="mobile-spells ${spellsDrawerOpen ? 'open' : ''}" data-morph-key="mobile-spells">
-    <button class="mobile-spells-tab" style="--tab-offset:0px;--tab-z:${spellsTabZ};z-index:${spellsTabZ}" data-action="toggle-spells" aria-expanded="${spellsDrawerOpen}" aria-label="Spells" title="Spells">
+    <button class="mobile-spells-tab" style="--tab-offset:0px;--tab-z:${spellsTabZ};z-index:${spellsTabZ}" data-action="toggle-spells" data-tutorial="mobile-spells" aria-expanded="${spellsDrawerOpen}" aria-label="Spells" title="Spells">
       <span>SPELLS</span><b>${view.spells.length}</b>
     </button>
     <div class="mobile-spells-scrim" data-action="close-spells" aria-hidden="${spellsDrawerOpen ? 'false' : 'true'}"></div>
@@ -3682,7 +3722,7 @@ function renderSidePanel(view: RunView): string {
     <section class="floorplan-panel${compactFloorplan ? ' collapsed' : ''}"${compactFloorplan ? ' tabindex="0" title="Hover or focus to expand the floor map"' : ''}>
       ${renderLevelBadge(view)}
     </section>
-    <section class="spells-section">
+    <section class="spells-section" data-tutorial="spells">
       <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}</span></div>
       <div class="spell-list${compactSpells ? ' compact' : ''}">${compactSpells ? compactSpellRows : spells}</div>
     </section>
@@ -3740,7 +3780,7 @@ function renderItemsPanel(view: RunView): string {
       ? view.items.map((item) => renderItem(view, item)).join('')
       : `<p class="empty-note">No items yet. Shops and the Curse Broker fix that.</p>`;
     return `
-  <aside class="panel items-panel">
+  <aside class="panel items-panel" data-tutorial="items-panel">
     <section class="rail-items">
       <div class="panel-head">
         <span class="panel-kicker">ITEMS</span>
@@ -3801,7 +3841,7 @@ function renderItemsPanel(view: RunView): string {
     : '';
 
   return `
-  <aside class="panel items-panel${shop ? ' loadout-panel' : ''}">
+  <aside class="panel items-panel${shop ? ' loadout-panel' : ''}" data-tutorial="items-panel">
     <section class="rail-items">
       <div class="panel-head">
         <span class="panel-kicker">${shop ? 'LOADOUT' : 'ITEMS'}</span>
@@ -4097,13 +4137,13 @@ function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
     <p class="muted">${phase.boss
       ? 'The boss waits. Take this burden, then face what comes next.'
       : 'Every curse here affects every future encounter. You must take one.'}</p>
-    <div class="curse-grid">
+    <div class="curse-grid" data-tutorial="curse-grid">
       ${phase.options.map((id) => {
         const def = CURSE_BY_ID.get(id);
         if (!def) return '';
         const selected = selectedId === def.id;
         return `
-        <button class="curse-card ${selected ? 'selected' : ''}" data-action="select-curse" data-id="${escapeHtml(def.id)}" aria-pressed="${selected}" data-tip="${escapeHtml(`${def.name}\n${def.rules.join('\n')}`)}" style="--enemy:${bossColor(def.art)}">
+        <button class="curse-card ${selected ? 'selected' : ''}" data-action="select-curse" data-id="${escapeHtml(def.id)}" data-tutorial="curse-card" aria-pressed="${selected}" data-tip="${escapeHtml(`${def.name}\n${def.rules.join('\n')}`)}" style="--enemy:${bossColor(def.art)}">
           <div class="curse-card-art" aria-hidden="true">${enemyArt(def.art)}</div>
           <span class="tag">${def.tags.join(' · ').toUpperCase()}</span>
           <b>${escapeHtml(def.name)}</b>
@@ -4113,7 +4153,7 @@ function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
         </button>`;
       }).join('')}
     </div>
-    <div class="choice-confirm" role="status" aria-live="polite">
+    <div class="choice-confirm" data-tutorial="curse-confirm" role="status" aria-live="polite">
       <button class="btn primary" data-action="confirm-curse" ${selectedId ? '' : 'disabled'}>${selectedId ? 'CONFIRM CURSE' : 'SELECT A CURSE'}</button>
       <p class="hint">Tap a curse to inspect it. Nothing is taken until you confirm.</p>
     </div>
@@ -4201,7 +4241,7 @@ function renderShop(view: RunView, phase: Extract<PhaseView, { kind: 'shop' }>):
           ? `<s>${offer.price} G</s> ${finalPrice} G`
           : `${offer.price} G`;
       return `
-      <article class="offer-card ${isFood ? 'food' : offer.kind} ${cannotAfford ? 'unavailable' : ''} ${offer.sale ? 'sale' : ''} ${isRare ? 'rare' : isUncommon ? 'uncommon' : ''}">
+      <article class="offer-card ${isFood ? 'food' : offer.kind} ${cannotAfford ? 'unavailable' : ''} ${offer.sale ? 'sale' : ''} ${isRare ? 'rare' : isUncommon ? 'uncommon' : ''}"${isFood ? ' data-tutorial="food-offer"' : offer.kind === 'item' ? ' data-tutorial="item-offer"' : ''}>
         <div class="offer-top">
           <span class="item-emoji" aria-hidden="true">${info.icon}</span>
           <div class="offer-badges">
@@ -4223,8 +4263,8 @@ function renderShop(view: RunView, phase: Extract<PhaseView, { kind: 'shop' }>):
   return `
   <div class="phase-card shop">
     ${coupon > 0 ? `<p class="hint coupon-hint">Coupon Book: the first item or food purchase costs ${coupon} less.</p>` : ''}
-    <div class="offer-grid">${offers}</div>
-    <div class="shop-actions">
+    <div class="offer-grid" data-tutorial="shop-offers">${offers}</div>
+    <div class="shop-actions" data-tutorial="shop-actions">
       <button class="btn" data-action="reroll">REROLL · ${phase.rerollCost} G</button>
       <button class="btn ghost" data-action="continue">LEAVE →</button>
     </div>
@@ -4479,6 +4519,190 @@ function renderDamageTutorial(): string {
       <button class="btn primary big" data-action="dismiss-damage-tutorial">GOT IT</button>
     </div>
   </div>`;
+}
+
+interface TutorialStep {
+  kicker: string;
+  title: string;
+  body: string;
+  target: string;
+}
+
+const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
+  shop: [
+    {
+      kicker: 'THE SHOP',
+      title: 'Spend gold. Leave stronger.',
+      body: 'Buy gear, food, and spells here. Pick an offer, then keep shopping until you leave.',
+      target: '[data-tutorial="shop-offers"]',
+    },
+    {
+      kicker: 'INVENTORY SLOTS',
+      title: 'Equipped items work.',
+      body: 'Your loadout shows used and total slots. Equipped gear is active; bagged gear is not. Click or drag items to move them.',
+      target: '[data-tutorial="items-panel"]',
+    },
+    {
+      kicker: 'FOOD',
+      title: 'Food never takes a slot.',
+      body: 'Food is eaten the moment you buy it and applies immediately. It cannot be equipped, sold, or saved.',
+      target: '[data-tutorial="food-offer"]',
+    },
+    {
+      kicker: 'ITEMS',
+      title: 'Items take a slot.',
+      body: 'Items use inventory slots while equipped. Rare items are still ordinary items with a slot.',
+      target: '[data-tutorial="item-offer"]',
+    },
+    {
+      kicker: 'SPELLS',
+      title: 'Spells are your actions.',
+      body: 'Spells you own live here. Cast them during a fight. Shops can sell more.',
+      target: '[data-tutorial="spells"]',
+    },
+    {
+      kicker: "WHEN YOU'RE DONE",
+      title: 'Reroll or leave.',
+      body: 'Rerolls cost gold and double each time. Leave when your build is ready.',
+      target: '[data-tutorial="shop-actions"]',
+    },
+  ],
+  curse: [
+    {
+      kicker: 'CURSE DRAFT',
+      title: 'Choose a burden.',
+      body: 'You must take one curse. It lasts for the rest of the run.',
+      target: '[data-tutorial="curse-grid"]',
+    },
+    {
+      kicker: 'WHAT CURSES DO',
+      title: 'They change the rules.',
+      body: 'Curses can change damage, HP, slots, shops, or the clock. Some stack; some do not.',
+      target: '[data-tutorial="curse-card"]',
+    },
+    {
+      kicker: 'CONFIRM',
+      title: 'Select, then confirm.',
+      body: 'Tap a curse to inspect it. Nothing is taken until you confirm.',
+      target: '[data-tutorial="curse-confirm"]',
+    },
+  ],
+};
+
+function renderTutorialArt(kind: TutorialKind, step: number): string {
+  if (kind === 'curse') {
+    const cardActive = step < 2 ? ' active' : '';
+    const confirmActive = step === 2 ? ' active' : '';
+    return `<div class="tutorial-art curse" aria-hidden="true">
+      <span class="tutorial-art-card${cardActive}">☠<b>CURSE</b></span>
+      <span class="tutorial-art-card${cardActive}">☠<b>CURSE</b></span>
+      <span class="tutorial-art-card${cardActive}">☠<b>CURSE</b></span>
+      <span class="tutorial-art-chip${confirmActive}">CONFIRM</span>
+    </div>`;
+  }
+  const chips = [
+    ['🛒', 'SHOP'],
+    ['🎒', 'SLOTS'],
+    ['🍎', 'FOOD'],
+    ['📦', 'ITEMS'],
+    ['✨', 'SPELLS'],
+    ['↻', 'REROLL'],
+  ] as const;
+  return `<div class="tutorial-art shop" aria-hidden="true">
+    ${chips.map(([icon, label], index) => (
+      `<span class="tutorial-art-chip${index === step ? ' active' : ''}">${icon}<b>${label}</b></span>`
+    )).join('')}
+  </div>`;
+}
+
+function renderTutorial(): string {
+  if (!tutorial) return '';
+  const steps = TUTORIALS[tutorial.kind];
+  const index = Math.max(0, Math.min(tutorial.step, steps.length - 1));
+  const step = steps[index];
+  const last = index === steps.length - 1;
+  const staticMode = tutorial.mode === 'static';
+  return `<div class="tutorial-layer ${tutorial.mode}" data-morph-key="tutorial">
+    <div class="tutorial-blocker"></div>
+    ${staticMode ? '' : '<div class="tutorial-spotlight" aria-hidden="true"></div>'}
+    <div class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+      <p class="panel-kicker">${escapeHtml(step.kicker)}</p>
+      <h2 id="tutorial-title">${escapeHtml(step.title)}</h2>
+      <p>${escapeHtml(step.body)}</p>
+      ${staticMode ? renderTutorialArt(tutorial.kind, index) : ''}
+      <div class="tutorial-actions">
+        <button class="btn ghost tiny" data-action="tutorial-skip">SKIP</button>
+        <div class="tutorial-nav">
+          ${index > 0 ? '<button class="btn ghost" data-action="tutorial-back">BACK</button>' : ''}
+          <button class="btn primary" data-action="tutorial-next">${last ? 'GOT IT' : 'NEXT'}</button>
+        </div>
+      </div>
+      <p class="tutorial-count">${index + 1} / ${steps.length}</p>
+    </div>
+  </div>`;
+}
+
+function positionTutorial(): void {
+  if (!tutorial || tutorial.mode !== 'spotlight') return;
+  const layer = document.querySelector<HTMLElement>('.tutorial-layer');
+  const spot = layer?.querySelector<HTMLElement>('.tutorial-spotlight');
+  const step = TUTORIALS[tutorial.kind][tutorial.step];
+  const target = step ? document.querySelector<HTMLElement>(step.target) : null;
+  if (!layer || !spot || !target) {
+    layer?.classList.add('no-target');
+    return;
+  }
+  const apply = (): void => {
+    const rect = target.getBoundingClientRect();
+    spot.style.left = `${Math.max(4, rect.left - 6)}px`;
+    spot.style.top = `${Math.max(4, rect.top - 6)}px`;
+    spot.style.width = `${Math.max(0, Math.min(window.innerWidth - 8, rect.width + 12))}px`;
+    spot.style.height = `${Math.max(0, rect.height + 12)}px`;
+    layer.classList.toggle('top', rect.bottom > window.innerHeight * 0.6);
+    layer.classList.remove('no-target');
+  };
+  const rect = target.getBoundingClientRect();
+  if (rect.top < 16 || rect.bottom > window.innerHeight - 16) {
+    target.scrollIntoView({ block: 'center', behavior: 'auto' });
+    requestAnimationFrame(apply);
+  } else {
+    apply();
+  }
+}
+
+function maybeStartTutorial(view: RunView): void {
+  if (tutorial || damageTutorialOpen || characterUnlock || characterTip) return;
+  const kind: TutorialKind | null = view.phase.kind === 'shop'
+    ? 'shop'
+    : view.phase.kind === 'curse'
+      ? 'curse'
+      : null;
+  if (!kind) return;
+  if (readMeta().tutorialsSeen.includes(kind)) return;
+  tutorial = {
+    kind,
+    step: 0,
+    mode: isMobileLayout() ? 'static' : 'spotlight',
+    replay: false,
+  };
+}
+
+function closeTutorial(): void {
+  if (!tutorial) return;
+  markTutorialSeen(tutorial.kind);
+  tutorial = null;
+}
+
+function advanceTutorial(delta: number): void {
+  if (!tutorial) return;
+  const next = tutorial.step + delta;
+  if (next < 0) return;
+  if (next >= TUTORIALS[tutorial.kind].length) {
+    closeTutorial();
+  } else {
+    tutorial.step = next;
+  }
+  render();
 }
 
 function renderPurgeModal(view: RunView): string {

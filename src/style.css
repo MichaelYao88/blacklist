@@ -4026,6 +4026,181 @@ button {
   background: rgba(231, 184, 90, 0.16);
 }
 
+/* first-run coachmarks */
+.help-tutorials {
+  width: min(720px, 100%);
+  margin: 18px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.help-tutorials p {
+  margin: 4px 0 10px;
+}
+
+.help-tutorial-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tutorial-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.tutorial-layer.static {
+  align-items: center;
+  background: rgba(5, 4, 8, 0.72);
+}
+
+.tutorial-layer.top {
+  align-items: flex-start;
+}
+
+.tutorial-layer.no-target {
+  background: rgba(5, 4, 8, 0.72);
+}
+
+.tutorial-blocker {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.tutorial-spotlight {
+  position: fixed;
+  z-index: 1;
+  border: 1px solid rgba(231, 184, 90, 0.9);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 9999px rgba(5, 4, 8, 0.72),
+    0 0 24px rgba(231, 184, 90, 0.35);
+  pointer-events: none;
+  transition: left 150ms ease, top 150ms ease, width 150ms ease, height 150ms ease;
+}
+
+.tutorial-card {
+  position: relative;
+  z-index: 2;
+  width: min(560px, 100%);
+  max-height: min(72vh, 620px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid rgba(231, 184, 90, 0.45);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(29, 23, 41, 0.98), rgba(12, 10, 17, 0.99));
+  box-shadow: 0 24px 90px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.tutorial-card h2 {
+  margin: 4px 0 8px;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.tutorial-card > p {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.tutorial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.tutorial-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.tutorial-count {
+  margin: 10px 0 0;
+  color: var(--faint);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.tutorial-art {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.tutorial-art-chip,
+.tutorial-art-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 72px;
+  padding: 10px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.tutorial-art-chip b,
+.tutorial-art-card b {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+}
+
+.tutorial-art-chip.active,
+.tutorial-art-card.active {
+  border-color: var(--gold);
+  background: rgba(231, 184, 90, 0.12);
+  color: var(--gold-soft);
+}
+
+@media (max-width: 860px) {
+  .tutorial-layer {
+    padding: 0;
+  }
+
+  .tutorial-layer.spotlight {
+    background: rgba(5, 4, 8, 0.72);
+  }
+
+  .tutorial-layer.static {
+    align-items: flex-end;
+  }
+
+  .tutorial-spotlight {
+    display: none;
+  }
+
+  .tutorial-card {
+    width: 100%;
+    max-height: 82vh;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+  }
+}
+
 /* item proc feed */
 #proc-root {
   position: fixed;

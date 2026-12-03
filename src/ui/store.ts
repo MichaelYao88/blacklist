@@ -47,6 +47,8 @@ export interface Meta {
   simpleWordsAskedRun: number;
   /** Bonus gold granted to the next run for reaching floor 8. Consumed at start. */
   nextRunGold: number;
+  /** Tutorial ids the player has already seen. */
+  tutorialsSeen: string[];
   /** Character ids the player has unlocked. The Soldier is always present. */
   characters: string[];
   /** Character ids that have won at least one run. */
@@ -97,6 +99,7 @@ const DEFAULT_META: Meta = {
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
   nextRunGold: 0,
+  tutorialsSeen: [],
   characters: ['runner'],
   victoriousCharacters: [],
   ascensionClears: {},
@@ -183,6 +186,9 @@ export function readMeta(): Meta {
       simpleWordsUnlocked,
       simpleWordsAskedRun,
       nextRunGold: Math.max(0, Number(parsed.nextRunGold) || 0),
+      tutorialsSeen: Array.isArray(parsed.tutorialsSeen)
+        ? [...new Set(parsed.tutorialsSeen.filter((id) => typeof id === 'string'))]
+        : [],
       characters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.characters)
@@ -365,6 +371,15 @@ export function consumeNextRunGold(): number {
     writeMeta(meta);
   }
   return amount;
+}
+
+/** Remember that a first-run tutorial has been shown. */
+export function markTutorialSeen(id: string): void {
+  const meta = readMeta();
+  if (!meta.tutorialsSeen.includes(id)) {
+    meta.tutorialsSeen = [...meta.tutorialsSeen, id];
+    writeMeta(meta);
+  }
 }
 
 export function recordStart(): void {
