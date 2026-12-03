@@ -1964,11 +1964,11 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'evil-parrot',
     name: 'Evil Parrot',
-    description: 'Gives continuous hints while you fight. The first hint each round is free, then it steals 1g, 2g, 3g... Bribe it with a cracker for an immediate hint. The suggestion is a possible word and will not be the answer word unless it is the only one left.',
+    description: 'Continuous hints while you fight, at an increasing price: free, then 1g, 2g, 3g... each round. Bribe it with a cracker for an immediate hint. Its suggestion is a possible word and will not be the answer unless it is the only one left.',
     dynamicDescription: (data) => {
       const hints = data._roundHints ?? 0;
       const next = hints === 0 ? 'free' : `${hints}g`;
-      return `Continuous hints while you fight. The next hint this round is ${next}, then it steals 1g more each time. Bribe it with a cracker for an immediate hint. The suggestion is a possible word and will not be the answer word unless it is the only one left.`;
+      return `Continuous hints while you fight, at an increasing price. The next hint this round is ${next}, then 1g, 2g, 3g... Bribe it with a cracker for an immediate hint. Its suggestion is a possible word and will not be the answer unless it is the only one left.`;
     },
     price: 16,
     kind: 'gear',
