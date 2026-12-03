@@ -95,6 +95,7 @@ import werewolfDeath from '../assets/sprites/werewolf-death.png';
 import werewolfPortrait from '../assets/sprites/werewolf-portrait.png';
 import { sfx } from './audio';
 import { music } from './music';
+import { dismissIntroSplash, startIntroSplash } from './introSplash';
 import { ASCENSION_MAX, ascensionSummary } from '../core/ascension';
 
 interface CharacterSprite {
@@ -463,9 +464,7 @@ interface Notice {
   kind: 'info' | 'good' | 'bad';
 }
 let screen: Screen = 'title';
-const TITLE_SPLASH_MS = 2_000;
 let titleSplashDone = false;
-let titleSplashTimer: number | undefined;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
@@ -2310,6 +2309,10 @@ function render(): void {
     selectedAscension = readMeta().selectedAscension;
     simpleWords = readMeta().simpleWords;
   }
+  if (screen !== 'title') {
+    dismissIntroSplash();
+    titleSplashDone = true;
+  }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
   const savedScroll = epoch === renderedEpoch ? captureScrollPositions() : null;
   const listInputWasFocused = screen === 'run' && listModalOpen
@@ -2682,16 +2685,13 @@ function renderCharacterTip(): string {
 }
 
 function beginTitleSplash(): void {
-  if (titleSplashDone || titleSplashTimer !== undefined) return;
-  titleSplashTimer = window.setTimeout(() => {
-    titleSplashTimer = undefined;
-    titleSplashDone = true;
-    const screenEl = app?.querySelector<HTMLElement>('.title-screen');
-    if (screenEl) {
-      screenEl.classList.remove('splash');
-      screenEl.classList.add('loaded');
-    }
-  }, TITLE_SPLASH_MS);
+  if (titleSplashDone) return;
+  startIntroSplash({
+    onEnterMenu: () => {
+      titleSplashDone = true;
+      render();
+    },
+  });
 }
 
 function renderTitle(): string {
