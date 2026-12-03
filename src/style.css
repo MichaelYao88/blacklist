@@ -2247,7 +2247,6 @@ button {
   min-height: 100vh;
   padding: 40px 20px;
   text-align: center;
-  overflow-x: hidden;
 }
 
 .title-screen::before {
@@ -2274,13 +2273,18 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px;
+  padding: 40px clamp(14px, 4vw, 24px);
   text-align: center;
   pointer-events: none;
+  overflow: visible;
   transition:
     opacity 900ms ease,
     transform 1200ms cubic-bezier(0.22, 0.9, 0.28, 1),
     filter 900ms ease;
+}
+
+.title-screen.pending .title-splash {
+  opacity: 0;
 }
 
 .title-screen.splash .title-splash {
@@ -2322,6 +2326,8 @@ button {
   backdrop-filter: blur(14px);
 }
 
+.title-screen.pending .title-card,
+.title-screen.pending .title-foot,
 .title-screen.splash .title-card,
 .title-screen.splash .title-foot {
   display: none;
@@ -2398,13 +2404,15 @@ button {
 }
 
 .logo {
+  max-width: 100%;
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(3.6rem, 13vw, 8.4rem);
+  font-size: clamp(2.2rem, 12vw, 8.4rem);
   font-weight: 500;
   line-height: 0.9;
   letter-spacing: 0.08em;
   text-indent: 0.08em;
+  white-space: nowrap;
 }
 
 .logo span {
@@ -6447,8 +6455,9 @@ button {
 
 .intro-splash__frame {
   position: relative;
-  width: min(100vw, calc(100vh * 9 / 16));
-  height: min(100vh, calc(100vw * 16 / 9));
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #08070b;
   isolation: isolate;
@@ -6459,8 +6468,8 @@ button {
   left: 0;
   top: 0;
   width: 100%;
-  /* source art is 720x2260; the frame is 9:16 (720x1280) */
-  height: 176.5625%;
+  /* source art is 720x2260; cover the viewport width and crop vertically */
+  height: 313.8889vw;
   transform-origin: 50% 0%;
   will-change: transform;
 }

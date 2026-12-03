@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const analyticsMocks = vi.hoisted(() => ({
   trackGameLoaded: vi.fn(),
@@ -25,10 +25,6 @@ function stopAppIntervals(): void {
 
 function pressSkip(key = 'Enter'): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-}
-
-function tap(root: HTMLElement): void {
-  root.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
 function setReducedMotion(reduced: boolean): void {
@@ -57,17 +53,27 @@ async function loadTitle(meta: Record<string, unknown>): Promise<HTMLElement> {
   return document.getElementById('app') as HTMLElement;
 }
 
+function titleScreen(root: HTMLElement): HTMLElement {
+  return root.querySelector<HTMLElement>('.title-screen') as HTMLElement;
+}
+
 describe('cinematic title splash', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  });
+
   afterEach(async () => {
     const intro = await import('../src/ui/introSplash');
     intro.dismissIntroSplash();
     stopAppIntervals();
+    vi.useRealTimers();
     vi.restoreAllMocks();
+    setReducedMotion(false);
     analyticsMocks.trackGameLoaded.mockClear();
   });
 
-  it('plays before the menu, skips to Tap to begin, then reveals the loaded title card', async () => {
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.2);
+  it('has no tap gate and skips the pan into the title fade, not the menu', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const root = await loadTitle({
       runs: 3,
       ascension: 1,
@@ -76,35 +82,61 @@ describe('cinematic title splash', () => {
     });
 
     expect(analyticsMocks.trackGameLoaded).toHaveBeenCalledWith(false, 3);
-
-    const screen = root.querySelector<HTMLElement>('.title-screen');
-    expect(screen?.classList.contains('splash')).toBe(true);
-    expect(screen?.classList.contains('loaded')).toBe(false);
+    expect(titleScreen(root).classList.contains('splash')).toBe(false);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
     expect(root.querySelector('.title-card [data-action="new-run"]')).not.toBeNull();
 
     const intro = document.querySelector<HTMLElement>('.intro-splash');
     expect(intro).not.toBeNull();
     expect(intro?.dataset.character).toBe('curseblade');
+    expect(intro?.textContent).not.toContain('Tap to begin');
+    expect(intro?.querySelector('[data-intro-tap]')).toBeNull();
+    expect(intro?.querySelector('[data-intro-title]')).toBeNull();
     const hero = intro?.querySelector<HTMLImageElement>('[data-intro-hero]');
     expect(hero?.alt).toContain('Curseblade');
     expect(hero?.getAttribute('src')).toContain('scene-curseblade');
     const wind = intro?.querySelector<HTMLElement>('[data-intro-wind]');
     expect(wind?.style.getPropertyValue('mask-image')).toContain('wind-curseblade');
-    expect(random).toHaveBeenCalled();
 
     pressSkip();
-    expect(intro?.dataset.introState).toBe('ended');
-    expect(intro?.querySelector<HTMLElement>('[data-intro-tap]')?.textContent).toBe('Tap to begin');
-    expect(root.querySelector('.title-screen.loaded')).toBeNull();
-
-    tap(intro as HTMLElement);
     expect(document.querySelector('.intro-splash')).toBeNull();
-    expect(root.querySelector('.title-screen')?.classList.contains('loaded')).toBe(true);
-    expect(root.querySelector('.title-screen')?.classList.contains('splash')).toBe(false);
+    expect(titleScreen(root).classList.contains('splash')).toBe(true);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+
+    vi.advanceTimersByTime(2000);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+
+    pressSkip();
+    expect(titleScreen(root).classList.contains('loaded')).toBe(true);
+    expect(titleScreen(root).classList.contains('splash')).toBe(false);
+    expect(document.querySelector('.intro-splash')).toBeNull();
+  });
+
+  it('auto-advances to the menu only after 2400ms from the title fade', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const root = await loadTitle({
+      runs: 1,
+      ascension: 0,
+      selectedAscension: 0,
+      characters: ['runner'],
+    });
+
+    pressSkip();
+    expect(document.querySelector('.intro-splash')).toBeNull();
+    expect(titleScreen(root).classList.contains('splash')).toBe(true);
+
+    vi.advanceTimersByTime(2000);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+    expect(document.querySelector('.intro-splash')).toBeNull();
+
+    vi.advanceTimersByTime(400);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(true);
+    expect(titleScreen(root).classList.contains('splash')).toBe(false);
+    expect(document.querySelector('.intro-splash')).toBeNull();
     expect(root.querySelector('.title-card [data-action="new-run"]')).not.toBeNull();
   });
 
-  it('jumps straight to the end for reduced motion and still waits for a tap', async () => {
+  it('starts reduced motion at the title fade and still auto-advances after 2400ms', async () => {
     setReducedMotion(true);
     vi.spyOn(Math, 'random').mockReturnValue(0.8);
     const root = await loadTitle({
@@ -115,19 +147,16 @@ describe('cinematic title splash', () => {
     });
 
     expect(analyticsMocks.trackGameLoaded).toHaveBeenCalledWith(false, 1);
-
-    const intro = document.querySelector<HTMLElement>('.intro-splash');
-    expect(intro).not.toBeNull();
-    expect(intro?.classList.contains('intro-splash--reduced')).toBe(true);
-    expect(intro?.dataset.character).toBe('soldier');
-    expect(intro?.dataset.introState).toBe('ended');
-    expect(intro?.querySelector<HTMLImageElement>('[data-intro-hero]')?.alt).toContain('Soldier');
-    expect(intro?.querySelector<HTMLElement>('[data-intro-tap]')?.style.opacity).toBe('1');
-    expect(root.querySelector('.title-screen')?.classList.contains('loaded')).toBe(false);
-
-    tap(intro as HTMLElement);
     expect(document.querySelector('.intro-splash')).toBeNull();
-    expect(root.querySelector('.title-screen')?.classList.contains('loaded')).toBe(true);
+    expect(titleScreen(root).classList.contains('splash')).toBe(true);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+
+    vi.advanceTimersByTime(2000);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+
+    vi.advanceTimersByTime(400);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(true);
+    expect(document.querySelector('.intro-splash')).toBeNull();
   });
 
   it('does not replay the cinematic when returning to the title from another screen', async () => {
@@ -139,16 +168,16 @@ describe('cinematic title splash', () => {
       characters: ['runner'],
     });
 
-    const intro = document.querySelector<HTMLElement>('.intro-splash');
     pressSkip();
-    tap(intro as HTMLElement);
+    pressSkip();
     expect(document.querySelector('.intro-splash')).toBeNull();
+    expect(titleScreen(root).classList.contains('loaded')).toBe(true);
 
     root.querySelector<HTMLElement>('[data-action="help"]')?.click();
     root.querySelector<HTMLElement>('[data-action="back"]')?.click();
 
     expect(document.querySelector('.intro-splash')).toBeNull();
-    expect(root.querySelector('.title-screen')?.classList.contains('loaded')).toBe(true);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(true);
   });
 
   it('drops skip listeners when dismissed without entering the menu', async () => {
@@ -165,7 +194,30 @@ describe('cinematic title splash', () => {
     expect(document.querySelector('.intro-splash')).toBeNull();
 
     pressSkip();
-    expect(root.querySelector('.title-screen')?.classList.contains('loaded')).toBe(false);
+    vi.advanceTimersByTime(2400);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
+  });
+
+  it('can seek the intro to mid-pan and to the post-flash title fade', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.2);
+    const root = await loadTitle({
+      runs: 1,
+      ascension: 0,
+      selectedAscension: 0,
+      characters: ['runner'],
+    });
+
+    const intro = await import('../src/ui/introSplash');
+    const overlay = document.querySelector<HTMLElement>('.intro-splash');
+    const scene = overlay?.querySelector<HTMLElement>('[data-intro-scene]');
+    intro.seekIntroSplash(4);
+    expect(document.querySelector('.intro-splash')).not.toBeNull();
+    expect(scene?.style.transform).toContain('scale');
+
+    intro.seekIntroSplash(9.08);
+    expect(document.querySelector('.intro-splash')).toBeNull();
+    expect(titleScreen(root).classList.contains('splash')).toBe(true);
+    expect(titleScreen(root).classList.contains('loaded')).toBe(false);
   });
 });
 

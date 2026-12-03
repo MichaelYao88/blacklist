@@ -24,7 +24,8 @@ const HEROES: Record<HeroId, HeroAssets> = {
   },
 };
 
-const DURATION = 11.8;
+const ART_WIDTH = 720;
+const ART_HEIGHT = 2260;
 const SCALE0 = 1.82;
 const SCALE1 = 1.12;
 const T = {
@@ -34,11 +35,8 @@ const T = {
   flashStart: 8.5,
   flashPeak: 8.68,
   flashEnd: 9.08,
-  titleStart: 8.85,
-  titleDur: 1.8,
-  tapStart: 10.7,
-  tapIn: 11.3,
 };
+const DURATION = T.flashEnd;
 
 const WIND_FILTER_ID = 'intro-splash-wind';
 
@@ -117,15 +115,21 @@ interface Shard {
 }
 
 export interface IntroSplashOptions {
-  onEnterMenu: () => void;
+  onFlashEnd: () => void;
 }
 
 let activeRoot: HTMLElement | null = null;
+let activeSeek: ((timeSeconds: number) => void) | null = null;
 let introStarted = false;
 let sessionTeardown: (() => void) | null = null;
 
 export function introSplashActive(): boolean {
   return activeRoot !== null;
+}
+
+/** Jump the running intro to a specific time. Used by screenshot tooling. */
+export function seekIntroSplash(timeSeconds: number): void {
+  activeSeek?.(timeSeconds);
 }
 
 /** Remove the intro without advancing. Returns true when an intro was active. */
@@ -144,13 +148,19 @@ export function startIntroSplash(options: IntroSplashOptions): void {
   if (introStarted || activeRoot) return;
   introStarted = true;
 
-  const heroId: HeroId = Math.random() < 0.5 ? 'curseblade' : 'soldier';
-  const hero = HEROES[heroId];
   const reduce = typeof window.matchMedia === 'function'
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  if (reduce) {
+    options.onFlashEnd();
+    return;
+  }
+
+  const heroId: HeroId = Math.random() < 0.5 ? 'curseblade' : 'soldier';
+  const hero = HEROES[heroId];
+
   const root = document.createElement('div');
-  root.className = `intro-splash${reduce ? ' intro-splash--reduced' : ''}`;
+  root.className = 'intro-splash';
   root.dataset.character = heroId;
   root.dataset.introState = 'running';
   root.setAttribute('role', 'dialog');
@@ -173,23 +183,10 @@ export function startIntroSplash(options: IntroSplashOptions): void {
           <div class="intro-splash__glows" data-intro-glows></div>
           <div class="intro-splash__orbits" data-intro-orbits></div>
           <div class="intro-splash__wisps" data-intro-wisps></div>
+          <div class="intro-splash__shards" data-intro-shards></div>
         </div>
         <div class="intro-splash__vignette" data-intro-vignette></div>
-        <div class="intro-splash__shards" data-intro-shards></div>
         <div class="intro-splash__flash" data-intro-flash></div>
-        <div class="intro-splash__scrim" data-intro-scrim></div>
-        <div class="intro-splash__title" data-intro-title>
-          <div class="intro-splash__mark" aria-hidden="true">
-            <span class="intro-splash__ring intro-splash__ring--1" data-intro-ring1></span>
-            <span class="intro-splash__ring intro-splash__ring--2" data-intro-ring2></span>
-            <span class="intro-splash__ring intro-splash__ring--3"></span>
-            <span class="intro-splash__mark-letter">B</span>
-          </div>
-          <p class="intro-splash__kicker">A WORD ROGUELIKE</p>
-          <h1 class="intro-splash__logo">BLACK<span>LIST</span></h1>
-          <p class="intro-splash__tagline">Every curse is a choice. Every word is a way through.</p>
-        </div>
-        <div class="intro-splash__tap" data-intro-tap>Tap to begin</div>
         <div class="intro-splash__fade" data-intro-fade></div>
       </div>
     </div>`;
@@ -198,9 +195,6 @@ export function startIntroSplash(options: IntroSplashOptions): void {
   const windLayer = must<HTMLElement>(root, '[data-intro-wind]');
   const fade = must<HTMLElement>(root, '[data-intro-fade]');
   const flash = must<HTMLElement>(root, '[data-intro-flash]');
-  const scrim = must<HTMLElement>(root, '[data-intro-scrim]');
-  const title = must<HTMLElement>(root, '[data-intro-title]');
-  const tap = must<HTMLElement>(root, '[data-intro-tap]');
   const vignette = must<HTMLElement>(root, '[data-intro-vignette]');
   const windOffset = must<SVGElement>(root, '[data-wind-offset]');
   const windDisp = must<SVGElement>(root, '[data-wind-disp]');
@@ -209,8 +203,6 @@ export function startIntroSplash(options: IntroSplashOptions): void {
   const orbitsRoot = must<HTMLElement>(root, '[data-intro-orbits]');
   const wispsRoot = must<HTMLElement>(root, '[data-intro-wisps]');
   const shardsRoot = must<HTMLElement>(root, '[data-intro-shards]');
-  const ring1 = must<HTMLElement>(root, '[data-intro-ring1]');
-  const ring2 = must<HTMLElement>(root, '[data-intro-ring2]');
 
   windLayer.style.setProperty('-webkit-mask-image', `url('${hero.wind}')`);
   windLayer.style.setProperty('mask-image', `url('${hero.wind}')`);
@@ -281,93 +273,55 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     };
   });
 
-  let titleAnim: Animation | null = null;
-  let titleAnimReady = false;
-
-  function ensureTitleAnim(): Animation | null {
-    if (titleAnimReady) return titleAnim;
-    titleAnimReady = true;
-    if (typeof title.animate !== 'function') return null;
-    titleAnim = title.animate(
-      [
-        { offset: 0, opacity: 0, transform: 'translateY(16px) scale(0.97)', filter: 'blur(8px)' },
-        { offset: 0.55, opacity: 1 },
-        { offset: 1, opacity: 1, transform: 'none', filter: 'blur(0px)' },
-      ],
-      { duration: T.titleDur * 1000, easing: 'cubic-bezier(0.22, 0.9, 0.28, 1)', fill: 'both' },
-    );
-    titleAnim.pause();
-    return titleAnim;
-  }
-
-  function seek(time: number, reduced: boolean): void {
+  function seek(time: number): void {
     const t = clamp(time, 0, DURATION);
+    const viewportW = window.innerWidth || root.clientWidth || ART_WIDTH;
+    const viewportH = window.innerHeight || root.clientHeight || ART_HEIGHT;
+    const baseHeight = viewportW * (ART_HEIGHT / ART_WIDTH);
+    const coverScale = Math.max(1, viewportH / baseHeight);
 
     let k = 0;
     if (t >= T.panEnd) k = 1;
     else if (t > T.panStart) k = easeInOutCubic((t - T.panStart) / (T.panEnd - T.panStart));
-    const scale = lerp(SCALE0, SCALE1, k);
-    const visibleTop = k * (1 - 1280 / (2260 * SCALE1) - 18 / 2260);
+    // SCALE0/SCALE1 were authored for a letterboxed 9:16 frame. On a wide
+    // desktop viewport, applying them on top of width-fitting crops the
+    // tower to a tight texture close-up. Keep the original zoom on
+    // portrait / 9:16-or-taller screens; on wider screens, fill the
+    // viewport with only a little extra zoom.
+    const portraitZoom = lerp(SCALE0, SCALE1, k);
+    const wideZoom = lerp(1.18, 1.04, k);
+    const isWide = viewportW / viewportH > 9 / 16 + 0.05;
+    const scale = coverScale * (isWide ? wideZoom : Math.max(1, portraitZoom));
+    const finalScale = coverScale * (isWide ? 1.04 : Math.max(1, SCALE1));
+    const visibleFrac = viewportH / (baseHeight * finalScale);
+    const portraitEndTop = 1 - visibleFrac - 18 / ART_HEIGHT;
+    // On wide screens a bottom-aligned cover crop cuts off the hero's head.
+    // Pin the end frame on the upper body instead (head, cape, sword).
+    const wideEndTop = 0.70;
+    const visibleTop = k * (isWide ? wideEndTop : portraitEndTop);
     const ty = -visibleTop * scale * 100;
     sceneLayer.style.transform = `translateY(${ty}%) scale(${scale})`;
+    sceneLayer.style.visibility = t >= T.flashPeak ? 'hidden' : 'visible';
 
-    fade.style.opacity = reduced ? '0' : String(t >= T.fadeInEnd ? 0 : 1 - t / T.fadeInEnd);
+    fade.style.opacity = String(t >= T.fadeInEnd ? 0 : 1 - t / T.fadeInEnd);
 
     let flashOp = 0;
-    if (!reduced && t >= T.flashStart && t < T.flashEnd) {
+    if (t >= T.flashStart && t < T.flashEnd) {
       if (t <= T.flashPeak) flashOp = (t - T.flashStart) / (T.flashPeak - T.flashStart);
       else flashOp = 1 - (t - T.flashPeak) / (T.flashEnd - T.flashPeak);
       flashOp = Math.pow(clamp(flashOp, 0, 1), 0.85);
     }
     flash.style.opacity = String(flashOp * 0.94);
 
-    let scrimT = 0;
-    if (t >= T.titleStart + 0.45) scrimT = 1;
-    else if (t > T.flashStart) scrimT = clamp((t - T.flashStart) / 0.8, 0, 1);
-    if (reduced) scrimT = 1;
-    scrim.style.opacity = String(scrimT);
-
-    const anim = ensureTitleAnim();
-    if (anim) {
-      if (reduced) {
-        anim.currentTime = T.titleDur * 1000;
-      } else if (t < T.titleStart) {
-        anim.currentTime = 0;
-      } else {
-        anim.currentTime = Math.min((t - T.titleStart) * 1000, T.titleDur * 1000);
-      }
-    } else {
-      const progress = reduced ? 1 : clamp((t - T.titleStart) / T.titleDur, 0, 1);
-      title.style.opacity = String(progress);
-      title.style.transform = progress >= 1 ? 'none' : `translateY(${16 * (1 - progress)}px) scale(${0.97 + 0.03 * progress})`;
-    }
-
-    let tapOp = 0;
-    if (t >= T.tapIn) tapOp = 1;
-    else if (t > T.tapStart) tapOp = (t - T.tapStart) / (T.tapIn - T.tapStart);
-    if (reduced) tapOp = 1;
-    const tapPulse = reduced ? 1 : 0.84 + 0.16 * Math.sin(t * 2.4);
-    tap.style.opacity = String(tapOp * tapPulse);
-
-    const titleOn = reduced || t >= T.titleStart;
-    ring1.style.transform = reduced || !titleOn ? 'none' : `rotate(${t * (360 / 26)}deg)`;
-    ring2.style.transform = reduced || !titleOn ? 'none' : `rotate(${-t * (360 / 18)}deg)`;
-
     vignette.style.opacity = String(lerp(0.7, 1, k));
 
     glows.forEach((glow, index) => {
-      const pulse = reduced
-        ? 0.72
-        : 0.62 + 0.28 * Math.sin(t * (1.6 + (index % 5) * 0.22) + index * 0.7)
-          + 0.1 * Math.sin(t * (4.4 + (index % 3)) + index);
+      const pulse = 0.62 + 0.28 * Math.sin(t * (1.6 + (index % 5) * 0.22) + index * 0.7)
+        + 0.1 * Math.sin(t * (4.4 + (index % 3)) + index);
       glow.el.style.opacity = String(clamp(pulse, 0.4, 1));
     });
 
     orbits.forEach((orbit) => {
-      if (reduced) {
-        orbit.el.style.opacity = '0';
-        return;
-      }
       const angle = orbit.phase + (t / orbit.period) * Math.PI * 2;
       const x = Math.cos(angle) * orbit.r;
       const y = Math.sin(angle) * orbit.r * 0.72;
@@ -376,21 +330,15 @@ export function startIntroSplash(options: IntroSplashOptions): void {
       orbit.el.style.opacity = '0.85';
     });
 
-    if (!reduced) {
-      const dx = 18 * Math.sin(t * 1.05);
-      const dy = 7 * Math.sin(t * 0.72 + 0.9);
-      windOffset.setAttribute('dx', dx.toFixed(2));
-      windOffset.setAttribute('dy', dy.toFixed(2));
-      const freq = 0.012 + 0.0035 * (0.5 + 0.5 * Math.sin(t * 0.9));
-      windNoise.setAttribute('baseFrequency', `${freq.toFixed(4)} ${(freq * 2.25).toFixed(4)}`);
-      windDisp.setAttribute('scale', (14 + 4 * Math.sin(t * 1.35 + 0.4)).toFixed(2));
-    }
+    const dx = 18 * Math.sin(t * 1.05);
+    const dy = 7 * Math.sin(t * 0.72 + 0.9);
+    windOffset.setAttribute('dx', dx.toFixed(2));
+    windOffset.setAttribute('dy', dy.toFixed(2));
+    const freq = 0.012 + 0.0035 * (0.5 + 0.5 * Math.sin(t * 0.9));
+    windNoise.setAttribute('baseFrequency', `${freq.toFixed(4)} ${(freq * 2.25).toFixed(4)}`);
+    windDisp.setAttribute('scale', (14 + 4 * Math.sin(t * 1.35 + 0.4)).toFixed(2));
 
     wisps.forEach((wisp) => {
-      if (reduced) {
-        wisp.el.style.opacity = '0';
-        return;
-      }
       const u = ((t + wisp.delay) % wisp.dur) / wisp.dur;
       wisp.el.style.left = `${wisp.x + u * wisp.dx}%`;
       wisp.el.style.top = `${wisp.y + u * wisp.dy}%`;
@@ -398,10 +346,6 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     });
 
     shards.forEach((shard) => {
-      if (reduced) {
-        shard.el.style.opacity = '0';
-        return;
-      }
       const u = ((t + shard.delay) % shard.dur) / shard.dur;
       shard.el.style.left = `${shard.x + u * shard.dx}%`;
       shard.el.style.top = `${shard.y + u * shard.dy}%`;
@@ -413,7 +357,6 @@ export function startIntroSplash(options: IntroSplashOptions): void {
   let start = performance.now();
   let raf = 0;
   let finished = false;
-  let entered = false;
 
   function stopRaf(): void {
     if (raf) {
@@ -422,53 +365,31 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     }
   }
 
-  function jumpToEnd(): void {
-    stopRaf();
-    finished = true;
-    root.dataset.introState = 'ended';
-    seek(DURATION, reduce);
-  }
-
   function cleanup(): void {
     stopRaf();
-    root.removeEventListener('pointerdown', onSurfacePointerDown);
+    activeSeek = null;
     root.removeEventListener('click', onSurfaceClick);
     window.removeEventListener('keydown', onKeydown);
   }
 
-  function proceed(): void {
-    if (entered) return;
-    entered = true;
+  function finish(): void {
+    if (finished) return;
+    finished = true;
+    root.dataset.introState = 'ended';
     cleanup();
     sessionTeardown = null;
     activeRoot = null;
     root.remove();
-    options.onEnterMenu();
+    options.onFlashEnd();
   }
 
   function advance(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
-    if (!finished) {
-      jumpToEnd();
-      return;
-    }
-    proceed();
-  }
-
-  let ignoreClickUntil = 0;
-
-  function onSurfacePointerDown(event: PointerEvent): void {
-    ignoreClickUntil = performance.now() + 800;
-    advance(event);
+    finish();
   }
 
   function onSurfaceClick(event: MouseEvent): void {
-    if (event.detail > 0 && performance.now() < ignoreClickUntil) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
     advance(event);
   }
 
@@ -480,34 +401,34 @@ export function startIntroSplash(options: IntroSplashOptions): void {
   function frame(now: number): void {
     const t = (now - start) / 1000;
     if (t >= DURATION) {
-      seek(DURATION, false);
-      finished = true;
-      root.dataset.introState = 'ended';
-      raf = 0;
+      seek(DURATION);
+      finish();
       return;
     }
-    seek(t, false);
+    seek(t);
     raf = requestAnimationFrame(frame);
   }
 
   activeRoot = root;
+  activeSeek = (timeSeconds: number) => {
+    if (finished) return;
+    stopRaf();
+    if (timeSeconds >= DURATION) {
+      seek(DURATION);
+      finish();
+      return;
+    }
+    seek(timeSeconds);
+  };
   document.body.appendChild(root);
 
-  if (reduce) {
-    finished = true;
-    root.dataset.introState = 'ended';
-    seek(DURATION, true);
-  } else {
-    seek(0, false);
-    raf = requestAnimationFrame(frame);
-  }
+  seek(0);
+  raf = requestAnimationFrame(frame);
 
-  root.addEventListener('pointerdown', onSurfacePointerDown);
   root.addEventListener('click', onSurfaceClick);
   window.addEventListener('keydown', onKeydown);
 
   sessionTeardown = () => {
-    entered = true;
     cleanup();
   };
 }
