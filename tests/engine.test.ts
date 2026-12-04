@@ -722,19 +722,19 @@ describe('damage and curses', () => {
     expect(normal.state.hp).toBe(12); // later unarmored hits are normal
   });
 
-  it('subtracts 1.3 per starting curse on the same layer as curse damage', () => {
+  it('subtracts 1 per starting curse on the same layer as curse damage', () => {
     const pathfinder = game.newRun({ seed: 'starting-curse-damage', character: 'pathfinder' }).state;
-    expect(pathfinder.round?.baseDamage).toBe(3); // 3 + 1 curse - 1.3 starting
+    expect(pathfinder.round?.baseDamage).toBe(3); // 3 + 1 curse - 1 starting
 
     const werewolf = game.newRun({ seed: 'starting-curse-damage-wolf', character: 'werewolf' }).state;
-    expect(werewolf.round?.baseDamage).toBe(2); // 3 + 2 curses - 2.6 starting
+    expect(werewolf.round?.baseDamage).toBe(3); // 3 + 2 curses - 2 starting
 
     const extra = game.newRun({ seed: 'starting-curse-damage-extra', character: 'pathfinder' }).state;
     extra.curses.push({ id: 'censor', stacks: 1 });
-    expect(nextRound(extra).state.round?.baseDamage).toBe(4); // 3 + 2 curses - 1.3 starting
+    expect(nextRound(extra).state.round?.baseDamage).toBe(4); // 3 + 2 curses - 1 starting
 
     const phoenix = game.newRun({ seed: 'starting-curse-damage-phoenix', character: 'phoenix' }).state;
-    expect(phoenix.round?.baseDamage).toBe(4); // (3 + 1 - 1.3) × 1.5 = 4.05, rounded
+    expect(phoenix.round?.baseDamage).toBe(5); // (3 + 1 - 1) × 1.5 = 4.5, rounded
   });
 
   it('adds Turtle Shell and Pain au Chocolat', () => {

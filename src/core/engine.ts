@@ -2096,15 +2096,15 @@ export function createCore(content: Content): Core {
     const timerStart = remaining;
 
     // Encounter damage is 3 plus 1.3 per curse stack, rounded down. Starting
-    // curses count as normal curse stacks, then subtract 1.3 per starting
-    // stack on the same layer, before multipliers.
+    // curses count as normal curse stacks, then subtract 1 per starting stack
+    // on the same layer, before multipliers.
     const startingCurseStacks = state.curses.reduce(
       (sum, entry) => sum + (entry.startingStacks ?? 0),
       0,
     );
     const curseTotal = state.curses.reduce((sum, entry) => sum + entry.stacks, 0);
     const curseDamage = Math.floor((curseTotal * 13) / 10);
-    const startingCursePenalty = (startingCurseStacks * 13) / 10;
+    const startingCursePenalty = startingCurseStacks;
     const normalBaseDamage = Math.max(
       0,
       Math.round(
