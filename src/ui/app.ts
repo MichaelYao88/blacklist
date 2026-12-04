@@ -2754,6 +2754,7 @@ function beginTitleFade(): void {
 
 function beginTitleSplash(): void {
   if (titleSplashDone || titleFadeStarted) return;
+  music.startTitle();
   startIntroSplash({ onFlashEnd: beginTitleFade });
 }
 
