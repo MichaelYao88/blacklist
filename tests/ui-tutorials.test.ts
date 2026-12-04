@@ -63,6 +63,19 @@ function curseState(seed: string): string {
   return game.serialize(state);
 }
 
+function silverState(seed: string): string {
+  const { state } = game.newRun({ seed, character: 'runner' });
+  state.curses.push({ id: 'vowel-fog', stacks: 1 });
+  state.round!.guesses.push({
+    word: 'crane',
+    truth: ['absent', 'absent', 'correct', 'absent', 'absent'],
+    index: 0,
+    free: true,
+    by: 'player',
+  });
+  return game.serialize(state);
+}
+
 async function bootRun(
   save: string,
   mobile = false,
@@ -121,6 +134,25 @@ describe('first-run tutorials', () => {
     expect(readMeta().tutorialsSeen).toContain('curse');
   });
 
+  it('explains silver tiles the first time they appear', async () => {
+    const root = await bootRun(silverState('tutorial-silver'));
+    expect(root.querySelector('.tutorial-layer')).not.toBeNull();
+    expect(root.querySelector('.tutorial-card')?.textContent).toContain('SILVER TILES');
+    expect(root.querySelector('.tutorial-card')?.textContent).toContain('In the word');
+    expect(root.querySelector('[data-tutorial="silver-tile"]')).not.toBeNull();
+
+    root.querySelector<HTMLElement>('[data-action="tutorial-next"]')!.click();
+    expect(root.querySelector('.tutorial-layer')).toBeNull();
+    expect(readMeta().tutorialsSeen).toContain('silver');
+
+    const again = await bootRun(
+      silverState('tutorial-silver-again'),
+      false,
+      readMeta().tutorialsSeen,
+    );
+    expect(again.querySelector('.tutorial-layer')).toBeNull();
+  });
+
   it('uses the static illustrated card on mobile', async () => {
     const root = await bootRun(shopState('tutorial-shop-mobile'), true);
     const layer = root.querySelector<HTMLElement>('.tutorial-layer');
@@ -133,7 +165,7 @@ describe('first-run tutorials', () => {
     stopAppIntervals();
     setMobileMatchMedia(false);
     localStorage.clear();
-    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ tutorialsSeen: ['shop', 'curse'] }));
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ tutorialsSeen: ['shop', 'curse', 'silver'] }));
     document.body.innerHTML = '<div id="app"></div>';
     vi.resetModules();
     await import('../src/ui/app');
@@ -142,6 +174,21 @@ describe('first-run tutorials', () => {
     root.querySelector<HTMLElement>('[data-action="replay-tutorial"][data-kind="shop"]')!.click();
     expect(root.querySelector('.tutorial-layer')?.classList.contains('static')).toBe(true);
     expect(root.querySelector('.tutorial-card')?.textContent).toContain('THE SHOP');
+  });
+
+  it('can replay the silver tutorial from the help screen', async () => {
+    stopAppIntervals();
+    setMobileMatchMedia(false);
+    localStorage.clear();
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ tutorialsSeen: ['shop', 'curse', 'silver'] }));
+    document.body.innerHTML = '<div id="app"></div>';
+    vi.resetModules();
+    await import('../src/ui/app');
+    const root = document.getElementById('app') as HTMLElement;
+    root.querySelector<HTMLElement>('[data-action="help"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="replay-tutorial"][data-kind="silver"]')!.click();
+    expect(root.querySelector('.tutorial-layer')?.classList.contains('static')).toBe(true);
+    expect(root.querySelector('.tutorial-card')?.textContent).toContain('SILVER TILES');
   });
 });
 

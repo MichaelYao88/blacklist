@@ -483,7 +483,7 @@ const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
-type TutorialKind = 'shop' | 'curse';
+type TutorialKind = 'shop' | 'curse' | 'silver';
 interface TutorialState {
   kind: TutorialKind;
   step: number;
@@ -1547,7 +1547,7 @@ function resumeRun(): void {
 }
 
 function addLetter(letter: string): void {
-  if (screen !== 'run' || damageTutorialOpen) return;
+  if (screen !== 'run' || damageTutorialOpen || tutorial) return;
   const view = host.view();
   if (!view || view.phase.kind !== 'round' || view.pendingPurge > 0) return;
   if (view.purged.includes(letter.toLowerCase())) return;
@@ -1557,7 +1557,7 @@ function addLetter(letter: string): void {
 }
 
 function submitGuess(): void {
-  if (damageTutorialOpen) return;
+  if (damageTutorialOpen || tutorial) return;
   const view = host.view();
   if (!view || view.phase.kind !== 'round') return;
   if (view.pendingPurge > 0) {
@@ -1761,7 +1761,9 @@ app.addEventListener('click', (event) => {
       advanceTutorial(1);
       break;
     case 'replay-tutorial': {
-      const kind: TutorialKind = target.dataset.kind === 'curse' ? 'curse' : 'shop';
+      const kind: TutorialKind = target.dataset.kind === 'curse'
+        ? 'curse'
+        : target.dataset.kind === 'silver' ? 'silver' : 'shop';
       tutorial = { kind, step: 0, mode: 'static', replay: true };
       render();
       break;
@@ -2064,7 +2066,7 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
-  if (paused) return;
+  if (paused || tutorial) return;
 
   noteKeyboardFallback(event, letter);
 
@@ -2107,7 +2109,7 @@ window.setInterval(() => {
   const now = performance.now();
   const dt = now - lastTick;
   lastTick = now;
-  if (screen !== 'run' || document.hidden || paused || damageTutorialOpen) return;
+  if (screen !== 'run' || document.hidden || paused || damageTutorialOpen || tutorial) return;
   const view = host.view();
   if (!view || view.phase.kind !== 'round') {
     heartbeatSecond = -1;
@@ -2891,6 +2893,7 @@ function renderHelp(): string {
       <div class="help-tutorial-actions">
         <button class="btn" data-action="replay-tutorial" data-kind="shop">SHOP &amp; INVENTORY</button>
         <button class="btn" data-action="replay-tutorial" data-kind="curse">CURSE DRAFTING</button>
+        <button class="btn" data-action="replay-tutorial" data-kind="silver">SILVER TILES</button>
       </div>
     </div>
     <div class="help-actions">
@@ -4037,7 +4040,8 @@ function tileRow(
     const letter = letters[index] ?? '';
     const status = tiles?.[index] ?? '';
     const symbol = status === 'correct' ? '✓' : status === 'present' ? '•' : status === 'hit' ? '~' : status === 'hidden' ? '?' : '';
-    return `<div class="tile ${status || 'empty'} ${extraClass}">
+    const tutorial = status === 'hit' ? ' data-tutorial="silver-tile"' : '';
+    return `<div class="tile ${status || 'empty'} ${extraClass}"${tutorial}>
       <span class="tile-letter">${escapeHtml(letter)}</span>
       ${symbol ? `<span class="tile-mark">${symbol}</span>` : ''}
     </div>`;
@@ -4704,9 +4708,23 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
       target: '[data-tutorial="curse-confirm"]',
     },
   ],
+  silver: [
+    {
+      kicker: 'SILVER TILES',
+      title: 'In the word. Not pinned down.',
+      body: 'A silver tile means that letter is in the word, but it does not tell you whether it belongs in that position. Try it elsewhere to narrow down where it goes.',
+      target: '[data-tutorial="silver-tile"]',
+    },
+  ],
 };
 
 function renderTutorialArt(kind: TutorialKind, step: number): string {
+  if (kind === 'silver') {
+    return `<div class="tutorial-art silver" aria-hidden="true">
+      <span class="tutorial-art-card silver">A<b>SILVER</b></span>
+      <span class="tutorial-art-card">?<b>POSITION</b></span>
+    </div>`;
+  }
   if (kind === 'curse') {
     const cardActive = step < 2 ? ' active' : '';
     const confirmActive = step === 2 ? ' active' : '';
@@ -4789,11 +4807,15 @@ function positionTutorial(): void {
 
 function maybeStartTutorial(view: RunView): void {
   if (tutorial || damageTutorialOpen || characterUnlock || characterTip) return;
+  const silverVisible = view.phase.kind === 'round'
+    && view.phase.board.guesses.some((guess) => guess.tiles.includes('hit'));
   const kind: TutorialKind | null = view.phase.kind === 'shop'
     ? 'shop'
     : view.phase.kind === 'curse'
       ? 'curse'
-      : null;
+      : silverVisible
+        ? 'silver'
+        : null;
   if (!kind) return;
   if (readMeta().tutorialsSeen.includes(kind)) return;
   tutorial = {

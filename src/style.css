@@ -4215,6 +4215,12 @@ button {
   color: var(--gold-soft);
 }
 
+.tutorial-art-card.silver {
+  background: linear-gradient(135deg, rgba(205, 202, 218, 0.94), rgba(143, 139, 158, 0.82));
+  border-color: #e2dfea;
+  color: #15121c;
+}
+
 @media (max-width: 860px) {
   .tutorial-layer {
     padding: 0;
