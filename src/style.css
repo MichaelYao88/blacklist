@@ -6626,7 +6626,7 @@ img.mysterious-sprite {
 
 .intro-splash__frame {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
@@ -6639,8 +6639,9 @@ img.mysterious-sprite {
   left: 0;
   top: 0;
   width: 100%;
-  /* source art is 720x2260; cover the viewport width and crop vertically */
-  height: 313.8889vw;
+  /* source art is 720x2260; size the height against the frame width */
+  aspect-ratio: 720 / 2260;
+  height: auto;
   transform-origin: 50% 0%;
   will-change: transform;
 }
