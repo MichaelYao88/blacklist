@@ -51,23 +51,31 @@ export function roman(value: number): string {
 
 export function reasonText(reason: RejectReason | string, language: LanguageCode = 'en'): string {
   const spanish = language === 'es';
+  const portuguese = language === 'pt';
   switch (reason) {
     case 'wrongLength':
+      if (portuguese) return 'As palavras devem ter cinco letras.';
       return spanish ? 'Las palabras deben tener cinco letras.' : 'Guesses must be five letters.';
     case 'notAWord':
+      if (portuguese) return 'Essa palavra não está no dicionário.';
       return spanish
         ? 'Esa palabra no está en el diccionario.'
         : 'That word is not in the dictionary.';
     case 'blacklisted':
+      if (portuguese) return 'Essa palavra está na sua lista negra.';
       return spanish ? 'Esa palabra está en tu lista negra.' : 'That word is on your blacklist.';
     case 'purgedLetter':
+      if (portuguese) return 'Essa palavra contém uma letra purgada.';
       return spanish
         ? 'Esa palabra contiene una letra purgada.'
         : 'That word contains a purged letter.';
     case 'wrongPhase':
+      if (portuguese) return 'Você não pode adivinhar agora.';
       return spanish ? 'No puedes adivinar ahora mismo.' : 'You cannot guess right now.';
     default:
-      return typeof reason === 'string' ? reason : (spanish ? 'Eso no funcionó.' : 'That did not work.');
+      if (typeof reason === 'string') return reason;
+      if (portuguese) return 'Isso não funcionou.';
+      return spanish ? 'Eso no funcionó.' : 'That did not work.';
   }
 }
 

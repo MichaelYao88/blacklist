@@ -39,7 +39,7 @@ import type {
   HookPayloads,
   StorySeed,
 } from './types';
-import { MAX_SPELLS } from './types';
+import { MAX_SPELLS, localizedCurse } from './types';
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
@@ -80,7 +80,7 @@ interface Runtime {
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-function normalizeWord(raw: string): string {
+export function normalizeWord(raw: string): string {
   return raw
     .trim()
     .normalize('NFD')
@@ -1772,8 +1772,12 @@ export function createCore(content: Content): Core {
     }
     for (const [id, count] of countIds(state.curses.map((entry) => entry.id))) {
       const gained = count - (before.curses.get(id) ?? 0);
-      if (gained > 0) parts.push(`+${curseById.get(id)?.name ?? id} curse`);
-      else if (gained < 0) parts.push(`-${curseById.get(id)?.name ?? id}`);
+      const curseDef = curseById.get(id);
+      const curseName = curseDef
+        ? localizedCurse(curseDef, state.language ?? content.language).name
+        : id;
+      if (gained > 0) parts.push(`+${curseName} curse`);
+      else if (gained < 0) parts.push(`-${curseName}`);
     }
     for (const letter of state.purged) {
       if (!before.purged.has(letter)) parts.push(`purged ${letter.toUpperCase()}`);
@@ -2006,9 +2010,21 @@ export function createCore(content: Content): Core {
   function chooseAnswer(rt: Runtime, boss?: BossDef): string {
     const state = rt.state;
     restoreLegalWords(rt);
+    const bilingual = hasCurse(state, 'bilingualism');
+    const answerPool = bilingual ? content.bilingualAnswers : content.answers;
+    // Boss hard pools stay local-first: local hard answers, then local answers,
+    // then the cross-language pool. Under Bilingualism a local Portuguese
+    // answer is kept only if it is also in the common PT subset.
+    const localAnswers = bilingual && content.language === 'pt'
+      ? content.portugueseCommonAnswers
+      : content.answers;
+    const localAnswerSet = bilingual ? new Set(localAnswers) : null;
+    const hardPool = localAnswerSet
+      ? content.hardAnswers.filter((word) => localAnswerSet.has(word))
+      : content.hardAnswers;
     const pools = boss?.answerPool === 'hard'
-      ? [content.hardAnswers, content.answers]
-      : [content.answers];
+      ? [hardPool, localAnswers, answerPool]
+      : [answerPool];
     const excluded = state.simpleWords && !NO_SIMPLE_EXCEPTION_CHARACTERS.has(state.character)
       ? content.simpleExcluded
       : null;
@@ -2061,7 +2077,7 @@ export function createCore(content: Content): Core {
 
     // Extremely late runs can have every legal word blacklisted. Release one
     // legal word rather than using a blacklisted target.
-    const legal = content.answers.filter(
+    const legal = answerPool.filter(
       (word) =>
         allowed(word) &&
         !word.split('').some((ch) => state.purged.includes(ch)),
@@ -2079,8 +2095,8 @@ export function createCore(content: Content): Core {
       return answer;
     }
 
-    const fallbackPool = content.answers.filter(allowed);
-    const fallback = rngPick(state, fallbackPool.length > 0 ? fallbackPool : content.answers);
+    const fallbackPool = answerPool.filter(allowed);
+    const fallback = rngPick(state, fallbackPool.length > 0 ? fallbackPool : answerPool);
     state.usedAnswers.push(fallback);
     return fallback;
   }
@@ -2519,12 +2535,20 @@ export function createCore(content: Content): Core {
     if (greenDamage > 0) {
       const def = curseDefs(state)
         .find((entry) => (entry.def.damagePerGreen ?? 0) > 0)?.def;
-      lines.push({ label: def?.name ?? 'Green curse', amount: greenDamage, kind: 'add' });
+      lines.push({
+        label: def ? localizedCurse(def, state.language ?? content.language).name : 'Green curse',
+        amount: greenDamage,
+        kind: 'add',
+      });
     }
     if (revealDamage > 0) {
       const def = curseDefs(state)
         .find((entry) => (entry.def.damagePerFirstReveal ?? 0) > 0)?.def;
-      lines.push({ label: def?.name ?? 'Reveal curse', amount: revealDamage, kind: 'add' });
+      lines.push({
+        label: def ? localizedCurse(def, state.language ?? content.language).name : 'Reveal curse',
+        amount: revealDamage,
+        kind: 'add',
+      });
     }
     if (goldBonus > 0) lines.push({ label: 'Gold spent', amount: goldBonus, kind: 'add' });
     if (slotBonus > 0) lines.push({ label: 'Extra item slots', amount: slotBonus, kind: 'add' });
@@ -3663,7 +3687,7 @@ export function createCore(content: Content): Core {
           ...option,
           locked: !curse,
           description: curse
-            ? `50%: gain ${curse.name}. 50%: nothing happens.`
+            ? `50%: gain ${localizedCurse(curse, state.language ?? content.language).name}. 50%: nothing happens.`
             : 'No curse is available.',
         };
       });
@@ -3677,7 +3701,7 @@ export function createCore(content: Content): Core {
       state.happening.options = state.happening.options.map((option) => {
         if (option.id !== 'eat') return option;
         const parts = food ? [`Gain ${food.name}.`] : ['No rare food is available.'];
-        if (curse) parts.push(`50%: also gain ${curse.name}.`);
+        if (curse) parts.push(`50%: also gain ${localizedCurse(curse, state.language ?? content.language).name}.`);
         return {
           ...option,
           locked: !food,
@@ -4115,7 +4139,12 @@ export function createCore(content: Content): Core {
       }
     }
     if (!silent) {
-      emit(rt, { type: 'curseChosen', curse: id, stacks: entry.stacks, name: def.name });
+      emit(rt, {
+        type: 'curseChosen',
+        curse: id,
+        stacks: entry.stacks,
+        name: localizedCurse(def, state.language ?? content.language).name,
+      });
       runHook(rt, 'onCurseGained', { curse: id, stacks: entry.stacks });
     }
   }
@@ -4684,11 +4713,15 @@ export function createCore(content: Content): Core {
         : [],
       curses: state.curses.map((entry) => {
         const def = curseById.get(entry.id);
+        const text = def
+          ? localizedCurse(def, state.language ?? content.language)
+          : { name: entry.id, description: '', rules: [] };
         return {
           id: entry.id,
-          name: def?.name ?? entry.id,
+          name: text.name,
+          description: text.description,
           stacks: entry.stacks,
-          rules: def?.rules ?? [],
+          rules: text.rules,
           tags: def?.tags ?? [],
         };
       }),
@@ -4748,7 +4781,9 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'guessRejected', word, reason: 'wrongLength' });
           break;
         }
-        if (!content.valid.has(word) && !allowsInvalidGuesses(draft)) {
+        const bilingualValid = hasCurse(draft, 'bilingualism')
+          && content.bilingualValid.has(word);
+        if (!content.valid.has(word) && !bilingualValid && !allowsInvalidGuesses(draft)) {
           emit(rt, { type: 'guessRejected', word, reason: 'notAWord' });
           break;
         }
@@ -5081,7 +5116,7 @@ export function createCore(content: Content): Core {
       const state = parsed as RunState;
       const fromVersion = typeof parsed.version === 'number' ? parsed.version : 0;
       state.version = VERSION;
-      if (state.language !== 'en' && state.language !== 'es') {
+      if (state.language !== 'en' && state.language !== 'es' && state.language !== 'pt') {
         state.language = content.language;
       }
       const bossAliases: Record<string, string> = {
