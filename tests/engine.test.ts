@@ -6099,22 +6099,10 @@ describe('Second Wind and late curse pool', () => {
   });
 });
 
-describe('curse rarity and trigger curses', () => {
-  it('assigns the configured rarities and removes retired curses', () => {
-    for (const id of [
-      'censor', 'second-sight', 'third-eye', 'fourth-wall', 'editor',
-      'vowel-fog', 'monochrome', 'a-curse', 'ts-curse', 'rip-curse', 'e-curse',
-      'second-wind',
-    ]) {
-      expect(CURSE_BY_ID.get(id)?.rarity, id).toBe('rare');
-    }
-    for (const id of ['hard-r', 'without-d', 'ip-theft']) {
-      expect(CURSE_BY_ID.get(id)?.rarity, id).toBe('uncommon');
-    }
-    for (const id of [
-      'sleeper', 'porcupine', 'clock', 'the-list', 'la-curse', 'triggerless', 'short-fuse',
-    ]) {
-      expect(CURSE_BY_ID.get(id)?.rarity, id).toBe('common');
+describe('curse drafts and trigger curses', () => {
+  it('has no curse rarities and removes retired curses', () => {
+    for (const curse of CONTENT.curses) {
+      expect('rarity' in curse, curse.id).toBe(false);
     }
     expect(CURSE_BY_ID.get('short-fuse')?.maxStacks).toBe(4);
     expect(CURSE_BY_ID.get('short-fuse')?.damageRampEarly).toBe(1);
@@ -6126,32 +6114,15 @@ describe('curse rarity and trigger curses', () => {
     expect(CURSE_BY_ID.get('triggerless')?.name).toBe('Triggerless');
     expect(CURSE_BY_ID.get('triggerless')?.minLevel).toBe(20);
     expect(CURSE_BY_ID.get('regurgitation')?.minLevel).toBe(20);
-    expect(CURSE_BY_ID.get('regurgitation')?.rarity).toBe('uncommon');
     expect(CURSE_BY_ID.get('chained')?.maxLevel).toBe(20);
     expect(CURSE_BY_ID.get('tax')?.maxLevel).toBe(20);
+    expect(CURSE_BY_ID.get('tax')?.bossFinaleExcluded).toBe(true);
   });
 
-  it('upgrades commons that are passed up or selected', () => {
-    const passed = start('curse-upgrade-pass');
-    passed.state.curse = { options: ['sleeper', 'censor'], starting: false };
-    passed.state.phase = 'curse';
-    const passedResult = act(passed.state, { type: 'chooseCurse', curseId: 'censor' });
-    expect(passedResult.state.upgradedCommonCurses).toContain('sleeper');
-
-    const selected = start('curse-upgrade-selected');
-    selected.state.curse = { options: ['clock', 'censor'], starting: false };
-    selected.state.phase = 'curse';
-    const selectedResult = act(selected.state, { type: 'chooseCurse', curseId: 'clock' });
-    expect(selectedResult.state.upgradedCommonCurses).toContain('clock');
-  });
-
-  it('still drafts when no common curses remain', () => {
+  it('still drafts two distinct curses from the remaining pool', () => {
     for (let index = 0; index < 24; index++) {
-      const { state } = start(`no-common-curses-${index}`);
+      const { state } = start(`curse-draft-distinct-${index}`);
       state.level = 21;
-      state.upgradedCommonCurses = [
-        'sleeper', 'porcupine', 'clock', 'the-list', 'la-curse', 'triggerless', 'short-fuse',
-      ];
       state.nodeIndex = 0;
       state.nodes[1] = { kind: 'curse', level: 21 };
       state.phase = 'shop';
@@ -6160,6 +6131,7 @@ describe('curse rarity and trigger curses', () => {
       const view = game.view(opened.state).phase;
       if (view.kind !== 'curse') continue;
       expect(view.options).toHaveLength(2);
+      expect(new Set(view.options).size).toBe(2);
     }
   });
 

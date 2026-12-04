@@ -269,8 +269,6 @@ export interface CurseDef {
   noSpawn?: boolean;
   /** Never offered in the final boss curse drafts. */
   bossFinaleExcluded?: boolean;
-  /** Base draft rarity. Vision curses are rare unless explicitly overridden. */
-  rarity?: 'common' | 'uncommon' | 'rare';
   /** Item and food autoguesses fail this percentage of the time. */
   autoguessFailChance?: number;
   /** Item and food autocasts fail this percentage of the time. */
@@ -791,8 +789,6 @@ export interface RunState {
   curses: CurseStack[];
   /** Curse ids that have appeared in a draft, whether taken or not. */
   seenCurses: CurseId[];
-  /** Common curses that have been offered or taken and now draft as uncommon. */
-  upgradedCommonCurses: CurseId[];
   pendingStartingCurses: number;
   /** Curses still to draft before the Floor Boss fight. */
   bossCursesLeft: number;

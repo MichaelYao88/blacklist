@@ -16,18 +16,18 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - A 24-floor curse run: the Miniboss waits on floor 15, the Floor Boss card appears on floor 23, the fight starts on floor 23, and the Mysterious Room is on floor 24; the counter shows /24; no starting clock, no starting blacklist
 - Round loop: `round → 42% event → shop`, then `round → 42% event → curse`
 - Floors cycle fight → shop → fight → curse; curses count as floors and events do not. The Miniboss opens with its intro, then demands 1 curse draft before its fight, and floor 22 is the final shop before the finale; floor 23 shows the Floor Boss card, then opens the three final curse drafts, then the fight starts on the same floor
-- Curse drafts draw from the weighted pool; The List and The Clock get a 3x weight until they first appear in a draft, then normal
-- Curse drafts use the same rarity floors as shops (40% rare and below, 45% uncommon and below, 15% common only), but do not display rarity. A common curse becomes uncommon for the rest of the run after it is offered or selected
+- Curse drafts draw from one equal-weight pool; The List and The Clock get a 5x weight until they first appear in a draft, then normal
+- Curse drafts no longer use rarity tiers. Every eligible curse has the same base chance, so the only bias is the List/Clock boost
 - Hover or focus a curse in the HUD to read its rules
 - Floor 15 is the Miniboss: see the intro, draft 1 curse, then beat two words. It deals **+5 base damage**, and beating it grants **+1 item slot**, a full heal, and a choice between a random rare food and a random rare item
 - Floor 22 is the final shop. Floor 23 shows the Floor Boss card, then opens the three final curse drafts, then the fight starts. It deals **+10 base damage**. Bosses ignore the **Second Wind** curse, and each boss word starts with the normal free guess
 - **The Peddler's Table** is where you pick one of the Red Amulet, Silver Key or Nonsensical Map. The Mysterious Room on floor 34 remembers only those event picks: each chosen item adds one to its cross-run counter, and the room shows the three counters before you **Claim victory**
-- **Second Wind** is a retired rare curse: after you solve a word, a second word appears with one free guess. It no longer appears in new curse drafts
+- **Second Wind** is a retired curse: after you solve a word, a second word appears with one free guess. It no longer appears in new curse drafts
 - Each word in a **Second Wind** or boss gauntlet counts as its own solve for solve-triggered items, solve gold and run stats
-- The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20
+- The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20, and The Tax is also excluded from the final boss drafts
 - Base encounter damage is **3 + 1.3 per curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; **starting curses count as normal curse stacks, then subtract 1 per starting stack on the same layer, before multipliers**, while Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
 - A round is solved automatically on its **20th guess**, including autoguesses; the 20th guess cannot deal damage
-- Vision curses are usually rare. **Take the L** is common, while **Hard R**, **Without the D**, and **IP Theft** are uncommon; the first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
+- The first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
 - The blacklist is disabled and hidden until **The List** curse is taken; The List is a single curse, never stacks, and arrives stocked with the first guess from every earlier round
 - The clock is disabled until **The Clock** curse is taken; the first stack gives 5:00 and each further stack shrinks it by 40%. If the clock reaches zero, the run ends immediately
 - The Clockmaker event only appears once The Clock exists
@@ -157,8 +157,8 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Every spell cast plays an animated pop-up, including item autocasts; spell pop-ups appear 2 seconds apart, and every pop-up stays visible for 5 seconds
 - **Cyrniki** is a 3g food: heal 50% of missing HP, then 50% a spell / 50% a shop reroll
 - **Babification** removes a random curse, but you must choose between resetting item slots or max armor to their starting values
-- **Short Fuse** is a common curse that stacks up to 4 times: each stack starts the damage multiplier 1 guess earlier
-- **Wasting** is an uncommon curse that multiplies current max HP by 0.4 per stack
+- **Short Fuse** is a curse that stacks up to 4 times: each stack starts the damage multiplier 1 guess earlier
+- **Wasting** is a curse that multiplies current max HP by 0.4 per stack
 - **Triggerless** is a common level-20+ curse: item and food autoguesses and autocasts fail 50% of the time
 - **Regurgitation** is an uncommon level-20+ curse: food reveals fail 50% of the time
 - **The Tax** reduces encounter gold by 40% and is unique; **The Sleeper** adds +2 damage per revealed letter in your first player guess, per stack; **The Curse Broker** charges 12g for a rare item or 15g to remove a random curse; **The Confessional** sells 45/75/100% random curse removal for 5/10/15g

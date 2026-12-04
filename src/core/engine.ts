@@ -3910,20 +3910,9 @@ export function createCore(content: Content): Core {
       (def.id === 'the-list' || def.id === 'clock')
       && !state.seenCurses.includes(def.id)
     ) {
-      weight *= 3;
+      weight *= 5;
     }
     return weight;
-  }
-
-  function curseRarity(
-    state: RunState,
-    def: CurseDef,
-  ): 'common' | 'uncommon' | 'rare' {
-    const base = def.rarity ?? 'uncommon';
-    if (base === 'common' && (state.upgradedCommonCurses ?? []).includes(def.id)) {
-      return 'uncommon';
-    }
-    return base;
   }
 
   function eligibleCurses(
@@ -3964,18 +3953,7 @@ export function createCore(content: Content): Core {
     const pool = eligibleCurses(state, starting, excludeShop).slice();
     const picks: CurseId[] = [];
     while (picks.length < 2 && pool.length > 0) {
-      const common = pool.filter((def) => curseRarity(state, def) === 'common');
-      const uncommon = pool.filter((def) => curseRarity(state, def) === 'uncommon');
-      const rare = pool.filter((def) => curseRarity(state, def) === 'rare');
-      const all = [...rare, ...uncommon, ...common];
-      const roll = rngNext(state) * 100;
-      const tier = roll < 40
-        ? all
-        : roll < 85
-          ? [...uncommon, ...common]
-          : common;
-      const chosenPool = tier.length > 0 ? tier : all;
-      const chosen = pickWeighted(state, chosenPool);
+      const chosen = pickWeighted(state, pool);
       picks.push(chosen.id);
       pool.splice(pool.indexOf(chosen), 1);
     }
@@ -4089,16 +4067,6 @@ export function createCore(content: Content): Core {
     const state = rt.state;
     const draft = state.curse;
     if (!draft || state.phase !== 'curse' || !draft.options.includes(curseId)) return;
-    for (const id of draft.options) {
-      const def = curseById.get(id);
-      if (
-        def
-        && curseRarity(state, def) === 'common'
-        && !state.upgradedCommonCurses.includes(id)
-      ) {
-        state.upgradedCommonCurses.push(id);
-      }
-    }
     applyCurse(rt, curseId, false, draft.starting === true);
     draft.chosen = curseId;
     if (draft.returnToHappening) {
@@ -4970,7 +4938,6 @@ export function createCore(content: Content): Core {
       timedReveals: [],
       curses: [],
       seenCurses: [],
-      upgradedCommonCurses: [],
       pendingStartingCurses: ascension,
       bossCursesLeft: 0,
       pendingCurseRemoval: 0,
@@ -5118,10 +5085,6 @@ export function createCore(content: Content): Core {
           );
         }
       }
-      if (!Array.isArray(state.upgradedCommonCurses)) state.upgradedCommonCurses = [];
-      state.upgradedCommonCurses = state.upgradedCommonCurses.filter(
-        (id) => curseById.has(id),
-      );
       if (!Array.isArray(state.eatenFoods)) state.eatenFoods = [];
       if (typeof state.nextRoundRandomGuesses !== 'number') state.nextRoundRandomGuesses = 0;
       if (typeof state.permanentRandomGuesses !== 'number') state.permanentRandomGuesses = 0;
