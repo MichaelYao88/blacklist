@@ -1,6 +1,7 @@
 import cursebladeScene from '../assets/splash/scene-curseblade.webp';
 import cursebladeWind from '../assets/splash/wind-curseblade.webp';
 import pathfinderScene from '../assets/splash/scene-pathfinder.webp';
+// Pathfinder wind mask is centered on his stopwatch at ~(0.609, 0.754).
 import pathfinderWind from '../assets/splash/wind-pathfinder.webp';
 import soldierScene from '../assets/splash/scene-soldier.webp';
 import soldierWind from '../assets/splash/wind-soldier.webp';
