@@ -112,6 +112,25 @@ describe('cinematic title splash', () => {
     expect(document.querySelector('.intro-splash')).toBeNull();
   });
 
+  it('can choose the Pathfinder hero and its splash assets', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.8);
+    await loadTitle({
+      runs: 3,
+      ascension: 1,
+      selectedAscension: 0,
+      characters: ['runner', 'pathfinder'],
+    });
+
+    const intro = document.querySelector<HTMLElement>('.intro-splash');
+    expect(intro).not.toBeNull();
+    expect(intro?.dataset.character).toBe('pathfinder');
+    const hero = intro?.querySelector<HTMLImageElement>('[data-intro-hero]');
+    expect(hero?.alt).toContain('Pathfinder');
+    expect(hero?.getAttribute('src')).toContain('scene-pathfinder');
+    const wind = intro?.querySelector<HTMLElement>('[data-intro-wind]');
+    expect(wind?.style.getPropertyValue('mask-image')).toContain('wind-pathfinder');
+  });
+
   it('auto-advances to the menu only after 2400ms from the title fade', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.2);
     const root = await loadTitle({
