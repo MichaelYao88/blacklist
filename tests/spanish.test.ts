@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT, CONTENT_ES } from '../src/content';
 import { game, gameEs } from '../src/game';
+import { reasonText } from '../src/ui/format';
 
 describe('Spanish beta word pack', () => {
   it('keeps a curated, normalized answer list', () => {
@@ -54,5 +55,10 @@ describe('Spanish beta word pack', () => {
     const run = game.newRun({ seed: 'english-run', character: 'runner' });
     expect(run.state.language).toBe('en');
     expect(CONTENT.answers).toContain(run.state.round!.answer);
+  });
+
+  it('shows the dictionary rejection in Spanish for Spanish runs', () => {
+    expect(reasonText('notAWord', 'es')).toBe('Esa palabra no está en el diccionario.');
+    expect(reasonText('notAWord', 'en')).toBe('That word is not in the dictionary.');
   });
 });

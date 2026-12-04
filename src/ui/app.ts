@@ -933,7 +933,7 @@ function logGameEvent(event: GameEvent): void {
       );
       break;
     case 'guessRejected':
-      logChronicle('bad', reasonText(event.reason));
+      logChronicle('bad', reasonText(event.reason, host.current?.language));
       break;
     case 'guessScored': {
       const correct = event.guess.tiles.filter((tile) => tile === 'correct').length;
@@ -1154,7 +1154,7 @@ function processEvents(events: GameEvent[]): void {
       }
     }
     if (event.type === 'guessRejected') {
-      notify(reasonText(event.reason), 'bad');
+      notify(reasonText(event.reason, host.current?.language), 'bad');
       sfx.play('error');
     }
     if (event.type === 'shopRejected') {

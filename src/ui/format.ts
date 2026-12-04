@@ -1,4 +1,4 @@
-import type { RejectReason } from '../core/types';
+import type { LanguageCode, RejectReason } from '../core/types';
 
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -49,20 +49,25 @@ export function roman(value: number): string {
   return out;
 }
 
-export function reasonText(reason: RejectReason | string): string {
+export function reasonText(reason: RejectReason | string, language: LanguageCode = 'en'): string {
+  const spanish = language === 'es';
   switch (reason) {
     case 'wrongLength':
-      return 'Guesses must be five letters.';
+      return spanish ? 'Las palabras deben tener cinco letras.' : 'Guesses must be five letters.';
     case 'notAWord':
-      return 'That word is not in the dictionary.';
+      return spanish
+        ? 'Esa palabra no está en el diccionario.'
+        : 'That word is not in the dictionary.';
     case 'blacklisted':
-      return 'That word is on your blacklist.';
+      return spanish ? 'Esa palabra está en tu lista negra.' : 'That word is on your blacklist.';
     case 'purgedLetter':
-      return 'That word contains a purged letter.';
+      return spanish
+        ? 'Esa palabra contiene una letra purgada.'
+        : 'That word contains a purged letter.';
     case 'wrongPhase':
-      return 'You cannot guess right now.';
+      return spanish ? 'No puedes adivinar ahora mismo.' : 'You cannot guess right now.';
     default:
-      return typeof reason === 'string' ? reason : 'That did not work.';
+      return typeof reason === 'string' ? reason : (spanish ? 'Eso no funcionó.' : 'That did not work.');
   }
 }
 
