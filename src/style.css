@@ -2639,7 +2639,7 @@ button {
 
 .character-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -3776,6 +3776,21 @@ button {
 .character-sprite.tracer.dead {
   background-size: 400% 100%;
   animation: sprite-death 700ms steps(3) 1 both;
+}
+
+.character-sprite.bilinguist {
+  background-size: 1200% 100%;
+  animation: sprite-walk 1000ms steps(11) infinite;
+}
+
+.character-sprite.bilinguist.attacking {
+  background-size: 600% 100%;
+  animation: sprite-attack 800ms steps(5) 1 both;
+}
+
+.character-sprite.bilinguist.dead {
+  background-size: 300% 100%;
+  animation: sprite-death 700ms steps(2) 1 both;
 }
 
 .character-sprite.shotcaller.attacking {

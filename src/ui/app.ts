@@ -98,6 +98,10 @@ import tracerWalk from '../assets/sprites/tracer-walk.png';
 import tracerAttack from '../assets/sprites/tracer-attack.png';
 import tracerDeath from '../assets/sprites/tracer-death.png';
 import tracerPortrait from '../assets/sprites/tracer-portrait.png';
+import bilinguistWalk from '../assets/sprites/bilinguist-walk.png';
+import bilinguistAttack from '../assets/sprites/bilinguist-attack.png';
+import bilinguistDeath from '../assets/sprites/bilinguist-death.png';
+import bilinguistPortrait from '../assets/sprites/bilinguist-portrait.png';
 import shotcallerWalk from '../assets/sprites/shotcaller-walk.png';
 import shotcallerAttack from '../assets/sprites/shotcaller-attack.png';
 import shotcallerDeath from '../assets/sprites/shotcaller-death.png';
@@ -172,6 +176,11 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
     walkFrames: 7, walkSteps: 6, attackFrames: 5, attackSteps: 4,
     deathFrames: 4, deathSteps: 3, aspect: 1, width: 1.45,
   },
+  bilinguist: {
+    walk: bilinguistWalk, attack: bilinguistAttack, death: bilinguistDeath, portrait: bilinguistPortrait,
+    walkFrames: 12, walkSteps: 11, attackFrames: 6, attackSteps: 5,
+    deathFrames: 3, deathSteps: 2, aspect: 1, width: 1.15,
+  },
   shotcaller: {
     walk: shotcallerWalk, attack: shotcallerAttack, death: shotcallerDeath, portrait: shotcallerPortrait,
     walkFrames: 6, walkSteps: 5, attackFrames: 6, attackSteps: 5,
@@ -195,6 +204,8 @@ const CHARACTER_PICKER_ORDER = [
   'empty-armor',
   'werewolf',
   'necromancer',
+  'bilinguist',
+  'phoenix',
 ] as const;
 
 function characterSprite(characterId: string | undefined): CharacterSprite {

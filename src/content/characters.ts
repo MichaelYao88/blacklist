@@ -131,7 +131,6 @@ export const CHARACTERS: CharacterDef[] = [
     curses: ['heavy-hand'],
     sprite: 'phoenix',
     unlockHint: 'Die on the final floor.',
-    retired: true,
   }),
   defineCharacter({
     id: 'tracer',
@@ -144,6 +143,18 @@ export const CHARACTERS: CharacterDef[] = [
     items: ['the-journal'],
     curses: ['sparse-shelves'],
     sprite: 'tracer',
+  }),
+  defineCharacter({
+    id: 'bilinguist',
+    name: 'The Bilinguist',
+    tagline: 'Two dictionaries. One answer.',
+    description: 'A polyglot carrying the Bilingualism curse. Fifty health and heavy armor, but almost no coin to spend on a way through.',
+    maxHp: 50,
+    armor: 6,
+    startingGold: 2,
+    items: [],
+    curses: ['bilingualism'],
+    sprite: 'bilinguist',
   }),
 ];
 

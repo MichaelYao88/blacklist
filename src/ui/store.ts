@@ -104,7 +104,7 @@ const DEFAULT_META: Meta = {
   simpleWordsAskedRun: 0,
   nextRunGold: 0,
   tutorialsSeen: [],
-  characters: ['runner', 'tracer'],
+  characters: ['runner', 'tracer', 'bilinguist'],
   victoriousCharacters: [],
   ascensionClears: {},
   purchases: {},
@@ -211,7 +211,7 @@ export function readMeta(): Meta {
         const ids = Array.isArray(parsed.characters)
           ? parsed.characters.filter((id) => typeof id === 'string').map((id) => aliases[id] ?? id)
           : [];
-        return [...new Set(['runner', 'tracer', ...ids])];
+        return [...new Set(['runner', 'tracer', 'bilinguist', ...ids])];
       })(),
       victoriousCharacters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };

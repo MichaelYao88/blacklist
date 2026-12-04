@@ -251,6 +251,23 @@ describe('cursed run setup', () => {
     expect(tracer.gold).toBe(10);
     expect(tracer.items.some((item) => item.id === 'the-journal' && item.equipped)).toBe(true);
     expect(tracer.curses).toEqual([{ id: 'sparse-shelves', stacks: 1, startingStacks: 1 }]);
+
+    const bilinguist = game.newRun({ seed: 'preset-bilinguist', character: 'bilinguist' }).state;
+    expect(bilinguist.character).toBe('bilinguist');
+    expect(bilinguist.maxHp).toBe(50);
+    expect(bilinguist.maxArmor).toBe(6);
+    expect(bilinguist.armor).toBe(6);
+    expect(bilinguist.gold).toBe(2);
+    expect(bilinguist.items).toEqual([]);
+    expect(bilinguist.curses).toEqual([{ id: 'bilingualism', stacks: 1, startingStacks: 1 }]);
+    expect(bilinguist.partnerPick?.curse).toBe('bilingualism');
+    expect(bilinguist.partnerPick?.options.length).toBeGreaterThan(0);
+    expect(bilinguist.round).toBeUndefined();
+
+    const language = bilinguist.partnerPick!.options[0];
+    const started = act(bilinguist, { type: 'choosePartner', language });
+    expect(started.state.round).toBeDefined();
+    expect(started.state.curses[0].partners).toEqual([language]);
   });
 
   it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {
