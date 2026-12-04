@@ -15,6 +15,9 @@ describe('French beta word pack', () => {
       expect(word, word).toMatch(/^[a-z]{5}$/);
       expect(CONTENT_FR.valid.has(word), word).toBe(true);
     }
+    for (const word of ['ligue', 'photo', 'trucs', 'gamin', 'gosse', 'metro', 'maths']) {
+      expect(CONTENT_FR.answers, word).toContain(word);
+    }
     expect(CONTENT_FR.hardAnswers).toHaveLength(300);
     for (const word of CONTENT_FR.hardAnswers) {
       expect(CONTENT_FR.answers, word).toContain(word);

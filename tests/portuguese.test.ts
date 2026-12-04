@@ -17,6 +17,10 @@ describe('Portuguese beta word pack', () => {
       expect(word, word).toMatch(/^[a-z]{5}$/);
       expect(CONTENT_PT.valid.has(word), word).toBe(true);
     }
+    for (const word of ['voces', 'outra', 'vezes', 'irmao', 'jogos', 'fotos', 'aulas']) {
+      expect(CONTENT_PT.valid.has(word), word).toBe(true);
+      expect(CONTENT_PT.answers, word).toContain(word);
+    }
   });
 
   it('uses a broader accepted-guess list than the answer list', () => {

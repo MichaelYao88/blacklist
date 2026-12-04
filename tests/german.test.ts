@@ -15,6 +15,11 @@ describe('German beta word pack', () => {
       expect(word, word).toMatch(/^[a-z]{5}$/);
       expect(CONTENT_DE.valid.has(word), word).toBe(true);
     }
+    for (const word of ['aller', 'nette', 'bulle']) {
+      expect(CONTENT_DE.valid.has(word), word).toBe(true);
+      expect(CONTENT_DE.answers, word).toContain(word);
+    }
+    expect(CONTENT_DE.valid.has('idiot')).toBe(true);
     expect(CONTENT_DE.hardAnswers).toHaveLength(300);
     for (const word of CONTENT_DE.hardAnswers) {
       expect(CONTENT_DE.answers, word).toContain(word);

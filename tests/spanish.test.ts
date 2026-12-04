@@ -11,6 +11,9 @@ describe('Spanish beta word pack', () => {
       expect(word, word).toMatch(/^[a-z]{5}$/);
       expect(CONTENT_ES.valid.has(word), word).toBe(true);
     }
+    for (const word of ['cosas', 'veces', 'manos', 'meses', 'armas', 'fotos']) {
+      expect(CONTENT_ES.answers, word).toContain(word);
+    }
   });
 
   it('uses a broader accepted-guess list than the answer list', () => {

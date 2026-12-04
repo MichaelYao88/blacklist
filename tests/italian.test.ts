@@ -15,6 +15,9 @@ describe('Italian beta word pack', () => {
       expect(word, word).toMatch(/^[a-z]{5}$/);
       expect(CONTENT_IT.valid.has(word), word).toBe(true);
     }
+    for (const word of ['tempo', 'soldi', 'piano', 'gatto', 'pizza', 'pasta']) {
+      expect(CONTENT_IT.answers, word).toContain(word);
+    }
     expect(CONTENT_IT.hardAnswers).toHaveLength(300);
     for (const word of CONTENT_IT.hardAnswers) {
       expect(CONTENT_IT.answers, word).toContain(word);
