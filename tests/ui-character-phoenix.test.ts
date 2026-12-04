@@ -10,7 +10,7 @@ function type(word: string): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 }
 
-describe('Phoenix final-floor unlock', () => {
+describe('retired Phoenix unlock', () => {
   let root: HTMLElement;
 
   beforeAll(async () => {
@@ -35,12 +35,10 @@ describe('Phoenix final-floor unlock', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('unlocks The Phoenix after dying on the final floor', () => {
+  it('does not unlock The Phoenix while she is retired', () => {
     type('pious');
 
-    expect(readMeta().characters).toContain('phoenix');
-    const overlay = root.querySelector<HTMLElement>('.unlock-overlay');
-    expect(overlay?.textContent).toContain('The Phoenix');
-    expect(overlay?.textContent).toContain('Rise from the ashes.');
+    expect(readMeta().characters).not.toContain('phoenix');
+    expect(root.querySelector('.unlock-overlay')).toBeNull();
   });
 });

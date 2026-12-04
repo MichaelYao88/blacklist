@@ -3,6 +3,7 @@ import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
   BossId,
+  CharacterDef,
   Command,
   GameEvent,
   ItemView,
@@ -16,7 +17,6 @@ import type {
 } from '../game';
 import {
   BOSS_BY_ID,
-  CHARACTERS,
   CHARACTER_BY_ID,
   CONTENT,
   CURSE_BY_ID,
@@ -88,6 +88,10 @@ import phoenixWalk from '../assets/sprites/phoenix-walk.png';
 import phoenixAttack from '../assets/sprites/phoenix-attack.png';
 import phoenixDeath from '../assets/sprites/phoenix-death.png';
 import phoenixPortrait from '../assets/sprites/phoenix-portrait.png';
+import tracerWalk from '../assets/sprites/tracer-walk.png';
+import tracerAttack from '../assets/sprites/tracer-attack.png';
+import tracerDeath from '../assets/sprites/tracer-death.png';
+import tracerPortrait from '../assets/sprites/tracer-portrait.png';
 import shotcallerWalk from '../assets/sprites/shotcaller-walk.png';
 import shotcallerAttack from '../assets/sprites/shotcaller-attack.png';
 import shotcallerDeath from '../assets/sprites/shotcaller-death.png';
@@ -157,6 +161,11 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
     walkFrames: 8, walkSteps: 7, attackFrames: 8, attackSteps: 7,
     deathFrames: 5, deathSteps: 4, aspect: 1, width: 0.92,
   },
+  tracer: {
+    walk: tracerWalk, attack: tracerAttack, death: tracerDeath, portrait: tracerPortrait,
+    walkFrames: 7, walkSteps: 6, attackFrames: 5, attackSteps: 4,
+    deathFrames: 4, deathSteps: 3, aspect: 2, width: 1.8,
+  },
   shotcaller: {
     walk: shotcallerWalk, attack: shotcallerAttack, death: shotcallerDeath, portrait: shotcallerPortrait,
     walkFrames: 6, walkSteps: 5, attackFrames: 6, attackSteps: 5,
@@ -168,6 +177,19 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
     deathFrames: 2, deathSteps: 1, aspect: 1, width: 0.98,
   },
 };
+
+const CHARACTER_PICKER_ORDER = [
+  'runner',
+  'shotcaller',
+  'pathfinder',
+  'purgamist',
+  'tracer',
+  'gourmand',
+  'farmer',
+  'empty-armor',
+  'werewolf',
+  'necromancer',
+] as const;
 
 function characterSprite(characterId: string | undefined): CharacterSprite {
   const def = characterId ? CHARACTER_BY_ID.get(characterId) : undefined;
@@ -294,7 +316,9 @@ let spellsDrawerOpen = false;
 let parrotDrawerOpen = false;
 let necroDrawerOpen = false;
 let listDrawerOpen = false;
+let journalDrawerOpen = false;
 let listModalOpen = false;
+let journalModalOpen = false;
 let listInputValue = '';
 
 // Mobile item shortcuts. The drawers share one open-at-a-time behaviour, and the
@@ -303,6 +327,7 @@ const MOBILE_ITEM_TABS = [
   { id: 'necronomicon', key: 'necro', title: 'NECRONOMICON' },
   { id: 'evil-parrot', key: 'parrot', title: 'EVIL PARROT' },
   { id: 'the-list-glossary', key: 'list', title: 'PURGAMANUAL' },
+  { id: 'the-journal', key: 'journal', title: 'THE JOURNAL' },
 ] as const;
 
 type MobileItemKey = (typeof MOBILE_ITEM_TABS)[number]['key'];
@@ -310,7 +335,9 @@ type MobileItemKey = (typeof MOBILE_ITEM_TABS)[number]['key'];
 const MOBILE_TAB_HEIGHTS = { spells: 91, item: 44 } as const;
 const MOBILE_TAB_OVERLAP = 0.1;
 const MOBILE_SPELLS_TAB_Z = 63;
-const MOBILE_ITEM_TAB_Z: Record<MobileItemKey, number> = { necro: 62, parrot: 61, list: 60 };
+const MOBILE_ITEM_TAB_Z: Record<MobileItemKey, number> = {
+  necro: 62, parrot: 61, list: 60, journal: 59,
+};
 const MOBILE_OPEN_TAB_Z = 66;
 
 function mobileTabStep(height: number): number {
@@ -320,6 +347,7 @@ function mobileTabStep(height: number): number {
 function isItemDrawerOpen(key: MobileItemKey): boolean {
   if (key === 'parrot') return parrotDrawerOpen;
   if (key === 'list') return listDrawerOpen;
+  if (key === 'journal') return journalDrawerOpen;
   return necroDrawerOpen;
 }
 
@@ -328,6 +356,7 @@ function closeMobileDrawers(): void {
   parrotDrawerOpen = false;
   necroDrawerOpen = false;
   listDrawerOpen = false;
+  journalDrawerOpen = false;
 }
 
 // The floating incoming-damage panel mirrors the timer: it lives outside the
@@ -1108,7 +1137,11 @@ function processEvents(events: GameEvent[]): void {
       // the final curse drafts. Unlocking from the boss keeps the requirement
       // reachable while still honoring a death on the run's last fight.
       const level = host.view()?.level ?? 0;
-      if (level >= FLOOR_BOSS_LEVEL && unlockCharacter('phoenix')) {
+      if (
+        level >= FLOOR_BOSS_LEVEL
+        && !CHARACTER_BY_ID.get('phoenix')?.retired
+        && unlockCharacter('phoenix')
+      ) {
         queueCharacterUnlock('phoenix');
         sfx.play('win');
       }
@@ -1392,7 +1425,9 @@ function startNewRun(preferredCharacter?: string): void {
   const firstRun = metaBeforeStart.runs === 0;
   const unlocked = readMeta().characters;
   const chosen = preferredCharacter ?? selectedCharacter;
-  const character = unlocked.includes(chosen) ? chosen : 'runner';
+  const character = unlocked.includes(chosen) && !CHARACTER_BY_ID.get(chosen)?.retired
+    ? chosen
+    : 'runner';
   selectedCharacter = character;
   const simpleWordsSecret = firstRun
     && !simpleWords
@@ -1435,6 +1470,7 @@ function startNewRun(preferredCharacter?: string): void {
   resetChoiceState();
   closeMobileDrawers();
   listModalOpen = false;
+  journalModalOpen = false;
   listInputValue = '';
   input = '';
   notice = null;
@@ -1502,6 +1538,7 @@ function resumeRun(): void {
   resetChoiceState();
   closeMobileDrawers();
   listModalOpen = false;
+  journalModalOpen = false;
   listInputValue = '';
   input = '';
   notice = null;
@@ -1866,6 +1903,36 @@ app.addEventListener('click', (event) => {
       closeMobileDrawers();
       render();
       break;
+    case 'toggle-journal': {
+      const next = !journalDrawerOpen;
+      closeMobileDrawers();
+      journalDrawerOpen = next;
+      render();
+      break;
+    }
+    case 'close-journal':
+      closeMobileDrawers();
+      render();
+      break;
+    case 'open-journal': {
+      const view = host.view();
+      const equipped = view?.items.some(
+        (item) => item.id === 'the-journal' && item.equipped,
+      );
+      if (!equipped) break;
+      if (view?.phase.kind !== 'round') {
+        notify('The journal is blank until the next fight.', 'info');
+        break;
+      }
+      journalModalOpen = true;
+      closeMobileDrawers();
+      render();
+      break;
+    }
+    case 'dismiss-journal':
+      journalModalOpen = false;
+      render();
+      break;
     case 'open-list': {
       const view = host.view();
       const equipped = view?.items.some(
@@ -2036,6 +2103,15 @@ window.addEventListener('keydown', (event) => {
   const view = host.view();
   if (!view) return;
   const letter = letterFromKey(event);
+
+  if (journalModalOpen) {
+    if (event.key === 'Escape' || event.code === 'Escape') {
+      event.preventDefault();
+      journalModalOpen = false;
+      render();
+      return;
+    }
+  }
 
   if (listModalOpen) {
     if (event.key === 'Escape' || event.code === 'Escape') {
@@ -2633,7 +2709,17 @@ function characterPortraitClass(characterId: string): string {
 
 function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
   if (meta.characters.length <= 1) return '';
-  if (!meta.characters.includes(selectedCharacter)) selectedCharacter = 'runner';
+  if (
+    !meta.characters.includes(selectedCharacter)
+    || CHARACTER_BY_ID.get(selectedCharacter)?.retired
+  ) {
+    selectedCharacter = 'runner';
+  }
+  const roster = CHARACTER_PICKER_ORDER
+    .map((id) => CHARACTER_BY_ID.get(id))
+    .filter((character): character is CharacterDef => (
+      character !== undefined && !character.retired
+    ));
   return `
   <div class="character-picker">
     <div class="character-head">
@@ -2641,7 +2727,7 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
       <span class="character-current">${escapeHtml(CHARACTER_BY_ID.get(selectedCharacter)?.name ?? 'The Soldier')}</span>
     </div>
     <div class="character-grid">
-      ${CHARACTERS.map((character) => {
+      ${roster.map((character) => {
         const locked = !meta.characters.includes(character.id);
         const items = character.items
           .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
@@ -3737,7 +3823,7 @@ function renderMobileItemDrawers(view: RunView): string {
   if (!isMobileLayout()) return '';
   const owned = MOBILE_ITEM_TABS.filter((tab) => (
     view.items.some((item) => item.id === tab.id
-      && (tab.id !== 'the-list-glossary' || item.equipped))
+      && ((tab.id !== 'the-list-glossary' && tab.id !== 'the-journal') || item.equipped))
   ));
   const hasSpellsTab = view.spells.length > 0;
   let nextOffset = hasSpellsTab ? mobileTabStep(MOBILE_TAB_HEIGHTS.spells) : 0;
@@ -3906,9 +3992,13 @@ function renderItemsPanel(view: RunView): string {
         ? item.equipped
           ? '<button class="btn tiny item-use" data-action="open-list">OPEN</button>'
           : ''
-        : item.equipped && def?.onUse
-          ? `<button class="btn tiny item-use" data-action="use" data-id="${escapeHtml(item.instance)}" ${disabled ? 'disabled' : ''}${disabled ? ` title="${escapeHtml(!canUseNow ? 'Only usable during a fight.' : 'Already used this round.')}"` : ''}>${usedThisRound ? 'USED' : escapeHtml(def?.useLabel ?? 'USE')}</button>`
-          : '';
+        : item.id === 'the-journal'
+          ? item.equipped
+            ? `<button class="btn tiny item-use" data-action="open-journal" ${view.phase.kind === 'round' ? '' : 'disabled title="The journal is blank until the next fight."'}>READ</button>`
+            : ''
+          : item.equipped && def?.onUse
+            ? `<button class="btn tiny item-use" data-action="use" data-id="${escapeHtml(item.instance)}" ${disabled ? 'disabled' : ''}${disabled ? ` title="${escapeHtml(!canUseNow ? 'Only usable during a fight.' : 'Already used this round.')}"` : ''}>${usedThisRound ? 'USED' : escapeHtml(def?.useLabel ?? 'USE')}</button>`
+            : '';
       return `<div class="loadout-row ${item.equipped ? 'equipped' : 'bagged'}"
         tabindex="0" data-tip="${escapeHtml(description)}">
         ${emoji}<b>${name}</b><span class="slot-note">${slotLabel(item.slots)}</span>${use}
@@ -3921,7 +4011,9 @@ function renderItemsPanel(view: RunView): string {
       : `SELL ${item.sellValue} G`;
     const open = item.id === 'the-list-glossary' && item.equipped
       ? '<button class="btn tiny item-use" data-action="open-list">OPEN</button>'
-      : '';
+      : item.id === 'the-journal' && item.equipped
+        ? `<button class="btn tiny item-use" data-action="open-journal" ${view.phase.kind === 'round' ? '' : 'disabled title="The journal is blank until the next fight."'}>READ</button>`
+        : '';
     return `<div class="loadout-row ${item.equipped ? 'equipped' : 'bagged'}"
       draggable="true" tabindex="0"
       data-item="${escapeHtml(item.instance)}"
@@ -4007,9 +4099,13 @@ function renderItem(view: RunView, item: ItemView): string {
       ? item.equipped
         ? '<button class="btn tiny" data-action="open-list">OPEN</button>'
         : ''
-      : usable
-        ? `<button class="btn tiny" data-action="use" data-id="${escapeHtml(item.instance)}" ${useDisabled ? 'disabled' : ''}${useDisabled ? ` title="${escapeHtml(useTitle)}"` : ''}>${usedThisRound ? 'USED' : escapeHtml(def?.useLabel ?? 'USE')}</button>`
-        : ''}
+      : item.id === 'the-journal'
+        ? item.equipped
+          ? `<button class="btn tiny" data-action="open-journal" ${view.phase.kind === 'round' ? '' : 'disabled title="The journal is blank until the next fight."'}>READ</button>`
+          : ''
+        : usable
+          ? `<button class="btn tiny" data-action="use" data-id="${escapeHtml(item.instance)}" ${useDisabled ? 'disabled' : ''}${useDisabled ? ` title="${escapeHtml(useTitle)}"` : ''}>${usedThisRound ? 'USED' : escapeHtml(def?.useLabel ?? 'USE')}</button>`
+          : ''}
   </article>`;
 }
 
@@ -4949,6 +5045,36 @@ function listExcluded(): string[] {
   return normalizeLetters([listInputValue]);
 }
 
+function renderJournalModal(view: RunView): string {
+  if (!journalModalOpen) return '';
+  const rows = view.journal;
+  const rowsHtml = rows.length
+    ? rows.map((row, index) => {
+      const tiles = row.tiles.map((tile, tileIndex) => {
+        const letter = row.word?.[tileIndex];
+        return `<span class="journal-tile ${tile}${letter ? '' : ' hidden'}">${letter ? escapeHtml(letter.toUpperCase()) : '·'}</span>`;
+      }).join('');
+      return `<div class="journal-entry">
+        <span class="journal-index">${String(index + 1).padStart(2, '0')}</span>
+        <div class="journal-tiles">${tiles}</div>
+      </div>`;
+    }).join('')
+    : `<p class="empty-note">The page is blank until the next fight.</p>`;
+  return `
+  <div class="modal journal-modal" data-morph-key="journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-title">
+    <div class="modal-card journal-card">
+      <p class="panel-kicker">THE JOURNAL</p>
+      <h2 id="journal-title">A previous runner's attempt</h2>
+      <p class="muted">Only the opening words are legible. After that, only the colors remain. The ink is fixed until the answer changes.</p>
+      <div class="journal-grid">${rowsHtml}</div>
+      <p class="hint journal-legend"><span class="journal-tile correct">A</span> right letter, right slot · <span class="journal-tile present">B</span> right letter, wrong slot</p>
+      <div class="choice-confirm">
+        <button class="btn primary" data-action="dismiss-journal">CLOSE</button>
+      </div>
+    </div>
+  </div>`;
+}
+
 function renderListModal(view: RunView): string {
   if (!listModalOpen) return '';
   const excluded = listExcluded();
@@ -5043,6 +5169,7 @@ function renderRun(view: RunView): string {
     ${damageTutorialOpen && !over ? renderDamageTutorial() : ''}
     ${renderPurgeModal(view)}
     ${renderCurseRemovalModal(view)}
+    ${renderJournalModal(view)}
     ${renderListModal(view)}
     ${paused && !over ? renderPauseOverlay(view) : ''}
   </div>`;

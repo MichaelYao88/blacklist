@@ -242,6 +242,15 @@ describe('cursed run setup', () => {
     expect(phoenix.items.some((item) => item.id === 'firebreak' && item.equipped)).toBe(true);
     expect(phoenix.items.some((item) => item.id === 'phoenix-ashes' && item.equipped)).toBe(true);
     expect(phoenix.curses).toEqual([{ id: 'heavy-hand', stacks: 1, startingStacks: 1 }]);
+
+    const tracer = game.newRun({ seed: 'preset-tracer', character: 'tracer' }).state;
+    expect(tracer.character).toBe('tracer');
+    expect(tracer.maxHp).toBe(9);
+    expect(tracer.maxArmor).toBe(3);
+    expect(tracer.armor).toBe(3);
+    expect(tracer.gold).toBe(10);
+    expect(tracer.items.some((item) => item.id === 'the-journal' && item.equipped)).toBe(true);
+    expect(tracer.curses).toEqual([]);
   });
 
   it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {

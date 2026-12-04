@@ -22,6 +22,19 @@ export type CharacterId = string;
 
 export type TileTruth = 'correct' | 'present' | 'absent';
 export type TileShown = TileTruth | 'hit' | 'hidden';
+
+/** One page of the Tracer's journal: a previous runner's guess and its colors. */
+export interface JournalRow {
+  word: string;
+  tiles: TileTruth[];
+  visible: boolean;
+}
+
+export interface JournalRowView {
+  /** Omitted for hidden rows. */
+  word?: string;
+  tiles: TileTruth[];
+}
 export type KeyboardStatus = 'correct' | 'present' | 'absent' | 'hit' | 'hidden' | 'purged';
 
 export interface PresentedGuess {
@@ -143,6 +156,7 @@ export interface RoundState {
   answer: string;
   boss?: BossId;
   guesses: ScoredGuess[];
+  journal: JournalRow[];
   freeLeft: number;
   paidGuesses: number;
   baseDamage: number;
@@ -309,6 +323,8 @@ export interface CharacterDef {
   /** Sprite family used by the battle rail and title portraits. */
   sprite: string;
   unlockHint?: string;
+  /** Kept in the files but hidden from the selectable roster. */
+  retired?: boolean;
 }
 
 export interface CurseState {
@@ -945,6 +961,7 @@ export interface RunView {
   character: CharacterId;
   simpleWords: boolean;
   simpleWordsSecret?: boolean;
+  journal: JournalRowView[];
   curses: Array<{ id: CurseId; name: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
   pendingCurseRemoval: number;
   hp: number;

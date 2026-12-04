@@ -21,10 +21,10 @@ beforeEach(() => {
 
 describe('run history store', () => {
   it('starts with only The Soldier and unlocks a character once', () => {
-    expect(readMeta().characters).toEqual(['runner']);
+    expect(readMeta().characters).toEqual(['runner', 'tracer']);
     expect(unlockCharacter('pathfinder')).toBe(true);
     expect(unlockCharacter('pathfinder')).toBe(false);
-    expect(readMeta().characters).toEqual(['runner', 'pathfinder']);
+    expect(readMeta().characters).toEqual(['runner', 'tracer', 'pathfinder']);
   });
 
   it('counts shop purchases across runs', () => {
@@ -98,7 +98,7 @@ describe('run history store', () => {
       }),
     );
     const meta = readMeta();
-    expect(meta.characters).toEqual(['runner', 'pathfinder', 'necromancer']);
+    expect(meta.characters).toEqual(['runner', 'tracer', 'pathfinder', 'necromancer']);
     expect(meta.purchases).toEqual({ 'poppy-seeds': 3 });
     expect(meta.foodCounts).toEqual({ 'poppy-seeds': 3 });
   });
@@ -396,7 +396,7 @@ describe('run history store', () => {
     expect(meta.history).toEqual([]);
     expect(meta.itemCounts).toEqual({});
     expect(meta.curseCounts).toEqual({});
-    expect(meta.characters).toEqual(['runner']);
+    expect(meta.characters).toEqual(['runner', 'tracer']);
     expect(meta.victoriousCharacters).toEqual([]);
     expect(meta.purgedCount).toBe(0);
     expect(meta.dismissedCharacterTips).toEqual([]);

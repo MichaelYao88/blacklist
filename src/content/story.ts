@@ -106,6 +106,7 @@ export const STORY_CHARACTERS: CharacterId[] = [
   'empty-armor',
   'werewolf',
   'phoenix',
+  'tracer',
 ];
 
 export const INTRO_EVENTS: HappeningDef[] = [
@@ -168,6 +169,12 @@ export const INTRO_EVENTS: HappeningDef[] = [
     'Ash, Then Not',
     'You are ash. Then you are not. The fire remembers a face you do not. You climb to find it.',
     'The fire follows you up.',
+  ),
+  intro(
+    'tracer',
+    'The Scratched Tag',
+    'The tag in your pocket has a name scratched out. All that is left is “-STONY”. The journal in your hands has a page for this place. You climb.',
+    'You open the journal. The first line is already written.',
   ),
 ];
 

@@ -18,8 +18,10 @@ function encounterIds(state: RunState): string[] {
 const ALL_ENCOUNTER_IDS = [...VIGNETTE_EVENTS, ...PAIR_EVENTS].map((event) => event.id);
 
 describe('story content', () => {
-  it('has ten intros, five chapters per character, thirty vignettes, and fifteen pair scenes', () => {
-    expect(INTRO_EVENTS).toHaveLength(10);
+  it('has eleven intros, five chapters per full character, thirty vignettes, and fifteen pair scenes', () => {
+    expect(INTRO_EVENTS).toHaveLength(11);
+    const tracerIntro = INTRO_EVENTS.find((event) => event.id === 'intro-tracer');
+    expect(tracerIntro?.description).toContain('-STONY');
     expect(PERSONAL_EVENTS).toHaveLength(50);
     expect(VIGNETTE_EVENTS).toHaveLength(30);
     expect(PAIR_EVENTS).toHaveLength(15);
@@ -32,9 +34,15 @@ describe('story content', () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const character of STORY_CHARACTERS) {
       const chapters = PERSONAL_EVENTS.filter((event) => event.story?.character === character);
+      const vignettes = VIGNETTE_EVENTS.filter((event) => event.story?.character === character);
+      if (character === 'tracer') {
+        // The Tracer currently has a floor-0 intro and no full story arc.
+        expect(chapters).toHaveLength(0);
+        expect(vignettes).toHaveLength(0);
+        continue;
+      }
       expect(chapters).toHaveLength(5);
       expect(chapters.map((event) => event.story?.chapter).sort()).toEqual([1, 2, 3, 4, 5]);
-      const vignettes = VIGNETTE_EVENTS.filter((event) => event.story?.character === character);
       expect(vignettes).toHaveLength(3);
       expect(vignettes.every((event) => event.story?.kind === 'vignette')).toBe(true);
     }

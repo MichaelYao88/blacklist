@@ -16,6 +16,7 @@ import type {
   ItemInstance,
   ItemView,
   ItemCtx,
+  JournalRow,
   KeyboardStatus,
   Letter,
   Offer,
@@ -2083,6 +2084,34 @@ export function createCore(content: Content): Core {
     startRound(rt);
   }
 
+  function buildJournal(state: RunState, answer: string): JournalRow[] {
+    const rng = { rng: hashSeed(`journal:${state.seed}:${state.level}:${answer}`) };
+    const rows: JournalRow[] = [];
+    let guess = 'adieu';
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const tiles = scoreGuess(answer, guess);
+      const openerVisible = attempt === 1
+        && (rows[0]?.tiles.every((tile) => tile === 'absent') ?? false);
+      rows.push({ word: guess, tiles, visible: attempt === 0 || openerVisible });
+      if (guess === answer) break;
+      if (attempt === 0 && tiles.every((tile) => tile === 'absent')) {
+        const openers = ['stony', 'story'].filter((word) => word !== answer);
+        guess = rngPick(rng, openers);
+        continue;
+      }
+      const candidates = possibleWords(content.answers, {
+        clues: rows.map((row) => ({ word: row.word, tiles: row.tiles })),
+        presentHints: [],
+        absentHints: [],
+        purged: [],
+        excluded: rows.map((row) => row.word),
+      });
+      if (candidates.length === 0) break;
+      guess = rngPick(rng, candidates);
+    }
+    return rows;
+  }
+
   function startRound(rt: Runtime): void {
     const state = rt.state;
     const node = state.nodes[state.nodeIndex];
@@ -2090,6 +2119,7 @@ export function createCore(content: Content): Core {
     const boss = node.boss ? bossById.get(node.boss) : undefined;
     const secondPuzzle = !boss && curseDefs(state).some((entry) => entry.def.secondPuzzle);
     const answer = chooseAnswer(rt, boss);
+    const journal = buildJournal(state, answer);
 
     const clock = clockLimitMs(state);
     const remaining = clock === null ? null : Math.max(30_000, clock + state.bonusTimeMs);
@@ -2126,6 +2156,7 @@ export function createCore(content: Content): Core {
       answer,
       boss: boss?.id,
       guesses: [],
+      journal,
       freeLeft: Math.max(0, 1 + freeGuessPenalty(state) + state.freeGuessBonus),
       paidGuesses: 0,
       baseDamage,
@@ -4618,6 +4649,12 @@ export function createCore(content: Content): Core {
       character: state.character,
       simpleWords: state.simpleWords,
       simpleWordsSecret: Boolean(state.simpleWordsSecret),
+      journal: state.round
+        ? state.round.journal.map((row) => ({
+          ...(row.visible ? { word: row.word } : {}),
+          tiles: row.tiles.slice(),
+        }))
+        : [],
       curses: state.curses.map((entry) => {
         const def = curseById.get(entry.id);
         return {
@@ -5142,6 +5179,9 @@ export function createCore(content: Content): Core {
         equippedCost += cost;
       }
       if (state.round) {
+        if (!Array.isArray(state.round.journal)) {
+          state.round.journal = buildJournal(state, state.round.answer);
+        }
         if (!state.round.hints || typeof state.round.hints !== 'object') {
           state.round.hints = {};
         }

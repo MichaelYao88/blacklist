@@ -38,6 +38,7 @@ const ITEM_ICONS: Record<string, string> = {
   'trophy-hunter': '🏆',
   necronomicon: '📕',
   'the-list-glossary': '📜',
+  'the-journal': '📓',
   soapstone: '🧼',
   'black-market-ledger': '📒',
   'spell-pepper': '🌶️',

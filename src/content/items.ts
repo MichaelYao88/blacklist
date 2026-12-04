@@ -2085,6 +2085,17 @@ export const ITEMS: ItemDef[] = [
     sellValue: () => 0,
   }),
   defineItem({
+    id: 'the-journal',
+    name: 'The Journal',
+    description: 'Open a previous runner\'s attempt at this answer. The pages stay fixed until the answer changes. Free to open while equipped.',
+    price: 0,
+    kind: 'gear',
+    slots: 1,
+    unique: true,
+    noSpawn: true,
+    sellValue: () => 0,
+  }),
+  defineItem({
     id: 'soapstone',
     name: 'Soapstone',
     description: 'Rest at an inn: purge a random letter. Twice, purge a letter of your choice; consumed after the second use.',

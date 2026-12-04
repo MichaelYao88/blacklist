@@ -2501,7 +2501,7 @@ button {
 
 .character-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -3623,6 +3623,22 @@ button {
   background-size: 600% 100%;
   animation: sprite-walk 1000ms steps(5) infinite;
   transform: scaleX(-1);
+}
+
+.character-sprite.tracer {
+  aspect-ratio: 2;
+  background-size: 700% 100%;
+  animation: sprite-walk 1000ms steps(6) infinite;
+}
+
+.character-sprite.tracer.attacking {
+  background-size: 500% 100%;
+  animation: sprite-attack 800ms steps(4) 1 both;
+}
+
+.character-sprite.tracer.dead {
+  background-size: 400% 100%;
+  animation: sprite-death 700ms steps(3) 1 both;
 }
 
 .character-sprite.shotcaller.attacking {
@@ -6171,6 +6187,99 @@ button {
 
 .list-empty b {
   color: #ff9c96;
+}
+
+.journal-card {
+  text-align: left;
+}
+
+.journal-card h2,
+.journal-card .panel-kicker {
+  text-align: center;
+}
+
+.journal-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+}
+
+.journal-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journal-index {
+  color: var(--faint);
+  font-size: 0.58rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+.journal-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 30px);
+  gap: 4px;
+}
+
+.journal-tile {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--absent);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.journal-tile.correct {
+  background: var(--correct);
+}
+
+.journal-tile.present {
+  background: var(--present);
+}
+
+.journal-tile.absent {
+  color: var(--muted);
+}
+
+.journal-tile.hidden {
+  color: var(--faint);
+}
+
+.journal-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journal-legend .journal-tile {
+  width: 20px;
+  height: 20px;
+  font-size: 0.55rem;
+}
+
+@media (max-width: 620px) {
+  .journal-tiles {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .journal-entry {
+    width: 100%;
+  }
+
+  .journal-tile {
+    width: 100%;
+    height: 28px;
+  }
 }
 
 @media (max-width: 620px) {
