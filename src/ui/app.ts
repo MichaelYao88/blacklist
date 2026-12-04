@@ -3620,7 +3620,9 @@ function phaseLabel(view: RunView): string {
                     ? 'INTERRUPTION'
                     : phase.kind === 'purge'
                       ? 'SETUP'
-                      : 'THE LIST';
+                      : phase.kind === 'partner'
+                        ? 'PARTNER'
+                        : 'THE LIST';
 }
 
 function damageOverlayHtml(): string {
@@ -5472,6 +5474,12 @@ function phasePanel(view: RunView): string {
         <p class="panel-kicker">BEFORE THE FIRST FLOOR</p>
         <h2>Erase what you can</h2>
         <p class="muted">No word has been drawn yet. Choose every letter to purge before the run begins.</p>
+      </section>`;
+    case 'partner':
+      return `<section class="phase-card partner-setup">
+        <p class="panel-kicker">BILINGUALISM</p>
+        <h2>Choose a partner language</h2>
+        <p class="muted">Answers may come from your language or the one you choose. Pick a partner to begin the climb.</p>
       </section>`;
     case 'round':
       return `<section class="board-panel">${renderBoard(phase.board)}</section>`;

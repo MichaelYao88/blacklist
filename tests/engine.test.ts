@@ -263,11 +263,13 @@ describe('cursed run setup', () => {
     expect(bilinguist.partnerPick?.curse).toBe('bilingualism');
     expect(bilinguist.partnerPick?.options.length).toBeGreaterThan(0);
     expect(bilinguist.round).toBeUndefined();
+    expect(game.view(bilinguist).phase.kind).toBe('partner');
 
     const language = bilinguist.partnerPick!.options[0];
     const started = act(bilinguist, { type: 'choosePartner', language });
     expect(started.state.round).toBeDefined();
     expect(started.state.curses[0].partners).toEqual([language]);
+    expect(game.view(started.state).phase.kind).toBe('round');
   });
 
   it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {

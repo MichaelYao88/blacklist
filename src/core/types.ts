@@ -955,6 +955,7 @@ export interface BoardView {
 
 export type PhaseView =
   | { kind: 'purge' }
+  | { kind: 'partner' }
   | { kind: 'round'; boss?: BossId; board: BoardView }
   | {
       kind: 'summary';

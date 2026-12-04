@@ -4739,11 +4739,15 @@ export function createCore(content: Content): Core {
         phase = { kind: 'purge' };
         break;
       case 'round':
-        phase = {
-          kind: 'round',
-          boss: state.round?.boss,
-          board: boardView(state),
-        };
+        phase = state.round
+          ? {
+            kind: 'round',
+            boss: state.round.boss,
+            board: boardView(state),
+          }
+          // A starting Bilingualism partner pick happens before the first word
+          // is drawn, so there is no round to render yet.
+          : { kind: 'partner' };
         break;
       case 'summary':
         phase = {
