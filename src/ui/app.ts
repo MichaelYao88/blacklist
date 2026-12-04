@@ -5258,13 +5258,13 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
     {
       kicker: 'READING THE COLORS',
       title: 'Every guess fits the colors before it.',
-      body: 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far.',
+      body: 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far. For example: In the second row here, you know that either A or E is the final letter.',
       target: '[data-tutorial="journal-row"]',
     },
     {
       kicker: 'INKED OVER',
       title: 'Later words are hidden. The colors are not.',
-      body: 'After the opening pages, only the tiles remain. If ADIEU misses everything, page 02 is STONY or STORY. The attempt stops after six guesses and stays fixed until the answer changes.',
+      body: 'After the opening pages, only the tiles remain. The attempt stops after six guesses and stays fixed until the answer changes.',
       target: '[data-tutorial="journal-legend"]',
     },
   ],

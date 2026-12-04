@@ -31,10 +31,14 @@ describe('The Journal tutorial', () => {
     next();
     expect(root.querySelector('.tutorial-layer')?.textContent)
       .toContain('Green letters stay in the same slot.');
+    expect(root.querySelector('.tutorial-layer')?.textContent)
+      .toContain('either A or E is the final letter');
 
     next();
     expect(root.querySelector('.tutorial-layer')?.textContent)
-      .toContain('If ADIEU misses everything, page 02 is STONY or STORY.');
+      .toContain('After the opening pages, only the tiles remain.');
+    expect(root.querySelector('.tutorial-layer')?.textContent)
+      .not.toContain('STONY or STORY');
 
     next();
     expect(root.querySelector('.tutorial-layer')).toBeNull();
