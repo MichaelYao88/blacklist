@@ -1,4 +1,4 @@
-import { game, gameDe, gameEs, gameNl, gamePt, CoreHost, MAX_SPELLS } from '../game';
+import { game, gameDe, gameEs, gameFr, gameNl, gamePt, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -510,6 +510,7 @@ const hosts: Record<LanguageCode, CoreHost> = {
   pt: new CoreHost({ core: gamePt, store }),
   nl: new CoreHost({ core: gameNl, store }),
   de: new CoreHost({ core: gameDe, store }),
+  fr: new CoreHost({ core: gameFr, store }),
 };
 let host = hosts[readSavedLanguage() ?? readMeta().language];
 
@@ -519,6 +520,7 @@ const LANGUAGE_OPTION_LABELS: Record<LanguageCode, string> = {
   pt: 'Português (beta)',
   nl: 'Nederlands (beta)',
   de: 'Deutsch (beta)',
+  fr: 'Français (beta)',
 };
 
 const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
@@ -527,6 +529,7 @@ const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
   pt: 'PT · BETA',
   nl: 'NL · BETA',
   de: 'DE · BETA',
+  fr: 'FR · BETA',
 };
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
@@ -535,6 +538,7 @@ const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   pt: 'Português',
   nl: 'Nederlands',
   de: 'Deutsch',
+  fr: 'Français',
 };
 
 function languageName(language: LanguageCode): string {
@@ -542,6 +546,9 @@ function languageName(language: LanguageCode): string {
 }
 
 function languageDescription(language: LanguageCode): string {
+  if (language === 'fr') {
+    return 'French is in beta. Answers use only a-z; accents are folded, and the ligatures œ/æ count as two letters (OE/AE). Other text stays English.';
+  }
   if (language === 'de') {
     return 'German is in beta. Answers use only a-z; ä, ö and ü count as a, o and u, and ß counts as two letters (ss). Other text stays English.';
   }
@@ -1511,7 +1518,9 @@ function selectLanguage(next: LanguageCode): void {
   setLanguage(next);
   if (!host.current || host.current.language === next) host = hosts[next];
   notify(
-    next === 'de'
+    next === 'fr'
+      ? 'French beta selected. French words use plain a-z; accents are folded, and œ/æ count as two letters (OE/AE). Other text stays English.'
+      : next === 'de'
       ? 'German beta selected. German words use plain a-z; ä, ö and ü count as a, o and u, and ß counts as two letters. Other text stays English.'
       : next === 'nl'
         ? 'Dutch beta selected. Dutch words use plain a-z; accents are folded and IJ counts as two letters. Other text stays English.'
@@ -3092,7 +3101,7 @@ function renderLanguageDialog(language: LanguageCode): string {
     <section class="language-dialog-card" role="dialog" aria-modal="true" aria-labelledby="language-dialog-title" aria-describedby="language-dialog-desc">
       <button class="btn tiny ghost language-dialog-close" data-action="close-language-picker" aria-label="Close language selector">✕</button>
       <p class="kicker" id="language-dialog-title">LANGUAGE</p>
-      <p class="language-dialog-desc" id="language-dialog-desc">Spanish, Portuguese, Dutch and German are in beta. Answers use plain a-z; other text stays English.</p>
+      <p class="language-dialog-desc" id="language-dialog-desc">Spanish, Portuguese, Dutch, German and French are in beta. Answers use plain a-z; other text stays English.</p>
       <div class="language-options" role="radiogroup" aria-labelledby="language-dialog-title">
         ${SUPPORTED_LANGUAGES.map((code) => {
           const active = language === code;
@@ -3154,6 +3163,17 @@ function partnerPickerCopy(
       : {
         heading: 'Escolha um terceiro idioma',
         description: 'As respostas secretas e os palpites aceitos usarão o seu idioma de corrida mais ambos os idiomas parceiros. Parceiros que não são inglês usam as suas 1.000 respostas mais comuns.',
+      };
+  }
+  if (language === 'fr') {
+    return second
+      ? {
+        heading: 'Choisis une deuxième langue',
+        description: 'Les réponses secrètes et les propositions acceptées utiliseront ta langue de partie plus cette langue partenaire. Les partenaires non anglais utilisent leurs 1 000 réponses les plus courantes.',
+      }
+      : {
+        heading: 'Choisis une troisième langue',
+        description: 'Les réponses secrètes et les propositions acceptées utiliseront ta langue de partie plus les deux langues partenaires. Les partenaires non anglais utilisent leurs 1 000 réponses les plus courantes.',
       };
   }
   return second
@@ -3316,6 +3336,10 @@ function renderHelp(): string {
       ${activeLanguage() === 'de' ? `<article class="rule-card">
         <h3>German letters</h3>
         <p>Ä, Ö and Ü count as A, O and U. ß counts as two letters (SS).</p>
+      </article>` : ''}
+      ${activeLanguage() === 'fr' ? `<article class="rule-card">
+        <h3>French letters</h3>
+        <p>Accents fold to their base letters. The ligatures œ and æ count as two letters (OE and AE).</p>
       </article>` : ''}
       <article class="rule-card">
         <h3>Items & spells</h3>

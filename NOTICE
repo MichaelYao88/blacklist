@@ -84,6 +84,19 @@ German beta data:
   the rest of the game data remain under their own licenses; this does not
   make the whole game CC BY-SA.
 
+French beta data:
+- Lexicon from Grammalecte / Dicollecte, Lexique des formes fléchies du
+  français v7.7. Author: Olivier R. / Grammalecte, https://grammalecte.net/
+  License: Mozilla Public License 2.0 (MPL-2.0), file-level copyleft:
+  https://www.mozilla.org/MPL/2.0/
+  https://www.grammalecte.net/dic/lexique-grammalecte-fr-v7.7.zip
+- Answers are ranked with the lexique's own frequency indice and total
+  occurrence counts; no Lexique 3.83, wordfreq, ODS, Le Mot or SUTOM list is
+  used.
+- The derived `src/data/fr` word files carry the MPL-2.0 notice and the
+  upstream attribution above. The game code and the rest of the game data
+  remain under their own licenses; this does not relicense the game.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 
