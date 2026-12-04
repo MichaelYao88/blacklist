@@ -72,6 +72,18 @@ Dutch beta data:
   code and the rest of the game data remain under their own licenses; this
   does not make the whole game CC BY-SA.
 
+German beta data:
+- Word inventory from enz/german-wordlist, a CC0 1.0 German word list used by
+  Tanglet. https://github.com/enz/german-wordlist
+  https://creativecommons.org/publicdomain/zero/1.0/
+- Answer ranking uses FrequencyWords 2018 de_50k by Hermit Dave, derived from
+  OpenSubtitles. Data license: CC BY-SA 4.0.
+  https://github.com/hermitdave/FrequencyWords
+- The derived `src/data/de` answer ranking carries CC BY-SA 4.0 obligations
+  and the FrequencyWords/OpenSubtitles attribution above. The game code and
+  the rest of the game data remain under their own licenses; this does not
+  make the whole game CC BY-SA.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 

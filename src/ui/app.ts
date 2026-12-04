@@ -1,4 +1,4 @@
-import { game, gameEs, gameNl, gamePt, CoreHost, MAX_SPELLS } from '../game';
+import { game, gameDe, gameEs, gameNl, gamePt, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -509,6 +509,7 @@ const hosts: Record<LanguageCode, CoreHost> = {
   es: new CoreHost({ core: gameEs, store }),
   pt: new CoreHost({ core: gamePt, store }),
   nl: new CoreHost({ core: gameNl, store }),
+  de: new CoreHost({ core: gameDe, store }),
 };
 let host = hosts[readSavedLanguage() ?? readMeta().language];
 
@@ -517,6 +518,7 @@ const LANGUAGE_OPTION_LABELS: Record<LanguageCode, string> = {
   es: 'Español (beta)',
   pt: 'Português (beta)',
   nl: 'Nederlands (beta)',
+  de: 'Deutsch (beta)',
 };
 
 const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
@@ -524,6 +526,7 @@ const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
   es: 'ES · BETA',
   pt: 'PT · BETA',
   nl: 'NL · BETA',
+  de: 'DE · BETA',
 };
 
 const LANGUAGE_NAMES: Record<LanguageCode, string> = {
@@ -531,6 +534,7 @@ const LANGUAGE_NAMES: Record<LanguageCode, string> = {
   es: 'Español',
   pt: 'Português',
   nl: 'Nederlands',
+  de: 'Deutsch',
 };
 
 function languageName(language: LanguageCode): string {
@@ -538,6 +542,9 @@ function languageName(language: LanguageCode): string {
 }
 
 function languageDescription(language: LanguageCode): string {
+  if (language === 'de') {
+    return 'German is in beta. Answers use only a-z; ä, ö and ü count as a, o and u, and ß counts as two letters (ss). Other text stays English.';
+  }
   if (language === 'nl') {
     return 'Dutch is in beta. Answers use only a-z; accents are folded and IJ counts as two letters (I and J). Other text stays English.';
   }
@@ -1504,13 +1511,15 @@ function selectLanguage(next: LanguageCode): void {
   setLanguage(next);
   if (!host.current || host.current.language === next) host = hosts[next];
   notify(
-    next === 'nl'
-      ? 'Dutch beta selected. Dutch words use plain a-z; accents are folded and IJ counts as two letters. Other text stays English.'
-      : next === 'es'
-        ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
-        : next === 'pt'
-          ? 'Portuguese beta selected. Portuguese words use plain a-z; accents are folded. Other text stays English.'
-          : 'English selected.',
+    next === 'de'
+      ? 'German beta selected. German words use plain a-z; ä, ö and ü count as a, o and u, and ß counts as two letters. Other text stays English.'
+      : next === 'nl'
+        ? 'Dutch beta selected. Dutch words use plain a-z; accents are folded and IJ counts as two letters. Other text stays English.'
+        : next === 'es'
+          ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
+          : next === 'pt'
+            ? 'Portuguese beta selected. Portuguese words use plain a-z; accents are folded. Other text stays English.'
+            : 'English selected.',
     'info',
   );
   render();
@@ -3083,7 +3092,7 @@ function renderLanguageDialog(language: LanguageCode): string {
     <section class="language-dialog-card" role="dialog" aria-modal="true" aria-labelledby="language-dialog-title" aria-describedby="language-dialog-desc">
       <button class="btn tiny ghost language-dialog-close" data-action="close-language-picker" aria-label="Close language selector">✕</button>
       <p class="kicker" id="language-dialog-title">LANGUAGE</p>
-      <p class="language-dialog-desc" id="language-dialog-desc">Spanish, Portuguese and Dutch are in beta. Answers use plain a-z; other text stays English.</p>
+      <p class="language-dialog-desc" id="language-dialog-desc">Spanish, Portuguese, Dutch and German are in beta. Answers use plain a-z; other text stays English.</p>
       <div class="language-options" role="radiogroup" aria-labelledby="language-dialog-title">
         ${SUPPORTED_LANGUAGES.map((code) => {
           const active = language === code;
@@ -3103,6 +3112,17 @@ function partnerPickerCopy(
   language: LanguageCode,
 ): { heading: string; description: string } {
   const second = title === 'second';
+  if (language === 'de') {
+    return second
+      ? {
+        heading: 'Wähle eine zweite Sprache',
+        description: 'Geheime Wörter und akzeptierte Vermutungen nutzen deine Startsprache plus diese Partnersprache. Nicht-englische Partner nutzen ihre 1.000 häufigsten Antworten.',
+      }
+      : {
+        heading: 'Wähle eine dritte Sprache',
+        description: 'Geheime Wörter und akzeptierte Vermutungen nutzen deine Startsprache plus beide Partnersprachen. Nicht-englische Partner nutzen ihre 1.000 häufigsten Antworten.',
+      };
+  }
   if (language === 'nl') {
     return second
       ? {
@@ -3293,6 +3313,10 @@ function renderHelp(): string {
         <h3>Words you will see</h3>
         <p><b>Autocast</b>: the item casts a spell immediately and for free. It never enters your spell list, but it still counts as a spell cast. <b>Autoguess</b>: a free guess from an item or Phone a Friend. It never deals damage and does not spend a free guess, but it does add to the round's guess count. <b>Player guess</b>: manual guess only. <b>Reveal</b>: a guaranteed yellow letter. <b>Learn</b>: a letter that may be present or absent. <b>Rule Out</b>: a letter guaranteed not to be in the word.</p>
       </article>
+      ${activeLanguage() === 'de' ? `<article class="rule-card">
+        <h3>German letters</h3>
+        <p>Ä, Ö and Ü count as A, O and U. ß counts as two letters (SS).</p>
+      </article>` : ''}
       <article class="rule-card">
         <h3>Items & spells</h3>
         <p>Items work only while equipped. Spells stack. <b>Time Warp is gone</b>; Time Freeze stops the clock, or makes the next guess free when there is no clock. Time-based foods and remaining-time items are gated until The Clock is taken.</p>

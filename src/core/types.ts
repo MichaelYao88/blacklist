@@ -20,14 +20,14 @@ export type HappeningId = string;
 export type InstanceId = string;
 export type CharacterId = string;
 /**
- * Playable word languages. Dutch is the fourth beta language in this pass;
- * French, Italian and German are planned next and should join this list plus
+ * Playable word languages. German is the fifth beta language in this pass;
+ * French and Italian are planned next and should join this list plus
  * `SUPPORTED_LANGUAGES` without changing the curse or picker shape.
  */
-export type LanguageCode = 'en' | 'es' | 'pt' | 'nl';
+export type LanguageCode = 'en' | 'es' | 'pt' | 'nl' | 'de';
 
 /** Display/iteration order for every language-aware picker. */
-export const SUPPORTED_LANGUAGES: readonly LanguageCode[] = ['en', 'es', 'pt', 'nl'];
+export const SUPPORTED_LANGUAGES: readonly LanguageCode[] = ['en', 'es', 'pt', 'nl', 'de'];
 
 export function isLanguageCode(value: unknown): value is LanguageCode {
   return typeof value === 'string'

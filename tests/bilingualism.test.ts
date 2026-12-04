@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CONTENT,
+  CONTENT_DE,
   CONTENT_ES,
   CONTENT_NL,
   CONTENT_PT,
@@ -9,6 +10,7 @@ import {
 import {
   createCore,
   game,
+  gameDe,
   gameEs,
   gameNl,
   gamePt,
@@ -55,7 +57,7 @@ function foreignValidWord(chosen: string, others: string[]): string {
 }
 
 describe('Bilingualism / Trilingualism curse', () => {
-  it('has localized English, Spanish, Portuguese and Dutch text at both stacks', () => {
+  it('has localized English, Spanish, Portuguese, Dutch and German text at both stacks', () => {
     const def = CURSE_BY_ID.get('bilingualism');
     expect(def).toBeDefined();
     expect(def?.maxStacks).toBe(2);
@@ -69,6 +71,9 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(localizedCurseAtStacks(def!, 1, 'nl').name).toBe('Tweetaligheid');
     expect(localizedCurseAtStacks(def!, 2, 'nl').name).toBe('Drietaligheid');
     expect(localizedCurseAtStacks(def!, 2, 'nl').rules[0]).toContain('partnertalen');
+    expect(localizedCurseAtStacks(def!, 1, 'de').name).toBe('Zweisprachigkeit');
+    expect(localizedCurseAtStacks(def!, 2, 'de').name).toBe('Dreisprachigkeit');
+    expect(localizedCurseAtStacks(def!, 2, 'de').rules[0]).toContain('Partnersprachen');
   });
 
   it('localizes the stack-aware name in the engine view', () => {
@@ -83,6 +88,11 @@ describe('Bilingualism / Trilingualism curse', () => {
     withPartners(nlRun.state, ['es', 'pt']);
     nlRun.state.curses[0].stacks = 2;
     expect(gameNl.view(nlRun.state).curses[0]?.name).toBe('Drietaligheid');
+
+    const deRun = gameDe.newRun({ seed: 'bilingual-view-de', character: 'runner' });
+    withPartners(deRun.state, ['es', 'pt']);
+    deRun.state.curses[0].stacks = 2;
+    expect(gameDe.view(deRun.state).curses[0]?.name).toBe('Dreisprachigkeit');
   });
 
   it('opens a mandatory partner pick before a drafted curse resolves', () => {
@@ -93,7 +103,7 @@ describe('Bilingualism / Trilingualism curse', () => {
 
     const chosen = core.step(run.state, { type: 'chooseCurse', curseId: 'bilingualism' });
     expect(chosen.state.partnerPick?.curse).toBe('bilingualism');
-    expect(chosen.state.partnerPick?.options).toEqual(['es', 'pt', 'nl']);
+    expect(chosen.state.partnerPick?.options).toEqual(['es', 'pt', 'nl', 'de']);
     expect(chosen.events.some((event) => event.type === 'partnerPickRequested')).toBe(true);
     // The draft is frozen until a partner is picked.
     expect(chosen.state.phase).toBe('curse');
@@ -149,13 +159,15 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(sawPartner).toBe(true);
   });
 
-  it('uses the full English pool and the top-1,000 pools for ES/PT/NL partners', () => {
+  it('uses the full English pool and the top-1,000 pools for ES/PT/NL/DE partners', () => {
     expect(CONTENT.partnerAnswers.en).toEqual(CONTENT.answers);
     expect(CONTENT.partnerAnswers.es).toEqual(CONTENT_ES.answers);
     expect(CONTENT.partnerAnswers.pt).toHaveLength(1000);
     expect(CONTENT.partnerAnswers.nl).toHaveLength(1000);
+    expect(CONTENT.partnerAnswers.de).toHaveLength(1000);
     expect(CONTENT.partnerAnswers.pt).toEqual(CONTENT_PT.answers.slice(0, 1000));
     expect(CONTENT.partnerAnswers.nl).toEqual(CONTENT_NL.answers.slice(0, 1000));
+    expect(CONTENT.partnerAnswers.de).toEqual(CONTENT_DE.answers.slice(0, 1000));
   });
 
   it('takes a second stack into Trilingualism and never offers a third', () => {
@@ -169,7 +181,7 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(state.partnerPick).toBeUndefined();
 
     state = core.step(state, { type: 'chooseCurse', curseId: 'bilingualism' }).state;
-    expect(state.partnerPick?.options).toEqual(['pt', 'nl']);
+    expect(state.partnerPick?.options).toEqual(['pt', 'nl', 'de']);
     state = core.step(state, { type: 'choosePartner', language: 'nl' }).state;
     expect(state.curses[0].stacks).toBe(2);
     expect(state.curses[0].partners).toEqual(['es', 'nl']);
