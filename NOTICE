@@ -97,6 +97,25 @@ French beta data:
   upstream attribution above. The game code and the rest of the game data
   remain under their own licenses; this does not relicense the game.
 
+Italian beta data:
+- Word inventory from napolux/paroleitaliane, MIT License, Copyright (c)
+  2016 Francesco Napoletano. The build uses the 60,000 common-word list for
+  answer candidates and the 280,000-word list including inflections for valid
+  guesses, and subtracts the upstream badwords list.
+  https://github.com/napolux/paroleitaliane
+  https://github.com/napolux/paroleitaliane/blob/master/LICENSE
+  The upstream README notes that some recovered lists have unknown original
+  provenance; this build deliberately uses only the 60k common and 280k
+  inflected files and does not use coniugazione_verbi.txt, parole_uniche.txt,
+  Parole's curated list, AnagramSolver, or the GPL-3 Hunspell it_IT dictionary.
+- Answer ranking uses FrequencyWords 2018 it_50k by Hermit Dave, derived from
+  OpenSubtitles. Data license: CC BY-SA 4.0.
+  https://github.com/hermitdave/FrequencyWords
+- The derived `src/data/it` answer ranking carries CC BY-SA 4.0 obligations
+  and the napolux/FrequencyWords/OpenSubtitles attribution above. The game
+  code and the rest of the game data remain under their own licenses; this
+  does not make the whole game CC BY-SA.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 

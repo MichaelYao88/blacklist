@@ -448,6 +448,18 @@ describe('language store', () => {
     expect(JSON.parse(localStorage.getItem('blacklist.meta.v1')!).language).toBe('fr');
   });
 
+  it('preserves Italian in saved meta and run language reads', () => {
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ language: 'it' }));
+    expect(readMeta().language).toBe('it');
+    setLanguage('it');
+    expect(readMeta().language).toBe('it');
+
+    localStorage.setItem('blacklist.run.v1', JSON.stringify({ language: 'it' }));
+    expect(readSavedLanguage()).toBe('it');
+    setLanguage('it');
+    expect(JSON.parse(localStorage.getItem('blacklist.meta.v1')!).language).toBe('it');
+  });
+
   it('falls back to English only for truly unknown legacy values', () => {
     localStorage.setItem('blacklist.meta.v1', JSON.stringify({ language: 'zz' }));
     expect(readMeta().language).toBe('en');

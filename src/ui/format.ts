@@ -55,14 +55,17 @@ export function reasonText(reason: RejectReason | string, language: LanguageCode
   const dutch = language === 'nl';
   const german = language === 'de';
   const french = language === 'fr';
+  const italian = language === 'it';
   switch (reason) {
     case 'wrongLength':
+      if (italian) return 'Le parole devono avere cinque lettere.';
       if (french) return 'Les mots doivent avoir cinq lettres.';
       if (german) return 'Wörter müssen fünf Buchstaben haben.';
       if (dutch) return 'Woorden moeten vijf letters hebben.';
       if (portuguese) return 'As palavras devem ter cinco letras.';
       return spanish ? 'Las palabras deben tener cinco letras.' : 'Guesses must be five letters.';
     case 'notAWord':
+      if (italian) return 'Questa parola non è nel dizionario.';
       if (french) return 'Ce mot n\'est pas dans le dictionnaire.';
       if (german) return 'Dieses Wort steht nicht im Wörterbuch.';
       if (dutch) return 'Dat woord staat niet in het woordenboek.';
@@ -71,12 +74,14 @@ export function reasonText(reason: RejectReason | string, language: LanguageCode
         ? 'Esa palabra no está en el diccionario.'
         : 'That word is not in the dictionary.';
     case 'blacklisted':
+      if (italian) return 'Questa parola è nella tua lista nera.';
       if (french) return 'Ce mot est sur ta liste noire.';
       if (german) return 'Dieses Wort steht auf deiner schwarzen Liste.';
       if (dutch) return 'Dat woord staat op je zwarte lijst.';
       if (portuguese) return 'Essa palavra está na sua lista negra.';
       return spanish ? 'Esa palabra está en tu lista negra.' : 'That word is on your blacklist.';
     case 'purgedLetter':
+      if (italian) return 'Questa parola contiene una lettera epurata.';
       if (french) return 'Ce mot contient une lettre purgée.';
       if (german) return 'Dieses Wort enthält einen gelöschten Buchstaben.';
       if (dutch) return 'Dat woord bevat een gewiste letter.';
@@ -85,6 +90,7 @@ export function reasonText(reason: RejectReason | string, language: LanguageCode
         ? 'Esa palabra contiene una letra purgada.'
         : 'That word contains a purged letter.';
     case 'wrongPhase':
+      if (italian) return 'Ora non puoi indovinare.';
       if (french) return 'Tu ne peux pas deviner maintenant.';
       if (german) return 'Du kannst jetzt nicht raten.';
       if (dutch) return 'Je kunt nu niet raden.';
@@ -92,6 +98,7 @@ export function reasonText(reason: RejectReason | string, language: LanguageCode
       return spanish ? 'No puedes adivinar ahora mismo.' : 'You cannot guess right now.';
     default:
       if (typeof reason === 'string') return reason;
+      if (italian) return 'Non ha funzionato.';
       if (french) return 'Ça n\'a pas marché.';
       if (german) return 'Das hat nicht funktioniert.';
       if (dutch) return 'Dat werkte niet.';
