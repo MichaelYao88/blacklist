@@ -21,6 +21,11 @@ function contentStrings(): string[] {
     for (const text of Object.values(curse.text ?? {})) {
       strings.push(text?.name, text?.description, ...(text?.rules ?? []));
     }
+    for (const byLanguage of Object.values(curse.textByStacks ?? {})) {
+      for (const text of Object.values(byLanguage ?? {})) {
+        strings.push(text?.name, text?.description, ...(text?.rules ?? []));
+      }
+    }
   }
   for (const happening of HAPPENINGS) {
     strings.push(happening.name, happening.description);

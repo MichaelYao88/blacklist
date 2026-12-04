@@ -240,29 +240,88 @@ export const CURSES: CurseDef[] = [
   defineCurse({
     id: 'bilingualism',
     name: 'Bilingualism',
-    description: 'Answers may come from any supported language.',
+    description: 'Answers may come from your language and one chosen language.',
     rules: [
-      'While this curse is active, round answers may be English, Spanish or Portuguese. Guesses from any of those dictionaries are accepted.',
+      'While this curse is active, round answers may come from your run language or your chosen partner language.',
+      'Guesses from those two dictionaries are accepted, and other languages are rejected.',
     ],
-    text: {
+    textByStacks: {
+      en: {
+        1: {
+          name: 'Bilingualism',
+          description: 'Answers may come from your language and one chosen language.',
+          rules: [
+            'While this curse is active, round answers may come from your run language or your chosen partner language.',
+            'Guesses from those two dictionaries are accepted, and other languages are rejected.',
+          ],
+        },
+        2: {
+          name: 'Trilingualism',
+          description: 'Answers may come from your language and two chosen languages.',
+          rules: [
+            'While this curse is active, round answers may come from your run language or either of your two chosen partner languages.',
+            'Guesses from those three dictionaries are accepted, and other languages are rejected.',
+          ],
+        },
+      },
       es: {
-        name: 'Bilingüismo',
-        description: 'Las respuestas pueden venir de cualquier idioma compatible.',
-        rules: [
-          'Mientras esta maldición esté activa, las respuestas pueden ser en inglés, español o portugués. Se aceptan palabras de cualquiera de esos diccionarios.',
-        ],
+        1: {
+          name: 'Bilingüismo',
+          description: 'Las respuestas pueden venir de tu idioma y de un idioma elegido.',
+          rules: [
+            'Mientras esta maldición esté activa, las respuestas de la ronda pueden venir de tu idioma de partida o del idioma asociado que elijas.',
+            'Se aceptan palabras de esos dos diccionarios y se rechazan las de los demás.',
+          ],
+        },
+        2: {
+          name: 'Trilingüismo',
+          description: 'Las respuestas pueden venir de tu idioma y de dos idiomas elegidos.',
+          rules: [
+            'Mientras esta maldición esté activa, las respuestas de la ronda pueden venir de tu idioma de partida o de cualquiera de los dos idiomas asociados que elijas.',
+            'Se aceptan palabras de esos tres diccionarios y se rechazan las de los demás.',
+          ],
+        },
       },
       pt: {
-        name: 'Bilinguismo',
-        description: 'As respostas podem vir de qualquer idioma compatível.',
-        rules: [
-          'Enquanto esta maldição estiver ativa, as respostas podem ser em inglês, espanhol ou português. Palavras de qualquer um desses dicionários são aceitas.',
-        ],
+        1: {
+          name: 'Bilinguismo',
+          description: 'As respostas podem vir do seu idioma e de um idioma escolhido.',
+          rules: [
+            'Enquanto esta maldição estiver ativa, as respostas da rodada podem vir do seu idioma de corrida ou do idioma parceiro escolhido.',
+            'Palavras desses dois dicionários são aceitas, e as dos demais são recusadas.',
+          ],
+        },
+        2: {
+          name: 'Trilinguismo',
+          description: 'As respostas podem vir do seu idioma e de dois idiomas escolhidos.',
+          rules: [
+            'Enquanto esta maldição estiver ativa, as respostas da rodada podem vir do seu idioma de corrida ou de qualquer um dos dois idiomas parceiros escolhidos.',
+            'Palavras desses três dicionários são aceitas, e as dos demais são recusadas.',
+          ],
+        },
+      },
+      nl: {
+        1: {
+          name: 'Tweetaligheid',
+          description: 'Antwoorden kunnen uit je taal en één gekozen taal komen.',
+          rules: [
+            'Zolang deze vloek actief is, kunnen rondeantwoorden uit je rentaal of je gekozen partnertaal komen.',
+            'Woorden uit die twee woordenboeken worden geaccepteerd; andere talen worden geweigerd.',
+          ],
+        },
+        2: {
+          name: 'Drietaligheid',
+          description: 'Antwoorden kunnen uit je taal en twee gekozen talen komen.',
+          rules: [
+            'Zolang deze vloek actief is, kunnen rondeantwoorden uit je rentaal of een van je twee gekozen partnertalen komen.',
+            'Woorden uit die drie woordenboeken worden geaccepteerd; andere talen worden geweigerd.',
+          ],
+        },
       },
     },
     art: 'editor',
     tags: ['rule'],
-    maxStacks: 1,
+    maxStacks: 2,
   }),
   // ── shop / body / economy ───────────────────────────────────────────────
   defineCurse({

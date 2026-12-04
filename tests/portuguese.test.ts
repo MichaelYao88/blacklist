@@ -27,13 +27,13 @@ describe('Portuguese beta word pack', () => {
     }
   });
 
-  it('exposes the most common 1,000 answers for Bilingualism', () => {
+  it('exposes the most common 1,000 answers as the partner pool', () => {
     expect(PORTUGUESE_COMMON_ANSWERS).toHaveLength(1000);
-    expect(CONTENT_PT.portugueseCommonAnswers).toEqual(PORTUGUESE_COMMON_ANSWERS);
+    expect(CONTENT_PT.partnerAnswers.pt).toEqual(PORTUGUESE_COMMON_ANSWERS);
     expect(PORTUGUESE_COMMON_ANSWERS).toEqual(CONTENT_PT.answers.slice(0, 1000));
     expect(CONTENT_PT.answers.length).toBeGreaterThan(PORTUGUESE_COMMON_ANSWERS.length);
     for (const word of PORTUGUESE_COMMON_ANSWERS) {
-      expect(CONTENT_PT.bilingualAnswers, word).toContain(word);
+      expect(CONTENT_PT.partnerAnswers.pt, word).toContain(word);
     }
   });
 

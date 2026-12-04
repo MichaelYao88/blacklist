@@ -4499,6 +4499,12 @@ describe('Miniboss', () => {
       type: 'chooseCurse',
       curseId: draft.state.curse!.options[0],
     });
+    if (round.state.partnerPick) {
+      round = act(round.state, {
+        type: 'choosePartner',
+        language: round.state.partnerPick.options[0],
+      });
+    }
     expect(round.state.phase).toBe('round');
     expect(round.state.round?.boss).toBe('miniboss');
     expect(round.state.round?.gauntletTotal).toBe(2);

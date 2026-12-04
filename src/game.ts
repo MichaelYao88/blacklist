@@ -1,4 +1,10 @@
-import { CONTENT, CONTENT_BY_LANGUAGE, CONTENT_ES, CONTENT_PT } from './content';
+import {
+  CONTENT,
+  CONTENT_BY_LANGUAGE,
+  CONTENT_ES,
+  CONTENT_NL,
+  CONTENT_PT,
+} from './content';
 import { createCore } from './core/engine';
 import type { LanguageCode } from './core/types';
 
@@ -6,14 +12,23 @@ import type { LanguageCode } from './core/types';
 export const game = createCore(CONTENT);
 export const gameEs = createCore(CONTENT_ES);
 export const gamePt = createCore(CONTENT_PT);
+export const gameNl = createCore(CONTENT_NL);
 
 export const CORES: Record<LanguageCode, ReturnType<typeof createCore>> = {
   en: game,
   es: gameEs,
   pt: gamePt,
+  nl: gameNl,
 };
 
-export { createCore, CONTENT, CONTENT_ES, CONTENT_PT, CONTENT_BY_LANGUAGE };
+export {
+  createCore,
+  CONTENT,
+  CONTENT_ES,
+  CONTENT_PT,
+  CONTENT_NL,
+  CONTENT_BY_LANGUAGE,
+};
 export * from './core/types';
 export { CoreHost, MemoryStore } from './core/host';
 export type { SaveStore, CoreHostOptions } from './core/host';

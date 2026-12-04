@@ -1,4 +1,4 @@
-import type { Content, LanguageCode } from '../core/types';
+import { SUPPORTED_LANGUAGES, type Content, type LanguageCode } from '../core/types';
 import answers from '../data/answers.json';
 import validWords from '../data/valid.json';
 import hardAnswers from '../data/hard.json';
@@ -14,6 +14,11 @@ import ptValidWords from '../data/pt/valid.json';
 import ptHardAnswers from '../data/pt/hard.json';
 import ptNonnativeWords from '../data/pt/nonnative.json';
 import ptSimpleExcludedWords from '../data/pt/simple-excluded.json';
+import nlAnswers from '../data/nl/answers.json';
+import nlValidWords from '../data/nl/valid.json';
+import nlHardAnswers from '../data/nl/hard.json';
+import nlNonnativeWords from '../data/nl/nonnative.json';
+import nlSimpleExcludedWords from '../data/nl/simple-excluded.json';
 import { FRIEND_PHRASES, FRIEND_WORDS } from '../data/friends';
 import { ITEMS, ITEM_BY_ID } from './items';
 import { SPELLS, SPELL_BY_ID } from './spells';
@@ -36,81 +41,89 @@ const SHARED = {
 };
 
 /**
- * Bilingualism draws Portuguese secrets only from the most common answers so a
- * foreign PT word is not an obscure conjugation-adjacent headword. Normal PT
- * runs still use the full answer list.
+ * Non-English partners contribute their most common answers so a foreign secret
+ * is not an obscure conjugation-adjacent headword. Normal runs still use that
+ * language's full answer list.
  */
-const PT_COMMON_COUNT = 1000;
-export const PORTUGUESE_COMMON_ANSWERS: readonly string[] = ptAnswers.slice(0, PT_COMMON_COUNT);
+export const COMMON_PARTNER_COUNT = 1000;
+export const PORTUGUESE_COMMON_ANSWERS: readonly string[] = ptAnswers.slice(0, COMMON_PARTNER_COUNT);
+export const DUTCH_COMMON_ANSWERS: readonly string[] = nlAnswers.slice(0, COMMON_PARTNER_COUNT);
+export const NL_COMMON_ANSWERS: readonly string[] = DUTCH_COMMON_ANSWERS;
 
-function uniqueWords(...lists: readonly (readonly string[])[]): readonly string[] {
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const list of lists) {
-    for (const word of list) {
-      if (seen.has(word)) continue;
-      seen.add(word);
-      result.push(word);
-    }
-  }
-  return result;
-}
+/**
+ * English partners keep the full English answer list: the shipped English pack
+ * is alphabetical, not frequency-ranked, so slicing off a top 1,000 would be
+ * arbitrary.
+ */
+const PARTNER_ANSWERS: Record<LanguageCode, readonly string[]> = {
+  en: answers,
+  es: esAnswers,
+  pt: PORTUGUESE_COMMON_ANSWERS,
+  nl: DUTCH_COMMON_ANSWERS,
+};
 
-const BILINGUAL_VALID = new Set<string>([
-  ...(validWords as string[]),
-  ...(esValidWords as string[]),
-  ...(ptValidWords as string[]),
-]);
+const PARTNER_VALID: Record<LanguageCode, ReadonlySet<string>> = {
+  en: new Set(validWords as string[]),
+  es: new Set(esValidWords as string[]),
+  pt: new Set(ptValidWords as string[]),
+  nl: new Set(nlValidWords as string[]),
+};
 
-const bilingualAnswers = {
-  en: uniqueWords(answers, esAnswers, PORTUGUESE_COMMON_ANSWERS),
-  es: uniqueWords(esAnswers, answers, PORTUGUESE_COMMON_ANSWERS),
-  pt: uniqueWords(PORTUGUESE_COMMON_ANSWERS, answers, esAnswers),
-} as const;
+const SHARED_PARTNERS = {
+  languages: SUPPORTED_LANGUAGES,
+  partnerAnswers: PARTNER_ANSWERS,
+  partnerValid: PARTNER_VALID,
+};
 
 export const CONTENT: Content = {
   ...SHARED,
+  ...SHARED_PARTNERS,
   language: 'en',
   answers,
   valid: new Set(validWords as string[]),
   hardAnswers,
   nonnative: nonnativeWords,
   simpleExcluded: new Set(simpleExcludedWords as string[]),
-  bilingualAnswers: bilingualAnswers.en,
-  bilingualValid: BILINGUAL_VALID,
-  portugueseCommonAnswers: PORTUGUESE_COMMON_ANSWERS,
 };
 
 export const CONTENT_ES: Content = {
   ...SHARED,
+  ...SHARED_PARTNERS,
   language: 'es',
   answers: esAnswers,
   valid: new Set(esValidWords as string[]),
   hardAnswers: esHardAnswers,
   nonnative: esNonnativeWords,
   simpleExcluded: new Set(esSimpleExcludedWords as string[]),
-  bilingualAnswers: bilingualAnswers.es,
-  bilingualValid: BILINGUAL_VALID,
-  portugueseCommonAnswers: PORTUGUESE_COMMON_ANSWERS,
 };
 
 export const CONTENT_PT: Content = {
   ...SHARED,
+  ...SHARED_PARTNERS,
   language: 'pt',
   answers: ptAnswers,
   valid: new Set(ptValidWords as string[]),
   hardAnswers: ptHardAnswers,
   nonnative: ptNonnativeWords,
   simpleExcluded: new Set(ptSimpleExcludedWords as string[]),
-  bilingualAnswers: bilingualAnswers.pt,
-  bilingualValid: BILINGUAL_VALID,
-  portugueseCommonAnswers: PORTUGUESE_COMMON_ANSWERS,
+};
+
+export const CONTENT_NL: Content = {
+  ...SHARED,
+  ...SHARED_PARTNERS,
+  language: 'nl',
+  answers: nlAnswers,
+  valid: new Set(nlValidWords as string[]),
+  hardAnswers: nlHardAnswers,
+  nonnative: nlNonnativeWords,
+  simpleExcluded: new Set(nlSimpleExcludedWords as string[]),
 };
 
 export const CONTENT_BY_LANGUAGE: Record<LanguageCode, Content> = {
   en: CONTENT,
   es: CONTENT_ES,
   pt: CONTENT_PT,
+  nl: CONTENT_NL,
 };
 
 export {

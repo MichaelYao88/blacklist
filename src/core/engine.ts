@@ -37,9 +37,16 @@ import type {
   Command,
   HookName,
   HookPayloads,
+  LanguageCode,
+  PartnerPickState,
   StorySeed,
 } from './types';
-import { MAX_SPELLS, localizedCurse } from './types';
+import {
+  MAX_SPELLS,
+  isLanguageCode,
+  localizedCurse,
+  localizedCurseAtStacks,
+} from './types';
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
@@ -62,6 +69,8 @@ const LORE_ITEM_IDS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
 const LORE_ITEM_SET = new Set<string>(LORE_ITEM_IDS);
 const NO_SIMPLE_EXCEPTION_CHARACTERS = new Set<CharacterId>(['shotcaller', 'purgamist']);
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
+/** Stable order for assigning partners to a legacy Bilingualism save. */
+const PARTNER_MIGRATION_ORDER: readonly LanguageCode[] = ['es', 'pt', 'nl', 'en'];
 
 const RULES: Source = { kind: 'rules' };
 
@@ -82,6 +91,15 @@ const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 export function normalizeWord(raw: string): string {
   return raw
+    // Ligatures that do not decompose under NFD must expand before the
+    // five-letter length check so later FR/IT/DE packs use the same fold.
+    .replace(/ĳ/g, 'ij')
+    .replace(/Ĳ/g, 'ij')
+    .replace(/ß/g, 'ss')
+    .replace(/œ/g, 'oe')
+    .replace(/Œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/Æ/g, 'ae')
     .trim()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -130,6 +148,52 @@ export function createCore(content: Content): Core {
       .filter((entry): entry is { def: CurseDef; stacks: number } => Boolean(entry));
 
   const hasCurse = (state: RunState, id: CurseId): boolean => curseStacks(state, id) > 0;
+
+  const cursePartners = (state: RunState, id: CurseId): LanguageCode[] =>
+    state.curses.find((entry) => entry.id === id)?.partners ?? [];
+
+  const uniqueWords = (...lists: readonly (readonly string[])[]): readonly string[] => {
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const list of lists) {
+      for (const word of list) {
+        if (seen.has(word)) continue;
+        seen.add(word);
+        result.push(word);
+      }
+    }
+    return result;
+  };
+
+  /** Run-language answers plus only the partners chosen for this curse. */
+  const answerPool = (state: RunState): readonly string[] => {
+    if (!hasCurse(state, 'bilingualism')) return content.answers;
+    const partners = cursePartners(state, 'bilingualism');
+    return uniqueWords(
+      content.answers,
+      ...partners.map((language) => content.partnerAnswers[language] ?? []),
+    );
+  };
+
+  /** Run-language dictionary plus only the chosen partners' valid sets. */
+  const acceptedValid = (state: RunState): ReadonlySet<string> => {
+    if (!hasCurse(state, 'bilingualism')) return content.valid;
+    const partners = cursePartners(state, 'bilingualism');
+    if (partners.length === 0) return content.valid;
+    const valid = new Set<string>(content.valid);
+    for (const language of partners) {
+      for (const word of content.partnerValid[language] ?? []) valid.add(word);
+    }
+    return valid;
+  };
+
+  const partnerOptions = (state: RunState, id: CurseId): LanguageCode[] => {
+    const runLanguage = state.language ?? content.language;
+    const existing = cursePartners(state, id);
+    return content.languages.filter(
+      (language) => language !== runLanguage && !existing.includes(language),
+    );
+  };
 
   const clockStacks = (state: RunState): number => curseStacks(state, 'clock');
 
@@ -2010,21 +2074,15 @@ export function createCore(content: Content): Core {
   function chooseAnswer(rt: Runtime, boss?: BossDef): string {
     const state = rt.state;
     restoreLegalWords(rt);
-    const bilingual = hasCurse(state, 'bilingualism');
-    const answerPool = bilingual ? content.bilingualAnswers : content.answers;
-    // Boss hard pools stay local-first: local hard answers, then local answers,
-    // then the cross-language pool. Under Bilingualism a local Portuguese
-    // answer is kept only if it is also in the common PT subset.
-    const localAnswers = bilingual && content.language === 'pt'
-      ? content.portugueseCommonAnswers
-      : content.answers;
-    const localAnswerSet = bilingual ? new Set(localAnswers) : null;
-    const hardPool = localAnswerSet
-      ? content.hardAnswers.filter((word) => localAnswerSet.has(word))
-      : content.hardAnswers;
+    const combinedAnswers = answerPool(state);
+    // The run language keeps its full normal answer list. Boss hard pools stay
+    // local-first: local hard answers, then local answers, then the combined
+    // run-plus-chosen-partners pool. No non-selected language can leak in.
+    const localAnswers = content.answers;
+    const hardPool = content.hardAnswers.filter((word) => localAnswers.includes(word));
     const pools = boss?.answerPool === 'hard'
-      ? [hardPool, localAnswers, answerPool]
-      : [answerPool];
+      ? [hardPool, localAnswers, combinedAnswers]
+      : [combinedAnswers];
     const excluded = state.simpleWords && !NO_SIMPLE_EXCEPTION_CHARACTERS.has(state.character)
       ? content.simpleExcluded
       : null;
@@ -2077,7 +2135,7 @@ export function createCore(content: Content): Core {
 
     // Extremely late runs can have every legal word blacklisted. Release one
     // legal word rather than using a blacklisted target.
-    const legal = answerPool.filter(
+    const legal = combinedAnswers.filter(
       (word) =>
         allowed(word) &&
         !word.split('').some((ch) => state.purged.includes(ch)),
@@ -2095,8 +2153,8 @@ export function createCore(content: Content): Core {
       return answer;
     }
 
-    const fallbackPool = answerPool.filter(allowed);
-    const fallback = rngPick(state, fallbackPool.length > 0 ? fallbackPool : answerPool);
+    const fallbackPool = combinedAnswers.filter(allowed);
+    const fallback = rngPick(state, fallbackPool.length > 0 ? fallbackPool : combinedAnswers);
     state.usedAnswers.push(fallback);
     return fallback;
   }
@@ -4139,22 +4197,38 @@ export function createCore(content: Content): Core {
       }
     }
     if (!silent) {
+      const name = localizedCurseAtStacks(
+        def,
+        entry.stacks,
+        state.language ?? content.language,
+      ).name;
       emit(rt, {
         type: 'curseChosen',
         curse: id,
         stacks: entry.stacks,
-        name: localizedCurse(def, state.language ?? content.language).name,
+        name,
       });
       runHook(rt, 'onCurseGained', { curse: id, stacks: entry.stacks });
     }
+    if (id === 'bilingualism' && entry.stacks > (entry.partners?.length ?? 0)) {
+      const options = partnerOptions(state, id);
+      if (options.length > 0) {
+        const title = entry.stacks >= 2 ? 'third' : 'second';
+        state.partnerPick = {
+          curse: id,
+          options,
+          then: starting ? 'begin-run' : 'none',
+        };
+        emit(rt, { type: 'partnerPickRequested', curse: id, options: options.slice(), title });
+      }
+    }
   }
 
-  function chooseCurse(rt: Runtime, curseId: CurseId): void {
+  /** Finish the pending curse draft after any partner picks have resolved. */
+  function finishCurseDraft(rt: Runtime): void {
     const state = rt.state;
     const draft = state.curse;
-    if (!draft || state.phase !== 'curse' || !draft.options.includes(curseId)) return;
-    applyCurse(rt, curseId, false, draft.starting === true);
-    draft.chosen = curseId;
+    if (!draft) return;
     if (draft.returnToHappening) {
       state.curse = undefined;
       state.phase = 'happening';
@@ -4185,6 +4259,47 @@ export function createCore(content: Content): Core {
     advanceNode(rt);
   }
 
+  function chooseCurse(rt: Runtime, curseId: CurseId): void {
+    const state = rt.state;
+    const draft = state.curse;
+    if (!draft || state.phase !== 'curse' || !draft.options.includes(curseId)) return;
+    applyCurse(rt, curseId, false, draft.starting === true);
+    draft.chosen = curseId;
+    if (state.partnerPick) {
+      state.partnerPick.then = 'curse-draft';
+      return;
+    }
+    finishCurseDraft(rt);
+  }
+
+  function choosePartner(rt: Runtime, language: LanguageCode): void {
+    const state = rt.state;
+    const pick = state.partnerPick;
+    if (!pick || !pick.options.includes(language)) return;
+    const entry = state.curses.find((curse) => curse.id === pick.curse);
+    if (!entry) {
+      state.partnerPick = undefined;
+      return;
+    }
+    const partners = [...(entry.partners ?? [])];
+    if (partners.includes(language)) return;
+    partners.push(language);
+    entry.partners = partners;
+    const then = pick.then;
+    state.partnerPick = undefined;
+    emit(rt, {
+      type: 'partnerChosen',
+      curse: pick.curse,
+      language,
+      partners: partners.slice(),
+    });
+    if (then === 'curse-draft') {
+      finishCurseDraft(rt);
+    } else if (then === 'begin-run') {
+      beginRunAfterSetup(rt);
+    }
+  }
+
   function removeCurseEntry(rt: Runtime, curseId: CurseId): boolean {
     const state = rt.state;
     const index = state.curses.findIndex((curse) => curse.id === curseId);
@@ -4199,9 +4314,27 @@ export function createCore(content: Content): Core {
       state.slots = Math.max(0, state.slots - def.slotDelta);
       emit(rt, { type: 'slotsChanged', slots: state.slots });
     }
+    if (curseId === 'bilingualism' && entry.partners) {
+      // Trilingualism -> Bilingualism drops only the most recently added
+      // partner; the curse disappears entirely at 0 stacks.
+      entry.partners = entry.partners.slice(0, Math.max(0, entry.stacks));
+    }
     if (entry.stacks <= 0) state.curses.splice(index, 1);
     if (curseId === 'the-list' && entry.stacks <= 0) clearBlacklist(rt);
-    emit(rt, { type: 'curseRemoved', curse: curseId, stacks: entry.stacks });
+    const name = def
+      ? localizedCurseAtStacks(
+        def,
+        Math.max(1, entry.stacks),
+        state.language ?? content.language,
+      ).name
+      : curseId;
+    emit(rt, {
+      type: 'curseRemoved',
+      curse: curseId,
+      stacks: Math.max(0, entry.stacks),
+      name,
+      partners: entry.partners ? entry.partners.slice() : undefined,
+    });
     return true;
   }
 
@@ -4714,7 +4847,11 @@ export function createCore(content: Content): Core {
       curses: state.curses.map((entry) => {
         const def = curseById.get(entry.id);
         const text = def
-          ? localizedCurse(def, state.language ?? content.language)
+          ? localizedCurseAtStacks(
+            def,
+            entry.stacks,
+            state.language ?? content.language,
+          )
           : { name: entry.id, description: '', rules: [] };
         return {
           id: entry.id,
@@ -4723,8 +4860,16 @@ export function createCore(content: Content): Core {
           stacks: entry.stacks,
           rules: text.rules,
           tags: def?.tags ?? [],
+          partners: entry.partners ? entry.partners.slice() : [],
         };
       }),
+      partnerPick: state.partnerPick
+        ? {
+          curse: state.partnerPick.curse,
+          options: state.partnerPick.options.slice(),
+          title: curseStacks(state, state.partnerPick.curse) >= 2 ? 'third' : 'second',
+        }
+        : undefined,
       pendingCurseRemoval: state.pendingCurseRemoval,
       hp: state.hp,
       maxHp: state.maxHp,
@@ -4766,6 +4911,12 @@ export function createCore(content: Content): Core {
     };
     const round = draft.round;
 
+    // A partner pick freezes the run: every other command (including ticks)
+    // is ignored until the player chooses a language.
+    if (draft.partnerPick && cmd.type !== 'choosePartner') {
+      return { state: draft, events: rt.events };
+    }
+
     switch (cmd.type) {
       case 'guess': {
         if (draft.phase !== 'round' || !round) {
@@ -4781,9 +4932,7 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'guessRejected', word, reason: 'wrongLength' });
           break;
         }
-        const bilingualValid = hasCurse(draft, 'bilingualism')
-          && content.bilingualValid.has(word);
-        if (!content.valid.has(word) && !bilingualValid && !allowsInvalidGuesses(draft)) {
+        if (!acceptedValid(draft).has(word) && !allowsInvalidGuesses(draft)) {
           emit(rt, { type: 'guessRejected', word, reason: 'notAWord' });
           break;
         }
@@ -4843,6 +4992,9 @@ export function createCore(content: Content): Core {
         break;
       case 'chooseCurse':
         chooseCurse(rt, cmd.curseId);
+        break;
+      case 'choosePartner':
+        choosePartner(rt, cmd.language);
         break;
       case 'removeCurse':
         removeCurse(rt, cmd.curseId);
@@ -4967,6 +5119,8 @@ export function createCore(content: Content): Core {
   /** Begin the run proper after any pre-run setup, such as starting purges. */
   function beginRunAfterSetup(rt: Runtime): void {
     const state = rt.state;
+    // A mandatory partner pick must resolve before any pending setup draft.
+    if (state.partnerPick) return;
     if (state.pendingStartingCurses > 0) openCurseDraft(rt, true);
     else enterNode(rt);
   }
@@ -5116,7 +5270,7 @@ export function createCore(content: Content): Core {
       const state = parsed as RunState;
       const fromVersion = typeof parsed.version === 'number' ? parsed.version : 0;
       state.version = VERSION;
-      if (state.language !== 'en' && state.language !== 'es' && state.language !== 'pt') {
+      if (!isLanguageCode(state.language)) {
         state.language = content.language;
       }
       const bossAliases: Record<string, string> = {
@@ -5186,6 +5340,39 @@ export function createCore(content: Content): Core {
             0,
             Math.min(curse.stacks, Math.floor(Number(curse.startingStacks)) || 0),
           );
+        }
+      }
+      // Older Bilingualism saves had no partner concept. Fill missing partners
+      // deterministically so resume behavior matches the new curse.
+      for (const curse of state.curses) {
+        if (curse.id !== 'bilingualism') continue;
+        const stacks = Math.max(0, Math.floor(Number(curse.stacks) || 0));
+        const seenPartners = new Set<LanguageCode>();
+        const partners: LanguageCode[] = [];
+        for (const raw of Array.isArray(curse.partners) ? curse.partners : []) {
+          if (!isLanguageCode(raw)) continue;
+          if (raw === state.language || seenPartners.has(raw)) continue;
+          seenPartners.add(raw);
+          partners.push(raw);
+          if (partners.length >= stacks) break;
+        }
+        const pendingPick = state.partnerPick?.curse === curse.id;
+        const assigned = partners.length;
+        if (!pendingPick && partners.length < stacks) {
+          for (const language of PARTNER_MIGRATION_ORDER) {
+            if (!content.languages.includes(language)) continue;
+            if (language === state.language || partners.includes(language)) continue;
+            partners.push(language);
+            if (partners.length >= stacks) break;
+          }
+        }
+        curse.partners = partners;
+        if (!pendingPick && assigned < partners.length) {
+          const names = partners.slice(assigned).map((language) => language.toUpperCase());
+          state.resumeNotes = [
+            ...(state.resumeNotes ?? []),
+            `Bilingualism assigned partner ${names.join(', ')} so the old save keeps its curse.`,
+          ];
         }
       }
       if (!Array.isArray(state.eatenFoods)) state.eatenFoods = [];

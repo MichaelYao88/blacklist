@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
+import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setLanguage, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -408,5 +408,26 @@ describe('run history store', () => {
     const meta = readMeta();
     expect(meta.runs).toBe(0);
     expect(meta.history).toEqual([]);
+  });
+});
+
+describe('language store', () => {
+  it('preserves Dutch in saved meta and run language reads', () => {
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ language: 'nl' }));
+    expect(readMeta().language).toBe('nl');
+    setLanguage('nl');
+    expect(readMeta().language).toBe('nl');
+
+    localStorage.setItem('blacklist.run.v1', JSON.stringify({ language: 'nl' }));
+    expect(readSavedLanguage()).toBe('nl');
+    setLanguage('nl');
+    expect(JSON.parse(localStorage.getItem('blacklist.meta.v1')!).language).toBe('nl');
+  });
+
+  it('falls back to English only for truly unknown legacy values', () => {
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ language: 'zz' }));
+    expect(readMeta().language).toBe('en');
+    localStorage.setItem('blacklist.run.v1', JSON.stringify({ language: 'zz' }));
+    expect(readSavedLanguage()).toBe('en');
   });
 });

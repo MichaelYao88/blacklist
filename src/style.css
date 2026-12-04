@@ -2494,7 +2494,10 @@ button {
 .language-dialog-card {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
   width: min(360px, 100%);
+  max-height: min(86vh, 720px);
   padding: 24px 22px 22px;
   border: 1px solid var(--line-2);
   border-radius: 14px;
@@ -2529,6 +2532,10 @@ button {
   flex-direction: column;
   gap: 8px;
   margin-top: 18px;
+  max-height: min(60vh, 520px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
 }
 
 .language-option {
@@ -2551,6 +2558,32 @@ button {
 .language-option-check {
   color: var(--gold, #d6b45a);
   font-size: 0.95rem;
+}
+
+.partner-dialog {
+  z-index: 90;
+}
+
+.partner-dialog-heading {
+  margin: 6px 0 0;
+  font-size: 1.15rem;
+}
+
+.partner-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.partner-option-key {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.7rem;
 }
 
 .title-options {
