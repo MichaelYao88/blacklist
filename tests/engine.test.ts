@@ -5385,6 +5385,71 @@ describe('round-start autoguess foods', () => {
     expect(autoOmens).toHaveLength(2);
   });
 
+  it('Understudy grants one Restore on the first autoguess each round', () => {
+    const { state } = start('understudy');
+    state.items.push(
+      { instance: 'i-understudy', id: 'understudy', data: { used: 0 }, equipped: true },
+      { instance: 'i-onion', id: 'onion', data: { shops: 0 }, equipped: true },
+      { instance: 'i-beets', id: 'beets', data: { shops: 0 }, equipped: true },
+      { instance: 'i-chard', id: 'chard', data: { shops: 0 }, equipped: true },
+    );
+    const restores = (events: StepResult['events']): number => events.filter(
+      (event) => event.type === 'spellGained' && event.spell.id === 'restore',
+    ).length;
+    const autoguesses = (events: StepResult['events']): number => events.filter(
+      (event) => event.type === 'guessScored' && event.by === 'friend' && !event.solved,
+    ).length;
+
+    const first = nextRound(state);
+    expect(autoguesses(first.events)).toBeGreaterThan(1);
+    expect(restores(first.events)).toBe(1);
+    expect(first.state.items.find((item) => item.id === 'understudy')?.data.used).toBe(1);
+
+    const second = nextRound(first.state);
+    expect(restores(second.events)).toBe(1);
+    expect(second.state.spells.filter((spell) => spell.id === 'restore')).toHaveLength(2);
+
+    expect(ITEM_BY_ID.get('understudy')?.price).toBe(7);
+    expect(ITEM_BY_ID.get('understudy')?.description)
+      .toBe('The first time you autoguess each round: gain 1 Restore.');
+  });
+
+  it('caps held spells at six and rejects shop spell purchases', () => {
+    const { state } = start('spell-cap');
+    state.spells = Array.from({ length: 6 }, (_, index) => ({
+      instance: `s-cap-${index}`,
+      id: 'heal',
+    }));
+    state.phase = 'shop';
+    state.gold = 100;
+    state.shop = shopState([{ id: 'sp1', kind: 'spell', def: 'restore', price: 4 }]);
+
+    const bought = act(state, { type: 'buy', offerId: 'sp1' });
+    expect(bought.state.spells).toHaveLength(6);
+    expect(bought.state.gold).toBe(100);
+    expect(bought.state.shop?.offers).toHaveLength(1);
+    expect(bought.events.some(
+      (event) => event.type === 'shopRejected' && event.reason.includes('Spell slots full'),
+    )).toBe(true);
+  });
+
+  it('announces the spell cap when the sixth spell is gained', () => {
+    const { state } = start('spell-cap-sixth');
+    state.spells = Array.from({ length: 5 }, (_, index) => ({
+      instance: `s-six-${index}`,
+      id: 'heal',
+    }));
+    state.phase = 'shop';
+    state.gold = 100;
+    state.shop = shopState([{ id: 'sp1', kind: 'spell', def: 'restore', price: 4 }]);
+
+    const bought = act(state, { type: 'buy', offerId: 'sp1' });
+    expect(bought.state.spells).toHaveLength(6);
+    expect(bought.events.some(
+      (event) => event.type === 'message' && event.text.includes('Spell slots full'),
+    )).toBe(true);
+  });
+
   it('Heartstone is a rare relic that autocasts Heal at the start of every round', () => {
     const { state } = start('heartstone');
     state.items.push({
@@ -5852,8 +5917,8 @@ describe('item tuning batch', () => {
     state.shop = shopState(
       Array.from({ length: 10 }, (_, index) => ({
         id: `o${index}`,
-        kind: 'spell' as const,
-        def: 'heal',
+        kind: 'eat' as const,
+        def: 'snack',
         price: 1,
       })),
     );

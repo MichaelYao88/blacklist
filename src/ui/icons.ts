@@ -23,6 +23,7 @@ const ITEM_ICONS: Record<string, string> = {
   'compound-interest': '📈',
   momentum: '🏃',
   ballast: '🪨',
+  understudy: '🎭',
   'ultra-instinct': '🌀',
   'muscle-memory': '💪',
   'h-and-p': '❤️‍🩹',

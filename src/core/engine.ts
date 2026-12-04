@@ -39,6 +39,7 @@ import type {
   HookPayloads,
   StorySeed,
 } from './types';
+import { MAX_SPELLS } from './types';
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
 import { scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
@@ -714,10 +715,23 @@ export function createCore(content: Content): Core {
     const state = rt.state;
     const def = spellById.get(id);
     if (!def) return null;
+    if (state.spells.length >= MAX_SPELLS) {
+      emit(rt, {
+        type: 'message',
+        text: `Spell slots full (${MAX_SPELLS}/${MAX_SPELLS}). Cast a spell to make room.`,
+      });
+      return null;
+    }
     const spell = { instance: uid(state, 's'), id: def.id };
     state.spells.push(spell);
     const view = spellView(spell);
     emit(rt, { type: 'spellGained', spell: view });
+    if (state.spells.length === MAX_SPELLS) {
+      emit(rt, {
+        type: 'message',
+        text: `Spell slots full (${MAX_SPELLS}/${MAX_SPELLS}). Cast a spell to make room.`,
+      });
+    }
     return view;
   }
 
@@ -3132,7 +3146,7 @@ export function createCore(content: Content): Core {
     if (option.kind === 'gold') {
       changeGold(rt, option.amount ?? 0, RULES);
     } else if (option.kind === 'spell' && option.def) {
-      addSpell(rt, option.def);
+      if (!addSpell(rt, option.def)) return;
     } else if (option.kind === 'item' && option.def) {
       if (!addItem(rt, option.def)) return;
     } else if (option.kind === 'eat' && option.def) {
@@ -3358,6 +3372,14 @@ export function createCore(content: Content): Core {
       ? firstPurchaseDiscount(state)
       : 0;
     const price = Math.max(1, offer.price - discount);
+    if (offer.kind === 'spell' && state.spells.length >= MAX_SPELLS) {
+      emit(rt, {
+        type: 'shopRejected',
+        offerId,
+        reason: `Spell slots full (${MAX_SPELLS}/${MAX_SPELLS}). Cast a spell to make room.`,
+      });
+      return;
+    }
     if (
       offer.kind === 'item'
       && (!itemById.get(offer.def) || !itemAvailable(state, itemById.get(offer.def)!))

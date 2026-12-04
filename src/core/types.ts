@@ -20,6 +20,9 @@ export type HappeningId = string;
 export type InstanceId = string;
 export type CharacterId = string;
 
+/** Maximum spells a runner can hold at once. */
+export const MAX_SPELLS = 6;
+
 export type TileTruth = 'correct' | 'present' | 'absent';
 export type TileShown = TileTruth | 'hit' | 'hidden';
 

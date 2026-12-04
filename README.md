@@ -43,7 +43,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Every spell offered in a shop has a 4g base price; the half-price sale can land on it
 - Four item slots by default. Only equipped items are active, and each shop puts a compact ranked loadout of item emoji and names in the left item panel
 - **Loose Tongue**, a 12g uncommon item that lets you guess five-letter nonsense for free-form probes
-- Spells stack by type and there is no cap on how many you can hold; they come from food, item triggers and the shop wildcard slot
+- Spells stack by type and are capped at six held at once; they come from food, item triggers and the shop wildcard slot. At six, new spells are refused with a notification and shop spell offers are grayed out
 - **Restore** clears the blacklist, refills armor, and ignores vision curses - including position curses - for the rest of the round; **Contrapuntal** gains 1 item slot and turns into a random rare item if you cast all six spell types
 - Happenings with visible odds and persistent consequences
 - **Purge the Letter** offers two random letters: the first has a 100% chance to purge and the second has an 80% chance; you may also leave
@@ -55,7 +55,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - Rarity uses cumulative floors: 40% pulls from rare, uncommon or common, 45% pulls from uncommon or common, and 15% pulls from common only. If a tier is empty, it falls back to the entire pool
 - Rare items you currently own will not appear again in shops or rewards. They are ordinary item finds, no longer boss-only rewards
 - Defeat reveals the answer you missed (all of them, on bosses)
-- 103 items (87 shop items + 12 rare items + 4 character-only items), 6 spells, 81 foods, 34 random happenings and 105 story events
+- 104 items (88 shop items + 12 rare items + 4 character-only items), 6 spells, 81 foods, 34 random happenings and 105 story events
 - New foods include **U-nagi**, **Donut Holes**, **One Bo Hue**, **Die Coke**, the **Overhealer** pair, and tradeoff meals that move HP, armor and slots around
 - Every run starts with an Omen spell
 - **Hat Trick** is a common item: solve in 3 player guesses for 5 gold, then 6, 7, and so on (+1 per trigger); its card shows the live payout
@@ -106,7 +106,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Oracle Skull** is a 12g uncommon item: every heal autocasts a free Omen
 - **Loyalty Card** is a 12g uncommon item: +1 item slot after every 10 shop purchases
 - **Placebo** is a 4g item that heals exactly 1 HP on each player guess
-- **Pen Club** pays a random 1-5 gold for guesses starting with PEN; **Gourmand** gains +1 max HP on eat or spell cast
+- **Pen Club** pays a random 1-5 gold for guesses starting with PEN; **Gourmand** gains +1 max HP on eat or spell cast; **Understudy** is a 7g item that grants 1 Restore on your first autoguess each round
 - **Old McDonald's** is a 4g unique food: EIEIO is guessed for free once, at the start of the next round
 - **Big Eggplant** is a 4g uncommon food that trades 3 max armor for an item slot; **Jumbo Hot Dog** is a 6g uncommon food that trades 10 max HP for an item slot
 - **Shop Upgrade** is a 14g rare unique food: future shops gain two wildcard offers, one item/food/spell and one item/food

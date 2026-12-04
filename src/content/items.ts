@@ -26,6 +26,7 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'necronomicon': ['spell', 'curse'],
   'momentum': ['guess', 'armor'],
   'ballast': ['guess'],
+  'understudy': ['guess', 'spell'],
   'ultra-instinct': ['guess', 'armor'],
   'muscle-memory': ['guess'],
   firebreak: ['guess', 'armor'],
@@ -686,6 +687,24 @@ export const ITEMS: ItemDef[] = [
     on: {
       onGuessScored: (_ctx, p) =>
         p.guess.by === 'friend' ? [{ type: 'maxHp', delta: 3 }] : [],
+    },
+  }),
+  defineItem({
+    id: 'understudy',
+    name: 'Understudy',
+    description: 'The first time you autoguess each round: gain 1 Restore.',
+    price: 7,
+    kind: 'gear',
+    initial: { used: 0 },
+    on: {
+      onRoundStart: () => [{ type: 'setItemData', stat: 'used', value: 0 }],
+      onGuessScored: (ctx, p) => {
+        if (ctx.self.data.used || p.guess.by !== 'friend') return [];
+        return [
+          { type: 'giveSpell', spell: 'restore' },
+          { type: 'setItemData', stat: 'used', value: 1 },
+        ];
+      },
     },
   }),
   defineItem({

@@ -1,4 +1,4 @@
-import { game, CoreHost } from '../game';
+import { game, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -4422,6 +4422,8 @@ function renderShop(view: RunView, phase: Extract<PhaseView, { kind: 'shop' }>):
       const applies = offer.kind === 'item' || offer.kind === 'eat';
       const finalPrice = Math.max(1, offer.price - (applies ? coupon : 0));
       const cannotAfford = view.gold < finalPrice;
+      const spellsFull = offer.kind === 'spell' && view.spells.length >= MAX_SPELLS;
+      const unavailable = cannotAfford || spellsFull;
       const itemDef = offer.kind === 'item' ? ITEM_BY_ID.get(offer.def) : undefined;
       const def = itemDef
         ?? (offer.kind === 'eat' ? FOOD_BY_ID.get(offer.def) : undefined);
@@ -4437,7 +4439,7 @@ function renderShop(view: RunView, phase: Extract<PhaseView, { kind: 'shop' }>):
           ? `<s>${offer.price} G</s> ${finalPrice} G`
           : `${offer.price} G`;
       return `
-      <article class="offer-card ${isFood ? 'food' : offer.kind} ${cannotAfford ? 'unavailable' : ''} ${offer.sale ? 'sale' : ''} ${isRare ? 'rare' : isUncommon ? 'uncommon' : ''}"${isFood ? ' data-tutorial="food-offer"' : offer.kind === 'item' ? ' data-tutorial="item-offer"' : ''}>
+      <article class="offer-card ${isFood ? 'food' : offer.kind} ${unavailable ? 'unavailable' : ''} ${offer.sale ? 'sale' : ''} ${isRare ? 'rare' : isUncommon ? 'uncommon' : ''}"${isFood ? ' data-tutorial="food-offer"' : offer.kind === 'item' ? ' data-tutorial="item-offer"' : ''}>
         <div class="offer-top">
           <span class="item-emoji" aria-hidden="true">${info.icon}</span>
           <div class="offer-badges">
@@ -4451,7 +4453,7 @@ function renderShop(view: RunView, phase: Extract<PhaseView, { kind: 'shop' }>):
         </div>
         <h3>${escapeHtml(info.name)}</h3>
         <p>${glossaryText(description)}</p>
-        <button class="btn primary" data-action="buy" data-id="${escapeHtml(offer.id)}" ${cannotAfford ? 'disabled' : ''}>BUY · ${price}</button>
+        <button class="btn primary" data-action="buy" data-id="${escapeHtml(offer.id)}" ${unavailable ? 'disabled' : ''}${spellsFull ? ` title="Spell slots full (${MAX_SPELLS}/${MAX_SPELLS})."` : ''}>BUY · ${price}</button>
       </article>`;
     }).join('')
     : `<p class="empty-note">The shelves are bare. Reroll or leave.</p>`;
