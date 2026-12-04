@@ -192,8 +192,14 @@ async function main() {
     if (isFive(word)) unapproved.add(word);
   }
 
+  // OpenTaal also lists capitalised names in the unapproved file. Folding
+  // them can collide with approved common words (Bloem -> bloem, Mooi -> mooi),
+  // so only remove unapproved forms that are not approved in their own right.
+  const unapprovedOnly = [...unapproved].filter(
+    (word) => !approved.has(word) && !flexions.has(word),
+  );
   const validBlocked = new Set([
-    ...unapproved,
+    ...unapprovedOnly,
     ...hardBlocked.map(normalize).filter(isFive),
   ]);
   const answerBlocked = new Set([

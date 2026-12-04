@@ -4837,6 +4837,7 @@ export function createCore(content: Content): Core {
       ascension: state.ascension,
       character: state.character,
       language: state.language ?? content.language,
+      answerPool: answerPool(state).slice(),
       simpleWords: state.simpleWords,
       simpleWordsSecret: Boolean(state.simpleWordsSecret),
       journal: state.round

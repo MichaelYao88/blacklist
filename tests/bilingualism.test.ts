@@ -194,6 +194,30 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(CONTENT.partnerAnswers.it).toEqual(CONTENT_IT.answers.slice(0, 1000));
   });
 
+  it('exposes the run-plus-partner answer pool for the Purgamanual', () => {
+    const run = game.newRun({ seed: 'bilingual-purgamanual', character: 'runner' });
+    withPartners(run.state, ['nl']);
+    const view = game.view(run.state);
+    expect(view.answerPool.length).toBeGreaterThan(CONTENT.answers.length);
+    expect(view.answerPool).toContain(CONTENT.partnerAnswers.nl[0]);
+    const ptOnly = CONTENT_PT.answers.slice(0, 1000).find(
+      (word) => !CONTENT.answers.includes(word)
+        && !CONTENT.partnerAnswers.nl.includes(word),
+    );
+    if (ptOnly) {
+      expect(view.answerPool).not.toContain(ptOnly);
+    }
+  });
+
+  it('accepts Dutch-only words such as bloem through the Dutch partner', () => {
+    const run = game.newRun({ seed: 'bilingual-dutch-bloem', character: 'runner' });
+    withPartners(run.state, ['nl']);
+    run.state.round!.answer = 'water';
+    const guessed = game.step(run.state, { type: 'guess', word: 'bloem' });
+    expect(guessed.events.some((event) => event.type === 'guessRejected')).toBe(false);
+    expect(guessed.state.round?.guesses[0]?.word).toBe('bloem');
+  });
+
   it('takes a second stack into Trilingualism and never offers a third', () => {
     const def = CURSE_BY_ID.get('bilingualism')!;
     const core = createCore({ ...CONTENT, curses: [def] });

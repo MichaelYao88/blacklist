@@ -19,7 +19,6 @@ import type {
 import {
   BOSS_BY_ID,
   CHARACTER_BY_ID,
-  CONTENT_BY_LANGUAGE,
   CURSE_BY_ID,
   FOOD_BY_ID,
   HAPPENING_BY_ID,
@@ -5501,8 +5500,7 @@ function renderJournalModal(view: RunView): string {
 function renderListModal(view: RunView): string {
   if (!listModalOpen) return '';
   const excluded = listExcluded();
-  const answers = CONTENT_BY_LANGUAGE[view.language].answers;
-  const summary = summarizeWordList(answers, excluded);
+  const summary = summarizeWordList(view.answerPool, excluded);
   const sentence = wordListSentence(summary.count, summary.excluded);
   const samples = summary.samples.map((word) => word.toUpperCase()).join(', ');
   const result = summary.count === 0

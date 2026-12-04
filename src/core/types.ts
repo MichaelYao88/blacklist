@@ -1007,6 +1007,8 @@ export type PhaseView =
 export interface RunView {
   phase: PhaseView;
   language: LanguageCode;
+  /** Run-language answers plus any Bilingualism partner answer pools. */
+  answerPool: readonly string[];
   nodes: RunNode[];
   nodeIndex: number;
   level: number;
