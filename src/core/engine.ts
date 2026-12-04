@@ -70,7 +70,7 @@ const LORE_ITEM_SET = new Set<string>(LORE_ITEM_IDS);
 const NO_SIMPLE_EXCEPTION_CHARACTERS = new Set<CharacterId>(['shotcaller', 'purgamist']);
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('');
 /** Stable order for assigning partners to a legacy Bilingualism save. */
-const PARTNER_MIGRATION_ORDER: readonly LanguageCode[] = ['es', 'pt', 'nl', 'en'];
+const PARTNER_MIGRATION_ORDER: readonly LanguageCode[] = ['es', 'pt', 'nl', 'de', 'en'];
 
 const RULES: Source = { kind: 'rules' };
 

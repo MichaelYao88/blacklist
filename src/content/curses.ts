@@ -318,6 +318,24 @@ export const CURSES: CurseDef[] = [
           ],
         },
       },
+      de: {
+        1: {
+          name: 'Zweisprachigkeit',
+          description: 'Antworten können aus deiner Sprache und einer gewählten Sprache kommen.',
+          rules: [
+            'Solange dieser Fluch aktiv ist, können Rundenantworten aus deiner Startsprache oder deiner gewählten Partnersprache kommen.',
+            'Wörter aus diesen beiden Wörterbüchern werden akzeptiert; andere Sprachen werden abgelehnt.',
+          ],
+        },
+        2: {
+          name: 'Dreisprachigkeit',
+          description: 'Antworten können aus deiner Sprache und zwei gewählten Sprachen kommen.',
+          rules: [
+            'Solange dieser Fluch aktiv ist, können Rundenantworten aus deiner Startsprache oder einer deiner beiden gewählten Partnersprachen kommen.',
+            'Wörter aus diesen drei Wörterbüchern werden akzeptiert; andere Sprachen werden abgelehnt.',
+          ],
+        },
+      },
     },
     art: 'editor',
     tags: ['rule'],

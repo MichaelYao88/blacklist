@@ -53,33 +53,40 @@ export function reasonText(reason: RejectReason | string, language: LanguageCode
   const spanish = language === 'es';
   const portuguese = language === 'pt';
   const dutch = language === 'nl';
+  const german = language === 'de';
   switch (reason) {
     case 'wrongLength':
+      if (german) return 'Wörter müssen fünf Buchstaben haben.';
       if (dutch) return 'Woorden moeten vijf letters hebben.';
       if (portuguese) return 'As palavras devem ter cinco letras.';
       return spanish ? 'Las palabras deben tener cinco letras.' : 'Guesses must be five letters.';
     case 'notAWord':
+      if (german) return 'Dieses Wort steht nicht im Wörterbuch.';
       if (dutch) return 'Dat woord staat niet in het woordenboek.';
       if (portuguese) return 'Essa palavra não está no dicionário.';
       return spanish
         ? 'Esa palabra no está en el diccionario.'
         : 'That word is not in the dictionary.';
     case 'blacklisted':
+      if (german) return 'Dieses Wort steht auf deiner schwarzen Liste.';
       if (dutch) return 'Dat woord staat op je zwarte lijst.';
       if (portuguese) return 'Essa palavra está na sua lista negra.';
       return spanish ? 'Esa palabra está en tu lista negra.' : 'That word is on your blacklist.';
     case 'purgedLetter':
+      if (german) return 'Dieses Wort enthält einen gelöschten Buchstaben.';
       if (dutch) return 'Dat woord bevat een gewiste letter.';
       if (portuguese) return 'Essa palavra contém uma letra purgada.';
       return spanish
         ? 'Esa palabra contiene una letra purgada.'
         : 'That word contains a purged letter.';
     case 'wrongPhase':
+      if (german) return 'Du kannst jetzt nicht raten.';
       if (dutch) return 'Je kunt nu niet raden.';
       if (portuguese) return 'Você não pode adivinhar agora.';
       return spanish ? 'No puedes adivinar ahora mismo.' : 'You cannot guess right now.';
     default:
       if (typeof reason === 'string') return reason;
+      if (german) return 'Das hat nicht funktioniert.';
       if (dutch) return 'Dat werkte niet.';
       if (portuguese) return 'Isso não funcionou.';
       return spanish ? 'Eso no funcionó.' : 'That did not work.';
