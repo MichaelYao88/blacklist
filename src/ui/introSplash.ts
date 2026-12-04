@@ -36,6 +36,7 @@ const HEROES: Record<HeroId, HeroAssets> = {
 
 const ART_WIDTH = 720;
 const ART_HEIGHT = 2260;
+export const INTRO_SPLASH_FRAME_WIDTH = 0.82;
 const SCALE0 = 1.82;
 const SCALE1 = 1.12;
 const HEADROOM = 0.05;
@@ -245,6 +246,15 @@ export function startIntroSplash(options: IntroSplashOptions): void {
       </div>
     </div>`;
 
+  const frameEl = must<HTMLElement>(root, '.intro-splash__frame');
+
+  function applyFrameWidth(): void {
+    const isWide = window.innerWidth / window.innerHeight > 9 / 16 + 0.05;
+    frameEl.style.width = isWide ? `${INTRO_SPLASH_FRAME_WIDTH * 100}%` : '100%';
+  }
+
+  applyFrameWidth();
+
   const sceneLayer = must<HTMLElement>(root, '[data-intro-scene]');
   const windLayer = must<HTMLElement>(root, '[data-intro-wind]');
   const fade = must<HTMLElement>(root, '[data-intro-fade]');
@@ -329,13 +339,14 @@ export function startIntroSplash(options: IntroSplashOptions): void {
 
   function seek(time: number): void {
     const t = clamp(time, 0, DURATION);
-    const viewportW = window.innerWidth || root.clientWidth || ART_WIDTH;
-    const viewportH = window.innerHeight || root.clientHeight || ART_HEIGHT;
+    applyFrameWidth();
+    const frameW = frameEl.clientWidth || window.innerWidth || ART_WIDTH;
+    const frameH = frameEl.clientHeight || window.innerHeight || ART_HEIGHT;
 
     let k = 0;
     if (t >= T.panEnd) k = 1;
     else if (t > T.panStart) k = easeInOutCubic((t - T.panStart) / (T.panEnd - T.panStart));
-    const view = introSplashEndView(heroId, viewportW, viewportH, k);
+    const view = introSplashEndView(heroId, frameW, frameH, k);
     const ty = -view.visibleTop * view.scale * 100;
     sceneLayer.style.transform = `translateY(${ty}%) scale(${view.scale})`;
     sceneLayer.style.visibility = t >= T.flashPeak ? 'hidden' : 'visible';
