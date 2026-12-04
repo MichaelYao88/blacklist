@@ -1,15 +1,19 @@
 import cursebladeScene from '../assets/splash/scene-curseblade.webp';
 import cursebladeWind from '../assets/splash/wind-curseblade.webp';
+import pathfinderScene from '../assets/splash/scene-pathfinder.webp';
+import pathfinderWind from '../assets/splash/wind-pathfinder.webp';
 import soldierScene from '../assets/splash/scene-soldier.webp';
 import soldierWind from '../assets/splash/wind-soldier.webp';
 
-type HeroId = 'curseblade' | 'soldier';
+type HeroId = 'curseblade' | 'soldier' | 'pathfinder';
 
 interface HeroAssets {
   scene: string;
   wind: string;
   alt: string;
 }
+
+const HERO_IDS: HeroId[] = ['curseblade', 'soldier', 'pathfinder'];
 
 const HEROES: Record<HeroId, HeroAssets> = {
   curseblade: {
@@ -22,12 +26,61 @@ const HEROES: Record<HeroId, HeroAssets> = {
     wind: soldierWind,
     alt: 'the Soldier and his parrot looking up at a cursed tower',
   },
+  pathfinder: {
+    scene: pathfinderScene,
+    wind: pathfinderWind,
+    alt: 'the Pathfinder looking up at a cursed tower',
+  },
 };
 
 const ART_WIDTH = 720;
 const ART_HEIGHT = 2260;
 const SCALE0 = 1.82;
 const SCALE1 = 1.12;
+const HEADROOM = 0.05;
+const LETTERBOX = 18 / ART_HEIGHT;
+const HEAD_TOPS: Record<HeroId, number> = {
+  curseblade: 0.677,
+  soldier: 0.673,
+  pathfinder: 0.681,
+};
+
+export interface IntroSplashEndView {
+  isWide: boolean;
+  scale: number;
+  finalScale: number;
+  visibleFrac: number;
+  endTop: number;
+  visibleTop: number;
+}
+
+/**
+ * Geometry for the splash pan at progress `k` (0 at pan start, 1 at pan end).
+ * The end frame stops early enough to keep the hero's head plus headroom in
+ * view, while portrait screens keep the bottom-letterbox-aligned end.
+ */
+export function introSplashEndView(
+  heroId: HeroId,
+  viewportW: number,
+  viewportH: number,
+  k: number,
+): IntroSplashEndView {
+  const baseHeight = viewportW * (ART_HEIGHT / ART_WIDTH);
+  const coverScale = Math.max(1, viewportH / baseHeight);
+  const portraitZoom = lerp(SCALE0, SCALE1, k);
+  const wideZoom = lerp(1.18, 1.04, k);
+  const isWide = viewportW / viewportH > 9 / 16 + 0.05;
+  const scale = coverScale * (isWide ? wideZoom : Math.max(1, portraitZoom));
+  const finalScale = coverScale * (isWide ? 1.04 : Math.max(1, SCALE1));
+  const visibleFrac = viewportH / (baseHeight * finalScale);
+  const maxBottom = 1 - LETTERBOX;
+  const maxTop = maxBottom - visibleFrac;
+  const preferredTop = HEAD_TOPS[heroId] - HEADROOM;
+  const endTop = clamp(Math.min(preferredTop, maxTop), 0, Math.max(0, maxTop));
+  const visibleTop = k * endTop;
+  return { isWide, scale, finalScale, visibleFrac, endTop, visibleTop };
+}
+
 const T = {
   fadeInEnd: 0.4,
   panStart: 0.3,
@@ -156,7 +209,7 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     return;
   }
 
-  const heroId: HeroId = Math.random() < 0.5 ? 'curseblade' : 'soldier';
+  const heroId: HeroId = HERO_IDS[Math.floor(Math.random() * HERO_IDS.length)];
   const hero = HEROES[heroId];
 
   const root = document.createElement('div');
@@ -277,30 +330,13 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     const t = clamp(time, 0, DURATION);
     const viewportW = window.innerWidth || root.clientWidth || ART_WIDTH;
     const viewportH = window.innerHeight || root.clientHeight || ART_HEIGHT;
-    const baseHeight = viewportW * (ART_HEIGHT / ART_WIDTH);
-    const coverScale = Math.max(1, viewportH / baseHeight);
 
     let k = 0;
     if (t >= T.panEnd) k = 1;
     else if (t > T.panStart) k = easeInOutCubic((t - T.panStart) / (T.panEnd - T.panStart));
-    // SCALE0/SCALE1 were authored for a letterboxed 9:16 frame. On a wide
-    // desktop viewport, applying them on top of width-fitting crops the
-    // tower to a tight texture close-up. Keep the original zoom on
-    // portrait / 9:16-or-taller screens; on wider screens, fill the
-    // viewport with only a little extra zoom.
-    const portraitZoom = lerp(SCALE0, SCALE1, k);
-    const wideZoom = lerp(1.18, 1.04, k);
-    const isWide = viewportW / viewportH > 9 / 16 + 0.05;
-    const scale = coverScale * (isWide ? wideZoom : Math.max(1, portraitZoom));
-    const finalScale = coverScale * (isWide ? 1.04 : Math.max(1, SCALE1));
-    const visibleFrac = viewportH / (baseHeight * finalScale);
-    const portraitEndTop = 1 - visibleFrac - 18 / ART_HEIGHT;
-    // On wide screens a bottom-aligned cover crop cuts off the hero's head.
-    // Pin the end frame on the upper body instead (head, cape, sword).
-    const wideEndTop = 0.70;
-    const visibleTop = k * (isWide ? wideEndTop : portraitEndTop);
-    const ty = -visibleTop * scale * 100;
-    sceneLayer.style.transform = `translateY(${ty}%) scale(${scale})`;
+    const view = introSplashEndView(heroId, viewportW, viewportH, k);
+    const ty = -view.visibleTop * view.scale * 100;
+    sceneLayer.style.transform = `translateY(${ty}%) scale(${view.scale})`;
     sceneLayer.style.visibility = t >= T.flashPeak ? 'hidden' : 'visible';
 
     fade.style.opacity = String(t >= T.fadeInEnd ? 0 : 1 - t / T.fadeInEnd);
