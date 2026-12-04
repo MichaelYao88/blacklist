@@ -138,7 +138,7 @@ export const CHARACTERS: CharacterDef[] = [
     name: 'The Tracer',
     tagline: 'Someone else already tried.',
     description: 'A desperate survivor carrying a previous runner\'s journal. Its pages show how someone else approached each answer, but only the opening words stay legible.',
-    maxHp: 9,
+    maxHp: 14,
     armor: 3,
     startingGold: 10,
     items: ['the-journal'],

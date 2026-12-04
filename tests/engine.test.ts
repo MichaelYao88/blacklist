@@ -245,7 +245,7 @@ describe('cursed run setup', () => {
 
     const tracer = game.newRun({ seed: 'preset-tracer', character: 'tracer' }).state;
     expect(tracer.character).toBe('tracer');
-    expect(tracer.maxHp).toBe(9);
+    expect(tracer.maxHp).toBe(14);
     expect(tracer.maxArmor).toBe(3);
     expect(tracer.armor).toBe(3);
     expect(tracer.gold).toBe(10);

@@ -243,7 +243,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 12 HP, no armor and 10 gold. The Phoenix is retired from the selectable roster for now.
-- **The Tracer** is unlocked by default for now. She starts with **The Journal**, the **Sparse Shelves** curse, 9 HP, 3 armor and 10 gold. The Journal shows a previous runner's attempt at the current answer; the opening words are legible, while later rows show only their green/yellow tiles. Its pages stay fixed until the answer changes.
+- **The Tracer** is unlocked by default for now. She starts with **The Journal**, the **Sparse Shelves** curse, 14 HP, 3 armor and 10 gold. The Journal shows a previous runner's attempt at the current answer; the opening words are legible, while later rows show only their green/yellow tiles. Its pages stay fixed until the answer changes.
 - Once any character is unlocked, the title screen shows all ten selectable character cards in a 4-column desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Story
