@@ -595,7 +595,7 @@ const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
-type TutorialKind = 'shop' | 'curse' | 'silver';
+type TutorialKind = 'shop' | 'curse' | 'silver' | 'journal';
 interface TutorialState {
   kind: TutorialKind;
   step: number;
@@ -1980,7 +1980,9 @@ app.addEventListener('click', (event) => {
     case 'replay-tutorial': {
       const kind: TutorialKind = target.dataset.kind === 'curse'
         ? 'curse'
-        : target.dataset.kind === 'silver' ? 'silver' : 'shop';
+        : target.dataset.kind === 'silver'
+          ? 'silver'
+          : target.dataset.kind === 'journal' ? 'journal' : 'shop';
       tutorial = { kind, step: 0, mode: 'static', replay: true };
       render();
       break;
@@ -3384,6 +3386,7 @@ function renderHelp(): string {
         <button class="btn" data-action="replay-tutorial" data-kind="shop">SHOP &amp; INVENTORY</button>
         <button class="btn" data-action="replay-tutorial" data-kind="curse">CURSE DRAFTING</button>
         <button class="btn" data-action="replay-tutorial" data-kind="silver">SILVER TILES</button>
+        <button class="btn" data-action="replay-tutorial" data-kind="journal">THE JOURNAL</button>
       </div>
     </div>
     <div class="help-actions">
@@ -5234,9 +5237,41 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
       target: '[data-tutorial="silver-tile"]',
     },
   ],
+  journal: [
+    {
+      kicker: 'THE JOURNAL',
+      title: 'A previous runner tried this word.',
+      body: 'The Journal shows one full attempt at the current answer. Page 01 is always ADIEU, written out in full.',
+      target: '[data-tutorial="journal-grid"]',
+    },
+    {
+      kicker: 'READING THE COLORS',
+      title: 'Every guess fits the colors before it.',
+      body: 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far.',
+      target: '[data-tutorial="journal-row"]',
+    },
+    {
+      kicker: 'INKED OVER',
+      title: 'Later words are hidden. The colors are not.',
+      body: 'After the opening pages, only the tiles remain. If ADIEU misses everything, page 02 is STONY or STORY. The attempt stops after six guesses and stays fixed until the answer changes.',
+      target: '[data-tutorial="journal-legend"]',
+    },
+  ],
 };
 
 function renderTutorialArt(kind: TutorialKind, step: number): string {
+  if (kind === 'journal') {
+    const chips = [
+      ['🟩', 'STAYS'],
+      ['🟨', 'MOVES'],
+      ['⬛', 'GONE'],
+    ] as const;
+    return `<div class="tutorial-art journal" aria-hidden="true">
+      ${chips.map(([icon, label], index) => (
+        `<span class="tutorial-art-chip${index === step ? ' active' : ''}">${icon}<b>${label}</b></span>`
+      )).join('')}
+    </div>`;
+  }
   if (kind === 'silver') {
     return `<div class="tutorial-art silver" aria-hidden="true">
       <span class="tutorial-art-card silver">A<b>SILVER</b></span>
@@ -5327,13 +5362,15 @@ function maybeStartTutorial(view: RunView): void {
   if (tutorial || damageTutorialOpen || characterUnlock || characterTip) return;
   const silverVisible = view.phase.kind === 'round'
     && view.phase.board.guesses.some((guess) => guess.tiles.includes('hit'));
-  const kind: TutorialKind | null = view.phase.kind === 'shop'
-    ? 'shop'
-    : view.phase.kind === 'curse'
-      ? 'curse'
-      : silverVisible
-        ? 'silver'
-        : null;
+  const kind: TutorialKind | null = journalModalOpen
+    ? 'journal'
+    : view.phase.kind === 'shop'
+      ? 'shop'
+      : view.phase.kind === 'curse'
+        ? 'curse'
+        : silverVisible
+          ? 'silver'
+          : null;
   if (!kind) return;
   if (readMeta().tutorialsSeen.includes(kind)) return;
   tutorial = {
@@ -5476,7 +5513,7 @@ function renderJournalModal(view: RunView): string {
         const letter = row.word?.[tileIndex];
         return `<span class="journal-tile ${tile}${letter ? '' : ' hidden'}">${letter ? escapeHtml(letter.toUpperCase()) : '·'}</span>`;
       }).join('');
-      return `<div class="journal-entry">
+      return `<div class="journal-entry" data-tutorial="journal-row">
         <span class="journal-index">${String(index + 1).padStart(2, '0')}</span>
         <div class="journal-tiles">${tiles}</div>
       </div>`;
@@ -5488,9 +5525,10 @@ function renderJournalModal(view: RunView): string {
       <p class="panel-kicker">THE JOURNAL</p>
       <h2 id="journal-title">A previous runner's attempt</h2>
       <p class="muted">Only the opening words are legible. After that, only the colors remain. The ink is fixed until the answer changes.</p>
-      <div class="journal-grid">${rowsHtml}</div>
-      <p class="hint journal-legend"><span class="journal-tile correct">A</span> right letter, right slot · <span class="journal-tile present">B</span> right letter, wrong slot</p>
+      <div class="journal-grid" data-tutorial="journal-grid">${rowsHtml}</div>
+      <p class="hint journal-legend" data-tutorial="journal-legend"><span class="journal-tile correct">A</span> right letter, right slot · <span class="journal-tile present">B</span> right letter, wrong slot</p>
       <div class="choice-confirm">
+        <button class="btn ghost" data-action="replay-tutorial" data-kind="journal">HOW IT WORKS</button>
         <button class="btn primary" data-action="dismiss-journal">CLOSE</button>
       </div>
     </div>
