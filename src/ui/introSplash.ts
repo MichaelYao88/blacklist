@@ -47,6 +47,11 @@ const HEAD_TOPS: Record<HeroId, number> = {
   pathfinder: 0.681,
 };
 
+export const SPLASH_WEAPON_BOTTOMS: Partial<Record<HeroId, number>> = {
+  curseblade: 0.956,
+  soldier: 0.914,
+};
+
 export interface IntroSplashEndView {
   isWide: boolean;
   scale: number;
@@ -69,16 +74,31 @@ export function introSplashEndView(
 ): IntroSplashEndView {
   const baseHeight = viewportW * (ART_HEIGHT / ART_WIDTH);
   const coverScale = Math.max(1, viewportH / baseHeight);
-  const portraitZoom = lerp(SCALE0, SCALE1, k);
-  const wideZoom = lerp(1.18, 1.04, k);
   const isWide = viewportW / viewportH > 9 / 16 + 0.05;
-  const scale = coverScale * (isWide ? wideZoom : Math.max(1, portraitZoom));
-  const finalScale = coverScale * (isWide ? 1.04 : Math.max(1, SCALE1));
-  const visibleFrac = viewportH / (baseHeight * finalScale);
+  const startZoom = isWide ? 1.18 : SCALE0;
+  const defaultEndZoom = isWide ? 1.04 : Math.max(1, SCALE1);
   const maxBottom = 1 - LETTERBOX;
-  const maxTop = maxBottom - visibleFrac;
   const preferredTop = HEAD_TOPS[heroId] - HEADROOM;
-  const endTop = clamp(Math.min(preferredTop, maxTop), 0, Math.max(0, maxTop));
+
+  let endZoom = defaultEndZoom;
+  let finalScale = coverScale * endZoom;
+  let visibleFrac = viewportH / (baseHeight * finalScale);
+  let maxTop = maxBottom - visibleFrac;
+  let endTop = clamp(Math.min(preferredTop, maxTop), 0, Math.max(0, maxTop));
+
+  const weaponBottom = SPLASH_WEAPON_BOTTOMS[heroId];
+  if (weaponBottom !== undefined && weaponBottom > endTop + visibleFrac && weaponBottom <= maxBottom) {
+    const targetFrac = Math.min(weaponBottom - preferredTop, maxBottom - preferredTop);
+    if (targetFrac > visibleFrac) {
+      finalScale = viewportH / (baseHeight * targetFrac);
+      endZoom = finalScale / coverScale;
+      visibleFrac = targetFrac;
+      maxTop = maxBottom - visibleFrac;
+      endTop = clamp(Math.min(preferredTop, maxTop), 0, Math.max(0, maxTop));
+    }
+  }
+
+  const scale = coverScale * (isWide ? lerp(startZoom, endZoom, k) : Math.max(1, lerp(startZoom, endZoom, k)));
   const visibleTop = k * endTop;
   return { isWide, scale, finalScale, visibleFrac, endTop, visibleTop };
 }
