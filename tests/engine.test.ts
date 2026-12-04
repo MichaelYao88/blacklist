@@ -193,7 +193,7 @@ describe('cursed run setup', () => {
     const gourmand = game.newRun({ seed: 'preset-gourmand', character: 'gourmand' }).state;
     expect(gourmand.character).toBe('gourmand');
     expect(gourmand.maxHp).toBe(25);
-    expect(gourmand.maxArmor).toBe(5);
+    expect(gourmand.maxArmor).toBe(2);
     expect(gourmand.gold).toBe(6);
     expect(gourmand.items.some((item) => item.id === 'potluck' && item.equipped)).toBe(true);
     expect(gourmand.curses.some((curse) => curse.id === 'porcupine')).toBe(true);

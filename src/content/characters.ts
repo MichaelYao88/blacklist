@@ -71,7 +71,7 @@ export const CHARACTERS: CharacterDef[] = [
     tagline: 'Economaxxing.',
     description: 'One big appetite. The first food of each level counts twice.',
     maxHp: 25,
-    armor: 5,
+    armor: 2,
     startingGold: 6,
     items: ['potluck', 'evil-parrot'],
     curses: ['porcupine'],
