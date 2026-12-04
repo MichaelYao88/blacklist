@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CONTENT,
   CONTENT_ES,
+  CONTENT_NL,
   CONTENT_PT,
   CURSE_BY_ID,
 } from '../src/content';
@@ -9,11 +10,11 @@ import {
   createCore,
   game,
   gameEs,
+  gameNl,
   gamePt,
 } from '../src/game';
 import type { Command, RunState, ShopState, StepResult } from '../src/game';
-import { scoreGuess } from '../src/core/score';
-import { localizedCurse } from '../src/core/types';
+import { localizedCurse, localizedCurseAtStacks } from '../src/core/types';
 
 function shopState(): ShopState {
   return {
@@ -36,138 +37,181 @@ function nextBattle(core: ReturnType<typeof createCore>, state: RunState): StepR
   return core.step(state, { type: 'continue' } as Command);
 }
 
-function withBilingualism(state: RunState): void {
-  state.curses.push({ id: 'bilingualism', stacks: 1 });
+function withPartners(state: RunState, partners: RunState['curses'][number]['partners']): void {
+  state.curses.push({ id: 'bilingualism', stacks: partners?.length ?? 0, partners });
 }
 
-function foreignValidWord(): string {
-  const word = [...CONTENT_ES.valid]
-    .find((entry) => !CONTENT.valid.has(entry) && !CONTENT_PT.valid.has(entry));
-  if (!word) throw new Error('expected a Spanish-only valid word');
+function foreignValidWord(chosen: string, others: string[]): string {
+  const chosenSet = chosen === 'es' ? CONTENT_ES : chosen === 'pt' ? CONTENT_PT : CONTENT_NL;
+  const word = [...chosenSet.valid].find((entry) => (
+    !CONTENT.valid.has(entry)
+    && others.every((language) => {
+      const other = language === 'es' ? CONTENT_ES : language === 'pt' ? CONTENT_PT : CONTENT_NL;
+      return !other.valid.has(entry);
+    })
+  ));
+  if (!word) throw new Error(`expected a ${chosen}-only valid word`);
   return word;
 }
 
-describe('Bilingualism curse', () => {
-  it('has localized English, Spanish and Portuguese text', () => {
+describe('Bilingualism / Trilingualism curse', () => {
+  it('has localized English, Spanish, Portuguese and Dutch text at both stacks', () => {
     const def = CURSE_BY_ID.get('bilingualism');
     expect(def).toBeDefined();
-    expect(def?.maxStacks).toBe(1);
+    expect(def?.maxStacks).toBe(2);
     expect(localizedCurse(def!, 'en').name).toBe('Bilingualism');
-    expect(localizedCurse(def!, 'es').name).toBe('Bilingüismo');
-    expect(localizedCurse(def!, 'pt').name).toBe('Bilinguismo');
-    expect(localizedCurse(def!, 'pt').rules[0]).toContain('dicionários');
+    expect(localizedCurseAtStacks(def!, 1, 'en').name).toBe('Bilingualism');
+    expect(localizedCurseAtStacks(def!, 2, 'en').name).toBe('Trilingualism');
+    expect(localizedCurseAtStacks(def!, 1, 'es').name).toBe('Bilingüismo');
+    expect(localizedCurseAtStacks(def!, 2, 'es').name).toBe('Trilingüismo');
+    expect(localizedCurseAtStacks(def!, 1, 'pt').name).toBe('Bilinguismo');
+    expect(localizedCurseAtStacks(def!, 2, 'pt').name).toBe('Trilinguismo');
+    expect(localizedCurseAtStacks(def!, 1, 'nl').name).toBe('Tweetaligheid');
+    expect(localizedCurseAtStacks(def!, 2, 'nl').name).toBe('Drietaligheid');
+    expect(localizedCurseAtStacks(def!, 2, 'nl').rules[0]).toContain('partnertalen');
   });
 
-  it('localizes the curse name and rules in the engine view', () => {
+  it('localizes the stack-aware name in the engine view', () => {
     const ptRun = gamePt.newRun({ seed: 'bilingual-view-pt', character: 'runner' });
-    withBilingualism(ptRun.state);
-    const ptView = gamePt.view(ptRun.state);
-    expect(ptView.curses[0]?.name).toBe('Bilinguismo');
-    expect(ptView.curses[0]?.description).toBe('As respostas podem vir de qualquer idioma compatível.');
-    expect(ptView.curses[0]?.rules[0]).toContain('dicionários');
+    withPartners(ptRun.state, ['es']);
+    expect(gamePt.view(ptRun.state).curses[0]?.name).toBe('Bilinguismo');
 
-    const esRun = gameEs.newRun({ seed: 'bilingual-view-es', character: 'runner' });
-    withBilingualism(esRun.state);
-    const esView = gameEs.view(esRun.state);
-    expect(esView.curses[0]?.name).toBe('Bilingüismo');
+    ptRun.state.curses[0] = { id: 'bilingualism', stacks: 2, partners: ['es', 'nl'] };
+    expect(gamePt.view(ptRun.state).curses[0]?.name).toBe('Trilinguismo');
 
-    const enRun = game.newRun({ seed: 'bilingual-view-en', character: 'runner' });
-    withBilingualism(enRun.state);
-    expect(game.view(enRun.state).curses[0]?.name).toBe('Bilingualism');
+    const nlRun = gameNl.newRun({ seed: 'bilingual-view-nl', character: 'runner' });
+    withPartners(nlRun.state, ['es', 'pt']);
+    nlRun.state.curses[0].stacks = 2;
+    expect(gameNl.view(nlRun.state).curses[0]?.name).toBe('Drietaligheid');
   });
 
-  it('rejects a foreign valid word without the curse', () => {
-    const word = foreignValidWord();
-    const run = game.newRun({ seed: 'bilingual-without', character: 'runner' });
-    const result = game.step(run.state, { type: 'guess', word });
-    const rejected = result.events.find((event) => event.type === 'guessRejected');
-    expect(rejected?.type).toBe('guessRejected');
-    if (rejected?.type === 'guessRejected') expect(rejected.reason).toBe('notAWord');
+  it('opens a mandatory partner pick before a drafted curse resolves', () => {
+    const def = CURSE_BY_ID.get('bilingualism')!;
+    const core = createCore({ ...CONTENT, curses: [def] });
+    const run = core.newRun({ seed: 'bilingual-picker', ascension: 1, character: 'runner' });
+    expect(run.state.phase).toBe('curse');
+
+    const chosen = core.step(run.state, { type: 'chooseCurse', curseId: 'bilingualism' });
+    expect(chosen.state.partnerPick?.curse).toBe('bilingualism');
+    expect(chosen.state.partnerPick?.options).toEqual(['es', 'pt', 'nl']);
+    expect(chosen.events.some((event) => event.type === 'partnerPickRequested')).toBe(true);
+    // The draft is frozen until a partner is picked.
+    expect(chosen.state.phase).toBe('curse');
+    expect(chosen.state.pendingStartingCurses).toBe(1);
+
+    const blocked = core.step(chosen.state, { type: 'tick', dtMs: 1000 });
+    expect(blocked.state).toEqual(chosen.state);
+
+    const picked = core.step(chosen.state, { type: 'choosePartner', language: 'es' });
+    expect(picked.state.partnerPick).toBeUndefined();
+    expect(picked.state.curses[0].partners).toEqual(['es']);
+    expect(picked.events.some((event) => event.type === 'partnerChosen')).toBe(true);
+    // With one queued starting curse the run begins after the pick.
+    expect(picked.state.phase).toBe('round');
   });
 
-  it('accepts foreign valid words and still rejects words in no dictionary', () => {
-    const word = foreignValidWord();
-    const run = game.newRun({ seed: 'bilingual-foreign', character: 'runner' });
-    withBilingualism(run.state);
-    const accepted = game.step(run.state, { type: 'guess', word });
+  it('rejects words valid only in a non-chosen language and accepts the chosen one', () => {
+    const esWord = foreignValidWord('es', ['pt', 'nl']);
+    const run = game.newRun({ seed: 'bilingual-partner-valid', character: 'runner' });
+    withPartners(run.state, ['es']);
+    const accepted = game.step(run.state, { type: 'guess', word: esWord });
     expect(accepted.events.some((event) => event.type === 'guessScored')).toBe(true);
 
-    const missing = game.newRun({ seed: 'bilingual-missing', character: 'runner' });
-    withBilingualism(missing.state);
-    const rejected = game.step(missing.state, { type: 'guess', word: 'qqqqq' });
+    const ptWord = foreignValidWord('pt', ['es', 'nl']);
+    const other = game.newRun({ seed: 'bilingual-other-valid', character: 'runner' });
+    withPartners(other.state, ['es']);
+    const rejected = game.step(other.state, { type: 'guess', word: ptWord });
     const event = rejected.events.find((entry) => entry.type === 'guessRejected');
     expect(event?.type).toBe('guessRejected');
     if (event?.type === 'guessRejected') expect(event.reason).toBe('notAWord');
   });
 
-  it('can draw a foreign secret and solves only on the exact string', () => {
-    let state = game.newRun({ seed: 'bilingual-secret', character: 'runner' }).state;
-    withBilingualism(state);
-    let foreign: string | undefined;
-    for (let index = 0; index < 30 && !foreign; index++) {
-      state = nextBattle(game, state).state;
-      const answer = state.round?.answer;
-      if (answer && !CONTENT.answers.includes(answer)) foreign = answer;
+  it('draws secrets only from the run language and the chosen partner', () => {
+    const core = createCore({
+      ...CONTENT,
+      answers: ['crane', 'slate'],
+      partnerAnswers: {
+        ...CONTENT.partnerAnswers,
+        es: ['avion'],
+      },
+      hardAnswers: ['crane'],
+    });
+    let state = core.newRun({ seed: 'bilingual-secrets', character: 'runner' }).state;
+    withPartners(state, ['es']);
+    const allowed = new Set(['crane', 'slate', 'avion']);
+    let sawPartner = false;
+    for (let index = 0; index < 40; index++) {
+      state = nextBattle(core, state).state;
+      const answer = state.round!.answer;
+      expect(allowed.has(answer), answer).toBe(true);
+      if (answer === 'avion') sawPartner = true;
     }
-    expect(foreign).toBeDefined();
-    const solved = game.step(state, { type: 'guess', word: foreign! });
-    const scored = solved.events.find((event) => event.type === 'guessScored');
-    expect(scored?.type).toBe('guessScored');
-    if (scored?.type === 'guessScored') {
-      expect(scored.solved).toBe(true);
-      expect(scored.guess.tiles).toEqual(['correct', 'correct', 'correct', 'correct', 'correct']);
-    }
+    expect(sawPartner).toBe(true);
   });
 
-  it('keeps ordinary Wordle tile scoring against the actual secret', () => {
-    const run = game.newRun({ seed: 'bilingual-scoring', character: 'runner' });
-    withBilingualism(run.state);
-    run.state.round!.answer = 'crane';
-    const result = game.step(run.state, { type: 'guess', word: 'slate' });
-    const scored = result.events.find((event) => event.type === 'guessScored');
-    expect(scored?.type).toBe('guessScored');
-    if (scored?.type === 'guessScored') {
-      expect(scored.solved).toBe(false);
-      expect(scored.guess.tiles).toEqual(scoreGuess('crane', 'slate'));
-    }
+  it('uses the full English pool and the top-1,000 pools for ES/PT/NL partners', () => {
+    expect(CONTENT.partnerAnswers.en).toEqual(CONTENT.answers);
+    expect(CONTENT.partnerAnswers.es).toEqual(CONTENT_ES.answers);
+    expect(CONTENT.partnerAnswers.pt).toHaveLength(1000);
+    expect(CONTENT.partnerAnswers.nl).toHaveLength(1000);
+    expect(CONTENT.partnerAnswers.pt).toEqual(CONTENT_PT.answers.slice(0, 1000));
+    expect(CONTENT.partnerAnswers.nl).toEqual(CONTENT_NL.answers.slice(0, 1000));
   });
 
-  it('still applies blacklist and purged-letter checks to foreign words', () => {
-    const word = foreignValidWord();
+  it('takes a second stack into Trilingualism and never offers a third', () => {
+    const def = CURSE_BY_ID.get('bilingualism')!;
+    const core = createCore({ ...CONTENT, curses: [def] });
+    let state = core.newRun({ seed: 'bilingual-second', ascension: 2, character: 'runner' }).state;
 
-    const blacklisted = game.newRun({ seed: 'bilingual-blacklist', character: 'runner' });
-    withBilingualism(blacklisted.state);
-    blacklisted.state.blacklist.push(word);
-    const blacklistedResult = game.step(blacklisted.state, { type: 'guess', word });
-    const blacklistEvent = blacklistedResult.events.find((event) => event.type === 'guessRejected');
-    expect(blacklistEvent?.type).toBe('guessRejected');
-    if (blacklistEvent?.type === 'guessRejected') expect(blacklistEvent.reason).toBe('blacklisted');
+    state = core.step(state, { type: 'chooseCurse', curseId: 'bilingualism' }).state;
+    state = core.step(state, { type: 'choosePartner', language: 'es' }).state;
+    expect(state.phase).toBe('curse');
+    expect(state.partnerPick).toBeUndefined();
 
-    const purgedLetter = word[0];
-    const purged = game.newRun({ seed: 'bilingual-purged', character: 'runner' });
-    withBilingualism(purged.state);
-    purged.state.purged.push(purgedLetter);
-    const purgedResult = game.step(purged.state, { type: 'guess', word });
-    const purgedEvent = purgedResult.events.find((event) => event.type === 'guessRejected');
-    expect(purgedEvent?.type).toBe('guessRejected');
-    if (purgedEvent?.type === 'guessRejected') expect(purgedEvent.reason).toBe('purgedLetter');
+    state = core.step(state, { type: 'chooseCurse', curseId: 'bilingualism' }).state;
+    expect(state.partnerPick?.options).toEqual(['pt', 'nl']);
+    state = core.step(state, { type: 'choosePartner', language: 'nl' }).state;
+    expect(state.curses[0].stacks).toBe(2);
+    expect(state.curses[0].partners).toEqual(['es', 'nl']);
+    expect(core.view(state).curses[0]?.name).toBe('Trilingualism');
+
+    // A third starting draft is skipped because the curse is at max stacks.
+    const third = core.newRun({ seed: 'bilingual-third', ascension: 3, character: 'runner' }).state;
+    expect(third.partnerPick).toBeUndefined();
   });
 
-  it('keeps boss hard answers local-first', () => {
+  it('removes one stack at a time and drops the last-added partner', () => {
+    const run = game.newRun({ seed: 'bilingual-removal', character: 'runner' });
+    run.state.curses.push({ id: 'bilingualism', stacks: 2, partners: ['es', 'nl'] });
+    run.state.pendingCurseRemoval = 2;
+
+    const first = game.step(run.state, { type: 'removeCurse', curseId: 'bilingualism' });
+    expect(first.state.curses[0].stacks).toBe(1);
+    expect(first.state.curses[0].partners).toEqual(['es']);
+    expect(game.view(first.state).curses[0]?.name).toBe('Bilingualism');
+
+    const second = game.step(first.state, { type: 'removeCurse', curseId: 'bilingualism' });
+    expect(second.state.curses).toHaveLength(0);
+  });
+
+  it('keeps boss hard answers local-first and only includes chosen partners', () => {
     const bossSource = CONTENT.bosses[0];
     const core = createCore({
       ...CONTENT,
       answers: ['crane', 'slate', 'brick'],
       hardAnswers: ['brick'],
-      bilingualAnswers: ['crane', 'slate', 'brick', 'avion', 'hasta'],
-      bilingualValid: new Set([...CONTENT.valid, ...CONTENT_ES.valid, ...CONTENT_PT.valid]),
+      partnerAnswers: {
+        ...CONTENT.partnerAnswers,
+        es: ['avion'],
+        pt: ['hasta'],
+      },
       bosses: [
         { ...bossSource, id: 'bilingual-test-boss', name: 'Test Boss', acts: [0], answerPool: 'hard' as const },
         ...CONTENT.bosses,
       ],
     });
     let state = core.newRun({ seed: 'bilingual-boss', character: 'runner' }).state;
-    withBilingualism(state);
+    withPartners(state, ['es']);
     const index = state.nodeIndex;
     state.nodeIndex = index;
     state.nodes[index + 1] = {
@@ -179,72 +223,106 @@ describe('Bilingualism curse', () => {
     state.shop = shopState();
     state = core.step(state, { type: 'continue' }).state;
     expect(state.round?.answer).toBe('brick');
+
+    // Non-selected PT answers never leak into the boss pool.
+    const allowed = new Set(['crane', 'slate', 'brick', 'avion']);
+    for (let draw = 0; draw < 20; draw++) {
+      state = nextBattle(core, state).state;
+      expect(allowed.has(state.round!.answer), state.round!.answer).toBe(true);
+    }
   });
 
-  it('restricts Portuguese secrets to the common subset only while the curse is active', () => {
-    const common = new Set(CONTENT_PT.portugueseCommonAnswers);
-    const rare = CONTENT_PT.answers.slice(1000);
-    const rareOnly = rare.filter((word) => (
-      !CONTENT.answers.includes(word) && !CONTENT_ES.answers.includes(word)
-    ));
-
-    // A normal Portuguese run still draws from the full 1,600-word list.
-    let normal = gamePt.newRun({ seed: 'pt-normal-answers', character: 'runner' }).state;
-    let sawRareOutsideCommon = !common.has(normal.round!.answer);
-    for (let index = 0; index < 40 && !sawRareOutsideCommon; index++) {
-      normal = nextBattle(gamePt, normal).state;
-      if (!common.has(normal.round!.answer)) sawRareOutsideCommon = true;
-    }
-    expect(sawRareOutsideCommon).toBe(true);
-
-    // Under Bilingualism, any PT-only rare answer is removed from the pool.
-    const cursedCore = createCore({
-      ...CONTENT_PT,
-      bilingualAnswers: CONTENT_PT.portugueseCommonAnswers,
-    });
-    let cursed = cursedCore.newRun({ seed: 'pt-cursed-answers', character: 'runner' }).state;
-    withBilingualism(cursed);
-    let sawCommon = false;
-    for (let index = 0; index < 40; index++) {
-      cursed = nextBattle(cursedCore, cursed).state;
-      const answer = cursed.round!.answer;
-      expect(common.has(answer), answer).toBe(true);
-      expect(rareOnly.includes(answer), answer).toBe(false);
-      if (common.has(answer)) sawCommon = true;
-    }
-    expect(sawCommon).toBe(true);
+  it('persists partners through save and resume', () => {
+    const run = game.newRun({ seed: 'bilingual-save', character: 'runner' });
+    run.state.curses.push({ id: 'bilingualism', stacks: 2, partners: ['es', 'nl'] });
+    const restored = game.deserialize(game.serialize(run.state));
+    expect(restored?.curses[0].partners).toEqual(['es', 'nl']);
+    expect(restored?.curses[0].stacks).toBe(2);
+    expect(game.view(restored!).curses[0]?.name).toBe('Trilingualism');
   });
 
-  it('never uses a Portuguese-only rare answer across real bilingual draws', () => {
-    const common = new Set(CONTENT_PT.portugueseCommonAnswers);
+  it('migrates an old Bilingualism save to a deterministic partner', () => {
+    const run = gamePt.newRun({ seed: 'bilingual-migrate', character: 'runner' });
+    run.state.curses.push({ id: 'bilingualism', stacks: 1 });
+    const restored = gamePt.deserialize(gamePt.serialize(run.state));
+    expect(restored?.curses[0].partners).toEqual(['es']);
+    expect(restored?.resumeNotes?.[0]).toContain('ES');
+  });
+
+  it('uses the run language full list while the curse is active', () => {
+    // A Portuguese run keeps all 1,600 PT answers rather than shrinking to the
+    // common partner subset.
     const rareOnly = CONTENT_PT.answers
       .slice(1000)
       .filter((word) => !CONTENT.answers.includes(word) && !CONTENT_ES.answers.includes(word));
-    let state = gamePt.newRun({ seed: 'pt-bilingual-real', character: 'runner' }).state;
-    withBilingualism(state);
-    let sawPortuguese = false;
-    for (let index = 0; index < 60; index++) {
-      state = nextBattle(gamePt, state).state;
+    const core = createCore({
+      ...CONTENT_PT,
+      answers: rareOnly.slice(0, 2),
+      partnerAnswers: { ...CONTENT_PT.partnerAnswers, es: ['avion'] },
+    });
+    let state = core.newRun({ seed: 'pt-cursed-full', character: 'runner' }).state;
+    withPartners(state, ['es']);
+    let sawRunLanguage = false;
+    for (let index = 0; index < 20; index++) {
+      state = nextBattle(core, state).state;
       const answer = state.round!.answer;
-      if (CONTENT_PT.answers.includes(answer)) {
-        sawPortuguese = true;
-        const fromEnglishOrSpanish = CONTENT.answers.includes(answer)
-          || CONTENT_ES.answers.includes(answer);
-        if (!fromEnglishOrSpanish) expect(common.has(answer), answer).toBe(true);
-        expect(rareOnly.includes(answer), answer).toBe(false);
-      }
+      expect(rareOnly.includes(answer) || answer === 'avion', answer).toBe(true);
+      if (rareOnly.includes(answer)) sawRunLanguage = true;
     }
-    expect(sawPortuguese).toBe(true);
+    expect(sawRunLanguage).toBe(true);
   });
 
-  it('leaves Spanish and English bilingual pools on their full answer lists', () => {
-    expect(CONTENT_ES.bilingualAnswers).toEqual(expect.arrayContaining([...CONTENT_ES.answers]));
-    expect(CONTENT.bilingualAnswers).toEqual(expect.arrayContaining([...CONTENT.answers]));
-    expect(CONTENT_ES.bilingualAnswers).toEqual(expect.arrayContaining([...CONTENT.answers]));
-    expect(CONTENT.bilingualAnswers).toEqual(expect.arrayContaining([...CONTENT_ES.answers]));
-    // The Portuguese portion is the common subset, not the full 1,600.
-    expect(CONTENT.bilingualAnswers).toEqual(
-      expect.arrayContaining([...CONTENT_PT.portugueseCommonAnswers]),
-    );
+  it('localizes the second stack name for Spanish engine views', () => {
+    const run = gameEs.newRun({ seed: 'bilingual-es-stacks', character: 'runner' });
+    run.state.curses.push({ id: 'bilingualism', stacks: 2, partners: ['en', 'pt'] });
+    expect(gameEs.view(run.state).curses[0]?.name).toBe('Trilingüismo');
+  });
+
+  it('shows the picker for random curse acquisition and freezes other commands', () => {
+    const def = CURSE_BY_ID.get('bilingualism')!;
+    const testItem = {
+      ...CONTENT.items[0],
+      id: 'test-random-curse',
+      name: 'Test Curse Snack',
+      description: '',
+      price: 0,
+      kind: 'consumable' as const,
+      onUse: () => [{ type: 'addRandomCurse' as const }],
+    };
+    const core = createCore({
+      ...CONTENT,
+      curses: [def],
+      items: [...CONTENT.items, testItem],
+    });
+    const state = core.newRun({ seed: 'bilingual-random', character: 'runner' }).state;
+    state.items.push({ instance: 'test-curse-item', id: testItem.id, data: {}, equipped: true });
+    const used = core.step(state, { type: 'useItem', instance: 'test-curse-item' });
+    expect(used.state.partnerPick?.curse).toBe('bilingualism');
+    expect(used.state.partnerPick?.then).toBe('none');
+    expect(used.events.some((event) => event.type === 'partnerPickRequested')).toBe(true);
+
+    const blocked = core.step(used.state, { type: 'guess', word: 'crane' });
+    expect(blocked.events).toHaveLength(0);
+    expect(blocked.state.partnerPick).toBeDefined();
+
+    const picked = core.step(used.state, { type: 'choosePartner', language: 'es' });
+    expect(picked.state.partnerPick).toBeUndefined();
+    expect(picked.state.curses[0].partners).toEqual(['es']);
+    expect(picked.state.phase).toBe('round');
+  });
+
+  it('returns to an unresolved happening after a partner pick', () => {
+    const run = game.newRun({ seed: 'bilingual-happening', character: 'runner' });
+    run.state.phase = 'curse';
+    run.state.curse = {
+      options: ['bilingualism'],
+      starting: false,
+      returnToHappening: true,
+    };
+    const chosen = game.step(run.state, { type: 'chooseCurse', curseId: 'bilingualism' });
+    expect(chosen.state.partnerPick).toBeDefined();
+    const picked = game.step(chosen.state, { type: 'choosePartner', language: 'es' });
+    expect(picked.state.partnerPick).toBeUndefined();
+    expect(picked.state.phase).toBe('happening');
   });
 });

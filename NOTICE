@@ -57,6 +57,21 @@ Portuguese beta data:
 - The Portuguese profanity/negative screening uses the repository's
   listas/negativas file.
 
+Dutch beta data:
+- Word inventory from OpenTaal's Dutch word list 2.20.23 (2023-03-10),
+  © 2020 OpenTaal (Simon Brouwer, Sander van Geloven); earlier contributors
+  as listed in the upstream LICENSE.txt. Licensed under Revised BSD 3-Clause
+  and/or CC BY 3.0; this project uses BSD-3-Clause.
+  https://github.com/OpenTaal/opentaal-wordlist
+  https://opentaal.org
+- Answer ranking uses FrequencyWords 2018 nl_50k by Hermit Dave, derived from
+  OpenSubtitles. Data license: CC BY-SA 4.0.
+  https://github.com/hermitdave/FrequencyWords
+- The derived `src/data/nl` answer ranking carries CC BY-SA 4.0 obligations
+  and the OpenTaal/FrequencyWords/OpenSubtitles attribution above. The game
+  code and the rest of the game data remain under their own licenses; this
+  does not make the whole game CC BY-SA.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 

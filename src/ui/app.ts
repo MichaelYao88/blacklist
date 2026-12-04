@@ -1,4 +1,4 @@
-import { game, gameEs, gamePt, CoreHost, MAX_SPELLS } from '../game';
+import { game, gameEs, gameNl, gamePt, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -19,9 +19,7 @@ import type {
 import {
   BOSS_BY_ID,
   CHARACTER_BY_ID,
-  CONTENT,
-  CONTENT_ES,
-  CONTENT_PT,
+  CONTENT_BY_LANGUAGE,
   CURSE_BY_ID,
   FOOD_BY_ID,
   HAPPENING_BY_ID,
@@ -41,7 +39,12 @@ import {
   trackRunStarted,
 } from './analytics';
 import { escapeHtml, formatTime, parrotLine, parrotStupidLine, reasonText, roman } from './format';
-import { localizedCurse } from '../core/types';
+import {
+  SUPPORTED_LANGUAGES,
+  asLanguageCode,
+  localizedCurse,
+  localizedCurseAtStacks,
+} from '../core/types';
 import { ARMOR_TIP, PURGED_TIP, glossaryText } from './glossary';
 import { normalizeLetters, summarizeWordList, wordListSentence } from '../core/wordcount';
 import { groupProcChanges, type ProcFlyGroup } from './procRewards';
@@ -505,6 +508,7 @@ const hosts: Record<LanguageCode, CoreHost> = {
   en: new CoreHost({ core: game, store }),
   es: new CoreHost({ core: gameEs, store }),
   pt: new CoreHost({ core: gamePt, store }),
+  nl: new CoreHost({ core: gameNl, store }),
 };
 let host = hosts[readSavedLanguage() ?? readMeta().language];
 
@@ -512,15 +516,31 @@ const LANGUAGE_OPTION_LABELS: Record<LanguageCode, string> = {
   en: 'English',
   es: 'Español (beta)',
   pt: 'Português (beta)',
+  nl: 'Nederlands (beta)',
 };
 
 const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
   en: 'EN',
   es: 'ES · BETA',
   pt: 'PT · BETA',
+  nl: 'NL · BETA',
 };
 
+const LANGUAGE_NAMES: Record<LanguageCode, string> = {
+  en: 'English',
+  es: 'Español',
+  pt: 'Português',
+  nl: 'Nederlands',
+};
+
+function languageName(language: LanguageCode): string {
+  return LANGUAGE_NAMES[language] ?? language;
+}
+
 function languageDescription(language: LanguageCode): string {
+  if (language === 'nl') {
+    return 'Dutch is in beta. Answers use only a-z; accents are folded and IJ counts as two letters (I and J). Other text stays English.';
+  }
   if (language === 'pt') {
     return 'Portuguese is in beta. Answers use only a-z; accents are folded. Other text stays English.';
   }
@@ -550,6 +570,7 @@ let titleFadeStarted = false;
 let titleFadeTimer: number | null = null;
 let titleSkipCleanup: (() => void) | null = null;
 let languagePickerOpen = false;
+let partnerPickerFocusedKey: string | null = null;
 const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
@@ -953,8 +974,14 @@ function logGameEvent(event: GameEvent): void {
     case 'curseChosen':
       logChronicle('curse', `Curse: ${event.name}${event.stacks > 1 ? ` x${event.stacks}` : ''}`);
       break;
+    case 'partnerPickRequested':
+      logChronicle('curse', 'Choose a partner language');
+      break;
+    case 'partnerChosen':
+      logChronicle('curse', `Partner: ${languageName(event.language)}`);
+      break;
     case 'curseRemoved':
-      logChronicle('good', `Curse removed: ${curseName(event.curse, host.current?.language ?? 'en')}`);
+      logChronicle('good', `Curse removed: ${event.name ?? curseName(event.curse, host.current?.language ?? 'en')}`);
       break;
     case 'roundStarted':
       logChronicle('info', `Round ${event.roundNumber} started${event.boss ? ` · ${BOSS_BY_ID.get(event.boss)?.name ?? event.boss}` : ''}`);
@@ -1477,11 +1504,13 @@ function selectLanguage(next: LanguageCode): void {
   setLanguage(next);
   if (!host.current || host.current.language === next) host = hosts[next];
   notify(
-    next === 'es'
-      ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
-      : next === 'pt'
-        ? 'Portuguese beta selected. Portuguese words use plain a-z; accents are folded. Other text stays English.'
-        : 'English selected.',
+    next === 'nl'
+      ? 'Dutch beta selected. Dutch words use plain a-z; accents are folded and IJ counts as two letters. Other text stays English.'
+      : next === 'es'
+        ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
+        : next === 'pt'
+          ? 'Portuguese beta selected. Portuguese words use plain a-z; accents are folded. Other text stays English.'
+          : 'English selected.',
     'info',
   );
   render();
@@ -1610,6 +1639,8 @@ function resumeRun(): void {
     render();
     return;
   }
+  const resumeNotes = host.current?.resumeNotes ?? [];
+  if (host.current) delete host.current.resumeNotes;
   const resumedView = host.view();
   if (resumedView && readMeta().characters.includes(resumedView.character)) {
     selectedCharacter = resumedView.character;
@@ -1659,6 +1690,7 @@ function resumeRun(): void {
   clearSpellPopups();
   clearChronicle();
   logChronicle('info', 'Run resumed');
+  for (const note of resumeNotes) logChronicle('info', note);
   heartbeatSecond = -1;
   setupPurge = (resumedView?.pendingPurge ?? 0) > 0;
   countdownUntil = 0;
@@ -1710,6 +1742,13 @@ function submitGuess(): void {
  */
 function normalizeTypedLetter(value: string): string | null {
   const normalized = value
+    .replace(/ĳ/g, 'ij')
+    .replace(/Ĳ/g, 'ij')
+    .replace(/ß/g, 'ss')
+    .replace(/œ/g, 'oe')
+    .replace(/Œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/Æ/g, 'ae')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
@@ -1849,8 +1888,12 @@ app.addEventListener('click', (event) => {
       break;
     case 'language': {
       const raw = target.dataset.language;
-      const next: LanguageCode = raw === 'es' ? 'es' : raw === 'pt' ? 'pt' : 'en';
-      selectLanguage(next);
+      selectLanguage(asLanguageCode(raw));
+      break;
+    }
+    case 'choose-partner': {
+      const language = target.dataset.language;
+      if (language) dispatchCommand({ type: 'choosePartner', language: asLanguageCode(language) });
       break;
     }
     case 'simple-words-yes':
@@ -2214,6 +2257,40 @@ window.addEventListener('keydown', (event) => {
   const view = host.view();
   if (!view) return;
   const letter = letterFromKey(event);
+
+  if (view.partnerPick) {
+    const numeric = Number(event.key);
+    if (Number.isInteger(numeric) && numeric >= 1 && numeric <= view.partnerPick.options.length) {
+      event.preventDefault();
+      dispatchCommand({ type: 'choosePartner', language: view.partnerPick.options[numeric - 1] });
+      return;
+    }
+    if (event.key === 'Escape' || event.code === 'Escape') {
+      event.preventDefault();
+      return;
+    }
+    if (event.key === 'Tab') {
+      const dialog = app?.querySelector<HTMLElement>('[data-partner-picker]');
+      if (!dialog) return;
+      const focusable = [...dialog.querySelectorAll<HTMLElement>('.partner-option:not([disabled])')];
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (event.shiftKey) {
+        if (active === first || !dialog.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !dialog.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    // Space/Enter fall through so the focused option button can activate.
+    return;
+  }
 
   if (journalModalOpen) {
     if (event.key === 'Escape' || event.code === 'Escape') {
@@ -2584,6 +2661,17 @@ function render(): void {
   if (characterUnlock) html += renderCharacterUnlock();
   if (tutorial) html += renderTutorial();
   morphApp(html);
+  if (screen === 'run') {
+    if (view?.partnerPick) {
+      const key = `${view.partnerPick.curse}:${view.partnerPick.options.join(',')}`;
+      if (key !== partnerPickerFocusedKey) {
+        partnerPickerFocusedKey = key;
+        focusPartnerPicker();
+      }
+    } else {
+      partnerPickerFocusedKey = null;
+    }
+  }
   if (tutorial?.mode === 'spotlight') requestAnimationFrame(positionTutorial);
   if (listInputWasFocused) {
     const next = app!.querySelector<HTMLInputElement>('[data-list-input]');
@@ -2995,9 +3083,9 @@ function renderLanguageDialog(language: LanguageCode): string {
     <section class="language-dialog-card" role="dialog" aria-modal="true" aria-labelledby="language-dialog-title" aria-describedby="language-dialog-desc">
       <button class="btn tiny ghost language-dialog-close" data-action="close-language-picker" aria-label="Close language selector">✕</button>
       <p class="kicker" id="language-dialog-title">LANGUAGE</p>
-      <p class="language-dialog-desc" id="language-dialog-desc">Spanish and Portuguese are in beta. Answers use plain a-z; other text stays English.</p>
+      <p class="language-dialog-desc" id="language-dialog-desc">Spanish, Portuguese and Dutch are in beta. Answers use plain a-z; other text stays English.</p>
       <div class="language-options" role="radiogroup" aria-labelledby="language-dialog-title">
-        ${(['en', 'es', 'pt'] as const).map((code) => {
+        ${SUPPORTED_LANGUAGES.map((code) => {
           const active = language === code;
           return `
             <button class="btn language-option${active ? ' selected' : ''}" data-action="language" data-language="${code}" role="radio" aria-checked="${active}">
@@ -3008,6 +3096,83 @@ function renderLanguageDialog(language: LanguageCode): string {
       </div>
     </section>
   </div>`;
+}
+
+function partnerPickerCopy(
+  title: 'second' | 'third',
+  language: LanguageCode,
+): { heading: string; description: string } {
+  const second = title === 'second';
+  if (language === 'nl') {
+    return second
+      ? {
+        heading: 'Kies een tweede taal',
+        description: 'Geheime woorden en geaccepteerde gissingen gebruiken je rentaal plus deze partnertaal. Niet-Engelse partners gebruiken hun 1.000 meest voorkomende antwoorden.',
+      }
+      : {
+        heading: 'Kies een derde taal',
+        description: 'Geheime woorden en geaccepteerde gissingen gebruiken je rentaal plus beide partnertalen. Niet-Engelse partners gebruiken hun 1.000 meest voorkomende antwoorden.',
+      };
+  }
+  if (language === 'es') {
+    return second
+      ? {
+        heading: 'Elige un segundo idioma',
+        description: 'Las respuestas secretas y las conjeturas aceptadas usarán tu idioma de partida más este idioma asociado. Los socios que no son inglés usan sus 1.000 respuestas más comunes.',
+      }
+      : {
+        heading: 'Elige un tercer idioma',
+        description: 'Las respuestas secretas y las conjeturas aceptadas usarán tu idioma de partida más ambos idiomas asociados. Los socios que no son inglés usan sus 1.000 respuestas más comunes.',
+      };
+  }
+  if (language === 'pt') {
+    return second
+      ? {
+        heading: 'Escolha um segundo idioma',
+        description: 'As respostas secretas e os palpites aceitos usarão o seu idioma de corrida mais este idioma parceiro. Parceiros que não são inglês usam as suas 1.000 respostas mais comuns.',
+      }
+      : {
+        heading: 'Escolha um terceiro idioma',
+        description: 'As respostas secretas e os palpites aceitos usarão o seu idioma de corrida mais ambos os idiomas parceiros. Parceiros que não são inglês usam as suas 1.000 respostas mais comuns.',
+      };
+  }
+  return second
+    ? {
+      heading: 'Choose a second language',
+      description: 'Secrets and accepted guesses will use your run language plus this partner language. Non-English partners use their 1,000 most common answers.',
+    }
+    : {
+      heading: 'Choose a third language',
+      description: 'Secrets and accepted guesses will use your run language plus both partner languages. Non-English partners use their 1,000 most common answers.',
+    };
+}
+
+function renderPartnerPicker(view: RunView): string {
+  const pick = view.partnerPick;
+  if (!pick) return '';
+  const copy = partnerPickerCopy(pick.title, view.language);
+  return `
+  <div class="language-dialog partner-dialog" data-partner-picker>
+    <div class="language-dialog-backdrop" aria-hidden="true"></div>
+    <section class="language-dialog-card partner-dialog-card" role="dialog" aria-modal="true" aria-labelledby="partner-dialog-title" aria-describedby="partner-dialog-desc">
+      <p class="kicker" id="partner-dialog-title">CURSE PARTNER</p>
+      <h2 class="partner-dialog-heading">${escapeHtml(copy.heading)}</h2>
+      <p class="language-dialog-desc" id="partner-dialog-desc">${escapeHtml(copy.description)}</p>
+      <div class="language-options" role="radiogroup" aria-labelledby="partner-dialog-title">
+        ${pick.options.map((code, index) => `
+          <button class="btn language-option partner-option" data-action="choose-partner" data-language="${code}" role="radio" aria-checked="false">
+            <span class="partner-option-key" aria-hidden="true">${index + 1}</span>
+            <span class="language-option-name">${LANGUAGE_OPTION_LABELS[code]}</span>
+          </button>`).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
+function focusPartnerPicker(): void {
+  const dialog = app?.querySelector<HTMLElement>('[data-partner-picker]');
+  if (!dialog) return;
+  dialog.querySelector<HTMLElement>('.partner-option')?.focus();
 }
 
 function renderTitle(): string {
@@ -4065,7 +4230,10 @@ function renderSidePanel(view: RunView): string {
     const detail = curse.rules.length > 0
       ? curse.rules.join('\n')
       : curse.description;
-    const tip = `${curse.name}${curse.stacks > 1 ? ` ×${curse.stacks}` : ''}\n${detail}`;
+    const partnerLine = curse.partners.length > 0
+      ? `\n${curse.partners.length > 1 ? 'Partners' : 'Partner'}: ${curse.partners.map(languageName).join(', ')}`
+      : '';
+    const tip = `${curse.name}${curse.stacks > 1 ? ` ×${curse.stacks}` : ''}\n${detail}${partnerLine}`;
     return `<div class="curse-chip" tabindex="0" data-tip="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"><b>${escapeHtml(curse.name)}</b>${curse.stacks > 1 ? `<em>×${curse.stacks}</em>` : ''}<span>${escapeHtml(curse.tags.join(' · '))}</span></div>`;
   }).join('');
 
@@ -4487,7 +4655,7 @@ function offerInfo(offer: Offer): { name: string; description: string; slots: nu
   return { name: def?.name ?? offer.def, description: def?.description ?? '', slots: 0, icon: foodIcon(offer.def) };
 }
 
-function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
+function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>, view: RunView): string {
   const bossTotal = phase.total ?? 3;
   const bossStep = bossTotal - (phase.remaining ?? 1) + 1;
   const selectedId = pendingChoice?.kind === 'curse' ? pendingChoice.id : undefined;
@@ -4506,7 +4674,10 @@ function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
         const def = CURSE_BY_ID.get(id);
         if (!def) return '';
         const selected = selectedId === def.id;
-        const text = localizedCurse(def, language);
+        // Preview the stack the player would reach by taking this card, so a
+        // second Bilingualism take reads as Trilingualism.
+        const current = view.curses.find((curse) => curse.id === def.id)?.stacks ?? 0;
+        const text = localizedCurseAtStacks(def, Math.min(def.maxStacks, current + 1), language);
         return `
         <button class="curse-card ${selected ? 'selected' : ''}" data-action="select-curse" data-id="${escapeHtml(def.id)}" data-tutorial="curse-card" aria-pressed="${selected}" data-tip="${escapeHtml(`${text.name}\n${text.rules.join('\n')}`)}" style="--enemy:${bossColor(def.art)}">
           <div class="curse-card-art" aria-hidden="true">${enemyArt(def.art)}</div>
@@ -4534,12 +4705,18 @@ function renderCurseRemovalModal(view: RunView): string {
       <p class="panel-kicker">CURSE REMOVAL</p>
       <h2>Choose one burden</h2>
       <p class="muted">One stack is removed. Permanent stat losses already suffered are not refunded.</p>
+      ${view.curses.some((curse) => curse.id === 'bilingualism' && curse.stacks > 1)
+        ? '<p class="muted">Removing a stack from Trilingualism drops the most recently added partner.</p>'
+        : ''}
       <div class="curse-removal-list">
         ${view.curses.map((curse) => {
           const selected = selectedId === curse.id;
+          const partners = curse.partners.length > 0
+            ? `<small>${curse.partners.length > 1 ? 'Partners' : 'Partner'}: ${escapeHtml(curse.partners.map(languageName).join(', '))}</small>`
+            : '';
           return `
           <button class="btn ${selected ? 'selected' : ''}" data-action="select-remove-curse" data-id="${escapeHtml(curse.id)}" aria-pressed="${selected}">
-            ${escapeHtml(curse.name)}${curse.stacks > 1 ? ` ×${curse.stacks}` : ''}
+            ${escapeHtml(curse.name)}${curse.stacks > 1 ? ` ×${curse.stacks}` : ''}${partners}
           </button>
         `;
         }).join('')}
@@ -5186,7 +5363,7 @@ function phasePanel(view: RunView): string {
     case 'bossIntro':
       return renderBossIntro(view, phase);
     case 'curse':
-      return renderCurse(phase);
+      return renderCurse(phase, view);
     case 'shop':
       return renderShop(view, phase);
     case 'mysteriousRoom':
@@ -5252,11 +5429,7 @@ function renderJournalModal(view: RunView): string {
 function renderListModal(view: RunView): string {
   if (!listModalOpen) return '';
   const excluded = listExcluded();
-  const answers = view.language === 'es'
-    ? CONTENT_ES.answers
-    : view.language === 'pt'
-      ? CONTENT_PT.answers
-      : CONTENT.answers;
+  const answers = CONTENT_BY_LANGUAGE[view.language].answers;
   const summary = summarizeWordList(answers, excluded);
   const sentence = wordListSentence(summary.count, summary.excluded);
   const samples = summary.samples.map((word) => word.toUpperCase()).join(', ');
@@ -5350,6 +5523,7 @@ function renderRun(view: RunView): string {
     ${renderCurseRemovalModal(view)}
     ${renderJournalModal(view)}
     ${renderListModal(view)}
+    ${renderPartnerPicker(view)}
     ${paused && !over ? renderPauseOverlay(view) : ''}
   </div>`;
 }

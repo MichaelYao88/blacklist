@@ -1,5 +1,6 @@
 import type { SaveStore } from '../core/host';
 import type { LanguageCode, RunStats, StorySeed } from '../core/types';
+import { asLanguageCode, isLanguageCode } from '../core/types';
 import { ASCENSION_MAX } from '../core/ascension';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS } from '../content/encounters';
@@ -168,7 +169,7 @@ export function readSavedLanguage(): LanguageCode | null {
     const raw = localStorage.getItem(RUN_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { language?: string };
-    return parsed.language === 'es' ? 'es' : parsed.language === 'pt' ? 'pt' : 'en';
+    return asLanguageCode(parsed.language, 'en');
   } catch {
     return null;
   }
@@ -198,7 +199,7 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
-      language: parsed.language === 'es' ? 'es' : parsed.language === 'pt' ? 'pt' : 'en',
+      language: asLanguageCode(parsed.language, 'en'),
       simpleWordsUnlocked,
       simpleWordsAskedRun,
       nextRunGold: Math.max(0, Number(parsed.nextRunGold) || 0),
@@ -366,7 +367,7 @@ export function setSimpleWords(enabled: boolean): void {
 /** Remember the word language used for new runs. */
 export function setLanguage(language: LanguageCode): void {
   const meta = readMeta();
-  meta.language = language === 'es' ? 'es' : language === 'pt' ? 'pt' : 'en';
+  meta.language = isLanguageCode(language) ? language : 'en';
   writeMeta(meta);
 }
 

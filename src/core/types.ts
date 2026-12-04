@@ -19,7 +19,24 @@ export type CurseId = string;
 export type HappeningId = string;
 export type InstanceId = string;
 export type CharacterId = string;
-export type LanguageCode = 'en' | 'es' | 'pt';
+/**
+ * Playable word languages. Dutch is the fourth beta language in this pass;
+ * French, Italian and German are planned next and should join this list plus
+ * `SUPPORTED_LANGUAGES` without changing the curse or picker shape.
+ */
+export type LanguageCode = 'en' | 'es' | 'pt' | 'nl';
+
+/** Display/iteration order for every language-aware picker. */
+export const SUPPORTED_LANGUAGES: readonly LanguageCode[] = ['en', 'es', 'pt', 'nl'];
+
+export function isLanguageCode(value: unknown): value is LanguageCode {
+  return typeof value === 'string'
+    && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+}
+
+export function asLanguageCode(value: unknown, fallback: LanguageCode = 'en'): LanguageCode {
+  return isLanguageCode(value) ? value : fallback;
+}
 
 /** Maximum spells a runner can hold at once. */
 export const MAX_SPELLS = 6;
@@ -260,6 +277,8 @@ export interface CurseDef {
   rules: string[];
   /** Localized display text. Falls back to the English fields above. */
   text?: Partial<Record<LanguageCode, CurseText>>;
+  /** Optional stack-specific localized text, used by Bilingualism/Trilingualism. */
+  textByStacks?: Partial<Record<LanguageCode, Partial<Record<1 | 2, CurseText>>>>;
   art: string;
   tags: CurseTag[];
   maxStacks: number;
@@ -310,6 +329,16 @@ export interface CurseStack {
   stacks: number;
   /** Stacks gained before floor 1. These do not add curse damage. */
   startingStacks?: number;
+  /** Chosen foreign partner languages, in the order they were added. */
+  partners?: LanguageCode[];
+}
+
+/** A mandatory partner-language pick waiting on the player. */
+export interface PartnerPickState {
+  curse: CurseId;
+  options: LanguageCode[];
+  /** What to do after the pick. */
+  then: 'curse-draft' | 'begin-run' | 'none';
 }
 
 /** A preset runner with its own starting stats, gear and curses. */
@@ -733,15 +762,12 @@ export interface Content {
   nonnative: readonly string[];
   /** Answer-only exclusions used by Simple Words mode. Guesses still accept them. */
   simpleExcluded: ReadonlySet<string>;
-  /**
-   * Answers from every supported language while Bilingualism is active. The
-   * Portuguese portion is restricted to the top 1,000 most common PT answers.
-   */
-  bilingualAnswers: readonly string[];
-  /** Accepted guesses from every supported language's valid dictionary. */
-  bilingualValid: ReadonlySet<string>;
-  /** The top 1,000 most common Portuguese answers, used by Bilingualism. */
-  portugueseCommonAnswers: readonly string[];
+  /** Every language that can be a run language or a Bilingualism partner. */
+  readonly languages: readonly LanguageCode[];
+  /** Answer pool contributed when this language is a foreign partner. */
+  partnerAnswers: Record<LanguageCode, readonly string[]>;
+  /** Accepted guesses for each partner language's full dictionary. */
+  partnerValid: Record<LanguageCode, ReadonlySet<string>>;
   friendWords: readonly string[];
   /** Curated one-, two- or three-word catchphrases the Phone a Friend guy can deliver. */
   friendPhrases: readonly (readonly string[])[];
@@ -826,6 +852,10 @@ export interface RunState {
   /** Letters that are re-revealed for every round for the rest of the run. */
   permanentReveals: Letter[];
   curses: CurseStack[];
+  /** A mandatory Bilingualism/Trilingualism partner pick waiting on the player. */
+  partnerPick?: PartnerPickState;
+  /** One-shot notes surfaced when an older save is resumed. */
+  resumeNotes?: string[];
   /** Curse ids that have appeared in a draft, whether taken or not. */
   seenCurses: CurseId[];
   pendingStartingCurses: number;
@@ -986,7 +1016,20 @@ export interface RunView {
   simpleWords: boolean;
   simpleWordsSecret?: boolean;
   journal: JournalRowView[];
-  curses: Array<{ id: CurseId; name: string; description: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
+  curses: Array<{
+    id: CurseId;
+    name: string;
+    description: string;
+    stacks: number;
+    rules: string[];
+    tags: CurseTag[];
+    partners: LanguageCode[];
+  }>;
+  partnerPick?: {
+    curse: CurseId;
+    options: LanguageCode[];
+    title: 'second' | 'third';
+  };
   pendingCurseRemoval: number;
   hp: number;
   maxHp: number;
@@ -1019,6 +1062,7 @@ export type Command =
   | { type: 'choose'; optionId: string }
   | { type: 'chooseReward'; optionId: string }
   | { type: 'chooseCurse'; curseId: CurseId }
+  | { type: 'choosePartner'; language: LanguageCode }
   | { type: 'removeCurse'; curseId: CurseId }
   | { type: 'claimVictory' }
   | { type: 'continue' };
@@ -1041,7 +1085,25 @@ export type GameEvent =
   | { type: 'bossIntro'; boss: BossId }
   | { type: 'curseOffered'; options: CurseId[]; starting: boolean }
   | { type: 'curseChosen'; curse: CurseId; stacks: number; name: string }
-  | { type: 'curseRemoved'; curse: CurseId; stacks: number }
+  | {
+      type: 'partnerPickRequested';
+      curse: CurseId;
+      options: LanguageCode[];
+      title: 'second' | 'third';
+    }
+  | {
+      type: 'partnerChosen';
+      curse: CurseId;
+      language: LanguageCode;
+      partners: LanguageCode[];
+    }
+  | {
+      type: 'curseRemoved';
+      curse: CurseId;
+      stacks: number;
+      name?: string;
+      partners?: LanguageCode[];
+    }
   | {
       type: 'roundStarted';
       boss?: BossId;
@@ -1167,6 +1229,19 @@ export function localizedCurse(def: CurseDef, language: LanguageCode = 'en'): Cu
     description: def.description,
     rules: def.rules,
   };
+}
+
+/** Return the display text for a specific stack count, if one is defined. */
+export function localizedCurseAtStacks(
+  def: CurseDef,
+  stacks: number,
+  language: LanguageCode = 'en',
+): CurseText {
+  if (stacks === 1 || stacks === 2) {
+    const byStack = def.textByStacks?.[language]?.[stacks];
+    if (byStack) return byStack;
+  }
+  return localizedCurse(def, language);
 }
 export const defineFood = (d: FoodDef): FoodDef => d;
 export const defineHappening = (d: HappeningDef): HappeningDef => d;

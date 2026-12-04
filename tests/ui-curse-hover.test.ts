@@ -10,6 +10,7 @@ describe('curse HUD tooltips', () => {
     const { state } = game.newRun({ seed: 'curse-hover' });
     state.curses.push({ id: 'clock', stacks: 2 });
     state.curses.push({ id: 'censor', stacks: 1 });
+    state.curses.push({ id: 'bilingualism', stacks: 2, partners: ['es', 'nl'] });
     localStorage.setItem('blacklist.run.v1', game.serialize(state));
     document.body.innerHTML = '<div id="app"></div>';
     await import('../src/ui/app');
@@ -19,7 +20,7 @@ describe('curse HUD tooltips', () => {
 
   it('renders one hoverable chip per curse', () => {
     const chips = [...root.querySelectorAll<HTMLElement>('.curse-chip')];
-    expect(chips).toHaveLength(2);
+    expect(chips).toHaveLength(3);
     for (const chip of chips) {
       expect(chip.dataset.tip).toBeTruthy();
       expect(chip.getAttribute('tabindex')).toBe('0');
@@ -53,5 +54,17 @@ describe('curse HUD tooltips', () => {
 
     censor.dispatchEvent(new Event('focusout', { bubbles: true }));
     expect(tip?.classList.contains('visible')).toBe(false);
+  });
+
+  it('shows Trilingualism and both chosen partners at two stacks', () => {
+    const trilingual = [...root.querySelectorAll<HTMLElement>('.curse-chip')]
+      .find((chip) => chip.textContent?.includes('Trilingualism'))!;
+    expect(trilingual).toBeDefined();
+    expect(trilingual.textContent).toContain('×2');
+    expect(trilingual.dataset.tip).toContain('Partners: Español, Nederlands');
+    trilingual.dispatchEvent(new Event('focusin', { bubbles: true }));
+    const tip = document.querySelector<HTMLElement>('.kw-tooltip');
+    expect(tip?.classList.contains('visible')).toBe(true);
+    expect(tip?.textContent).toContain('Partners: Español, Nederlands');
   });
 });
