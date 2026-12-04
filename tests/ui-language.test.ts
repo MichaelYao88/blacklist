@@ -1,6 +1,9 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { readMeta } from '../src/ui/store';
+
+const css = readFileSync('src/style.css', 'utf8');
 
 async function boot(meta: Record<string, unknown> = {}): Promise<HTMLElement> {
   localStorage.clear();
@@ -18,36 +21,88 @@ async function boot(meta: Record<string, unknown> = {}): Promise<HTMLElement> {
   return document.getElementById('app') as HTMLElement;
 }
 
-function languageButton(root: HTMLElement, language: string): HTMLElement {
-  const button = root.querySelector<HTMLElement>(
-    `[data-action="language"][data-language="${language}"]`,
-  );
-  if (!button) throw new Error(`missing ${language} language button`);
+function trigger(root: HTMLElement): HTMLElement {
+  const button = root.querySelector<HTMLElement>('[data-action="open-language-picker"]');
+  if (!button) throw new Error('missing language trigger');
   return button;
 }
 
-describe('language selection', () => {
+function dialog(root: HTMLElement): HTMLElement | null {
+  return root.querySelector<HTMLElement>('[data-language-dialog]');
+}
+
+function openPicker(root: HTMLElement): HTMLElement {
+  trigger(root).click();
+  const picker = dialog(root);
+  if (!picker) throw new Error('language dialog did not open');
+  return picker;
+}
+
+function languageOption(root: HTMLElement, language: string): HTMLElement {
+  const button = dialog(root)?.querySelector<HTMLElement>(
+    `[data-action="language"][data-language="${language}"]`,
+  );
+  if (!button) throw new Error(`missing ${language} language option`);
+  return button;
+}
+
+function pressEscape(): void {
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+}
+
+describe('title language button', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
 
-  it('shows a three-way language switch in the title action row', async () => {
+  it('puts one Language button in the title action row and shows the current code', async () => {
     const root = await boot();
-    const switchRoot = root.querySelector<HTMLElement>('.language-switch');
-    expect(switchRoot).not.toBeNull();
-    expect(languageButton(root, 'en').textContent).toContain('ENGLISH');
-    expect(languageButton(root, 'es').textContent).toContain('ESPAÑOL · BETA');
-    expect(languageButton(root, 'pt').textContent).toContain('PORTUGUÊS · BETA');
-    expect(languageButton(root, 'en').getAttribute('aria-pressed')).toBe('true');
+    const row = root.querySelector<HTMLElement>('.title-actions');
+    expect(row).not.toBeNull();
+    const button = trigger(root);
+    expect(button.parentElement).toBe(row);
+    expect(row?.querySelector('.language-switch')).toBeNull();
+    expect(row?.querySelectorAll('[data-action="language"]')).toHaveLength(0);
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.getAttribute('aria-label')).toBe('Language: English');
+    expect(button.textContent).toContain('EN');
   });
 
-  it('starts Spanish runs after selecting the Spanish beta language', async () => {
+  it('opens a labelled dialog with three options and marks the current language', async () => {
     const root = await boot();
-    languageButton(root, 'es').click();
+    const picker = openPicker(root);
+    expect(trigger(root).getAttribute('aria-expanded')).toBe('true');
+
+    const labelled = picker.querySelector('[role="dialog"]');
+    expect(labelled).not.toBeNull();
+    expect(labelled?.getAttribute('aria-modal')).toBe('true');
+    expect(labelled?.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(picker.querySelector('.language-option[data-language="en"]')?.textContent).toContain('English');
+    expect(picker.querySelector('.language-option[data-language="es"]')?.textContent).toContain('Español (beta)');
+    expect(picker.querySelector('.language-option[data-language="pt"]')?.textContent).toContain('Português (beta)');
+    expect(picker.querySelectorAll('.language-option')).toHaveLength(3);
+
+    expect(languageOption(root, 'en').getAttribute('aria-checked')).toBe('true');
+    expect(languageOption(root, 'en').classList.contains('selected')).toBe(true);
+    expect(languageOption(root, 'es').getAttribute('aria-checked')).toBe('false');
+    expect(languageOption(root, 'pt').getAttribute('aria-checked')).toBe('false');
+    expect(document.activeElement).toBe(languageOption(root, 'en'));
+  });
+
+  it('starts Spanish runs after choosing Spanish', async () => {
+    const root = await boot();
+    openPicker(root);
+    languageOption(root, 'es').click();
+
     expect(readMeta().language).toBe('es');
+    expect(dialog(root)).toBeNull();
+    expect(trigger(root).getAttribute('aria-expanded')).toBe('false');
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Español (beta)');
+    expect(trigger(root).textContent).toContain('ES');
     expect(root.textContent).toContain('Spanish beta selected');
-    expect(languageButton(root, 'es').getAttribute('aria-pressed')).toBe('true');
+    expect(document.activeElement).toBe(trigger(root));
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
     const raw = localStorage.getItem('blacklist.run.v1');
@@ -56,12 +111,16 @@ describe('language selection', () => {
     expect(state.language).toBe('es');
   });
 
-  it('starts Portuguese runs after selecting the Portuguese beta language', async () => {
+  it('starts Portuguese runs after choosing Portuguese', async () => {
     const root = await boot();
-    languageButton(root, 'pt').click();
+    openPicker(root);
+    languageOption(root, 'pt').click();
+
     expect(readMeta().language).toBe('pt');
+    expect(dialog(root)).toBeNull();
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Português (beta)');
+    expect(trigger(root).textContent).toContain('PT');
     expect(root.textContent).toContain('Portuguese beta selected');
-    expect(languageButton(root, 'pt').getAttribute('aria-pressed')).toBe('true');
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
     const raw = localStorage.getItem('blacklist.run.v1');
@@ -72,21 +131,84 @@ describe('language selection', () => {
 
   it('remembers English when switching back', async () => {
     const root = await boot({ language: 'es' });
-    languageButton(root, 'en').click();
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Español (beta)');
+    openPicker(root);
+    expect(languageOption(root, 'es').getAttribute('aria-checked')).toBe('true');
+    languageOption(root, 'en').click();
     expect(readMeta().language).toBe('en');
-    expect(languageButton(root, 'en').getAttribute('aria-pressed')).toBe('true');
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: English');
+    expect(trigger(root).textContent).toContain('EN');
   });
 
   it('keeps a saved Portuguese language selected on boot', async () => {
     const root = await boot({ language: 'pt' });
-    expect(languageButton(root, 'pt').getAttribute('aria-pressed')).toBe('true');
-    expect(root.textContent).toContain('PORTUGUÊS · BETA');
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Português (beta)');
+    expect(trigger(root).textContent).toContain('PT');
+    const picker = openPicker(root);
+    expect(picker.querySelector('.language-option[data-language="pt"]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('dismisses with Escape without changing the language', async () => {
+    const root = await boot({ language: 'es' });
+    openPicker(root);
+    pressEscape();
+
+    expect(dialog(root)).toBeNull();
+    expect(readMeta().language).toBe('es');
+    expect(trigger(root).getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(trigger(root));
+  });
+
+  it('dismisses with a backdrop click without changing the language', async () => {
+    const root = await boot({ language: 'pt' });
+    const picker = openPicker(root);
+    picker.querySelector<HTMLElement>('.language-dialog-backdrop')!.click();
+
+    expect(dialog(root)).toBeNull();
+    expect(readMeta().language).toBe('pt');
+    expect(document.activeElement).toBe(trigger(root));
+  });
+
+  it('dismisses with the close button without changing the language', async () => {
+    const root = await boot({ language: 'en' });
+    const picker = openPicker(root);
+    picker.querySelector<HTMLElement>('.language-dialog-close')!.click();
+
+    expect(dialog(root)).toBeNull();
+    expect(readMeta().language).toBe('en');
+    expect(document.activeElement).toBe(trigger(root));
   });
 
   it('hides Simple Words for non-English languages', async () => {
     const root = await boot({ language: 'pt', simpleWordsUnlocked: true });
     expect(root.querySelector('.simple-words-picker')).toBeNull();
-    languageButton(root, 'en').click();
+    openPicker(root);
+    languageOption(root, 'en').click();
     expect(root.querySelector('.simple-words-picker')).not.toBeNull();
+  });
+});
+
+describe('title action row layout', () => {
+  it('keeps the action buttons as one non-wrapping row in markup and CSS', async () => {
+    const root = await boot();
+    const row = root.querySelector<HTMLElement>('.title-actions');
+    expect(row).not.toBeNull();
+    const actions = [...row!.children]
+      .filter((child): child is HTMLElement => child.matches('button'))
+      .map((button) => button.dataset.action);
+    expect(actions).toEqual(['new-run', 'help', 'stats', 'open-language-picker']);
+    expect(trigger(root).parentElement).toBe(row);
+
+    const titleActionRules = [...css.matchAll(/\.title-actions\s*\{([^}]*)\}/g)]
+      .map((match) => match[1]);
+    expect(titleActionRules.some((body) => /flex-wrap:\s*nowrap/.test(body))).toBe(true);
+    expect(titleActionRules.some((body) => /flex-direction:\s*row/.test(body))).toBe(true);
+    expect(titleActionRules.some((body) => /flex-direction:\s*column/.test(body))).toBe(false);
+
+    const overActionRules = [...css.matchAll(/\.over-actions\s*\{([^}]*)\}/g)]
+      .map((match) => match[1]);
+    expect(overActionRules.some((body) => /flex-direction:\s*column/.test(body))).toBe(true);
+    expect(css).not.toContain('.language-switch');
+    expect(css).not.toContain('.language-picker');
   });
 });
