@@ -175,7 +175,8 @@ describe('cursed run setup', () => {
     expect(necro.armor).toBe(4);
     expect(necro.gold).toBe(16);
     expect(necro.items.some((item) => item.id === 'necronomicon' && item.equipped)).toBe(true);
-    expect(necro.curses.some((curse) => curse.id === 'sleeper')).toBe(true);
+    expect(necro.curses.some((curse) => curse.id === 'sleeper')).toBe(false);
+    expect(CURSE_BY_ID.get('sleeper')?.noSpawn).toBeFalsy();
 
     const purgamist = game.newRun({ seed: 'preset-purgamist', character: 'purgamist' }).state;
     expect(purgamist.character).toBe('purgamist');
@@ -196,7 +197,8 @@ describe('cursed run setup', () => {
     expect(gourmand.maxArmor).toBe(5);
     expect(gourmand.gold).toBe(6);
     expect(gourmand.items.some((item) => item.id === 'potluck' && item.equipped)).toBe(true);
-    expect(gourmand.curses.some((curse) => curse.id === 'porcupine')).toBe(true);
+    expect(gourmand.curses.some((curse) => curse.id === 'porcupine')).toBe(false);
+    expect(CURSE_BY_ID.get('porcupine')?.noSpawn).toBeFalsy();
 
     const farmer = game.newRun({ seed: 'preset-farmer', character: 'farmer' }).state;
     expect(farmer.character).toBe('farmer');
