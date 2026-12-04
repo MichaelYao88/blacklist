@@ -62,6 +62,12 @@ class Music {
   private boss = false;
   private unlocked = false;
   private lastMilestone = 0;
+  private startIntent = false;
+  private awaitingGesture = false;
+  private playing = false;
+  private playInFlight = false;
+  private gestureCleanup: (() => void) | null = null;
+  private fadeTimer: number | null = null;
 
   constructor() {
     try {
@@ -129,12 +135,34 @@ class Music {
     this.sync();
   }
 
+  /**
+   * Start the saved/current title track as the splash begins. Autoplay may be
+   * blocked; in that case the first gesture retries the same track and element.
+   */
+  startTitle(): void {
+    if (this.muted) return;
+    this.startIntent = true;
+    this.attemptStart(true);
+  }
+
   unlock(): void {
     this.unlocked = true;
+    if (this.muted) {
+      this.stopFade();
+      this.playing = false;
+      this.audio?.pause();
+      return;
+    }
+    if (this.startIntent || this.awaitingGesture) {
+      this.attemptStart(true);
+      return;
+    }
     this.sync();
   }
 
   pause(): void {
+    this.stopFade();
+    this.playing = false;
     this.audio?.pause();
   }
 
@@ -156,6 +184,8 @@ class Music {
   private sync(): void {
     if (typeof window === 'undefined') return;
     if (this.muted || !this.unlocked) {
+      this.stopFade();
+      this.playing = false;
       this.audio?.pause();
       return;
     }
@@ -163,16 +193,147 @@ class Music {
     if (!info) return;
     const audio = this.ensure();
     if (audio.dataset.track !== info.id) {
+      this.stopFade();
+      this.playing = false;
+      audio.pause();
       audio.dataset.track = info.id;
       audio.src = info.src;
       audio.currentTime = 0;
       audio.load();
     }
     if (audio.paused) {
-      void audio.play().catch(() => {
-        // The next gesture will retry.
-      });
+      if (this.fadeTimer === null) audio.volume = this.volume;
+      this.attemptPlay(audio, false);
     }
+  }
+
+  private attemptStart(fade: boolean): void {
+    if (typeof window === 'undefined' || this.muted) return;
+    const info = TRACK_BY_ID.get(this.boss ? 'more-power' : this.selected);
+    if (!info) return;
+    const audio = this.ensure();
+    if (audio.dataset.track !== info.id) {
+      this.stopFade();
+      this.playing = false;
+      audio.pause();
+      audio.dataset.track = info.id;
+      audio.src = info.src;
+      audio.currentTime = 0;
+      audio.load();
+    }
+    this.attemptPlay(audio, fade);
+  }
+
+  private attemptPlay(audio: HTMLAudioElement, fade: boolean): void {
+    if (this.muted || this.playInFlight) return;
+    if (this.playing || !audio.paused) {
+      this.playing = true;
+      this.startIntent = false;
+      this.awaitingGesture = false;
+      this.clearGestureRetry();
+      return;
+    }
+
+    if (fade && this.fadeTimer === null) {
+      this.stopFade();
+      audio.volume = 0;
+    }
+
+    this.playInFlight = true;
+    let result: Promise<void> | void;
+    try {
+      result = audio.play();
+    } catch {
+      this.playInFlight = false;
+      this.playing = false;
+      audio.volume = this.volume;
+      this.handleBlocked();
+      return;
+    }
+
+    if (result && typeof result.then === 'function') {
+      void result.then(() => {
+        this.playInFlight = false;
+        this.playing = true;
+        this.startIntent = false;
+        this.awaitingGesture = false;
+        this.clearGestureRetry();
+        if (fade) this.beginFade(audio);
+        else audio.volume = this.volume;
+      }).catch(() => {
+        this.playInFlight = false;
+        this.playing = false;
+        audio.volume = this.volume;
+        this.stopFade();
+        this.handleBlocked();
+      });
+    } else {
+      this.playInFlight = false;
+      this.playing = true;
+      this.startIntent = false;
+      this.awaitingGesture = false;
+      this.clearGestureRetry();
+      if (fade) this.beginFade(audio);
+      else audio.volume = this.volume;
+    }
+  }
+
+  private handleBlocked(): void {
+    if (this.muted || typeof window === 'undefined') return;
+    this.awaitingGesture = true;
+    this.installGestureRetry();
+  }
+
+  private installGestureRetry(): void {
+    if (this.gestureCleanup || typeof window === 'undefined') return;
+    const retry = (): void => {
+      this.clearGestureRetry();
+      this.unlock();
+    };
+    window.addEventListener('pointerdown', retry, true);
+    window.addEventListener('touchstart', retry, true);
+    window.addEventListener('keydown', retry, true);
+    this.gestureCleanup = () => {
+      window.removeEventListener('pointerdown', retry, true);
+      window.removeEventListener('touchstart', retry, true);
+      window.removeEventListener('keydown', retry, true);
+    };
+  }
+
+  private clearGestureRetry(): void {
+    this.gestureCleanup?.();
+    this.gestureCleanup = null;
+  }
+
+  private beginFade(audio: HTMLAudioElement): void {
+    if (this.fadeTimer !== null) return;
+    const target = this.volume;
+    audio.volume = 0;
+    const startedAt = Date.now();
+    const duration = 1000;
+    this.fadeTimer = window.setInterval(() => {
+      if (this.muted) {
+        this.stopFade();
+        this.playing = false;
+        audio.pause();
+        return;
+      }
+      if (audio.paused) {
+        this.stopFade();
+        this.playing = false;
+        audio.volume = target;
+        return;
+      }
+      const t = Math.min(1, (Date.now() - startedAt) / duration);
+      audio.volume = target * t;
+      if (t >= 1) this.stopFade();
+    }, 50);
+  }
+
+  private stopFade(): void {
+    if (this.fadeTimer === null) return;
+    window.clearInterval(this.fadeTimer);
+    this.fadeTimer = null;
   }
 
   private ensure(): HTMLAudioElement {
