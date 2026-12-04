@@ -3626,7 +3626,6 @@ button {
 }
 
 .character-sprite.tracer {
-  aspect-ratio: 2;
   background-size: 700% 100%;
   animation: sprite-walk 1000ms steps(6) infinite;
 }
