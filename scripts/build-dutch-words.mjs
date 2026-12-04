@@ -154,6 +154,17 @@ const softBlocked = `
   vinyl virus volt washi whisky wings yoga zones
 `.trim().split(/\s+/);
 
+// Common Dutch words that also appear as capitalised names, places, brands or
+// loanwords in the blocklists above. These should stay valid and be eligible
+// as answers; the game is a Dutch word game first.
+const allowCommon = `
+  blank bende bingo brand brits cobra coupe deens duits films frans
+  griek ierse jager joods karma klein koers lager later maart madam mamma
+  model polen prins radio schot teams video vogel wapen wilde witte zwart
+`.trim().split(/\s+/);
+
+const allowed = new Set(allowCommon.map(normalize).filter(isFive));
+
 function countByLetter(words) {
   const frequency = Object.create(null);
   let total = 0;
@@ -200,11 +211,11 @@ async function main() {
   );
   const validBlocked = new Set([
     ...unapprovedOnly,
-    ...hardBlocked.map(normalize).filter(isFive),
+    ...hardBlocked.map(normalize).filter(isFive).filter((word) => !allowed.has(word)),
   ]);
   const answerBlocked = new Set([
     ...validBlocked,
-    ...softBlocked.map(normalize).filter(isFive),
+    ...softBlocked.map(normalize).filter(isFive).filter((word) => !allowed.has(word)),
   ]);
 
   const valid = new Set();

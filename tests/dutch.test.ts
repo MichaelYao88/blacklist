@@ -20,13 +20,18 @@ describe('Dutch beta word pack', () => {
   it('uses a broader accepted-guess list than the answer list', () => {
     expect(CONTENT_NL.valid.size).toBeGreaterThan(CONTENT_NL.answers.length);
     expect(CONTENT_NL.valid.size).toBeGreaterThanOrEqual(5800);
-    expect(CONTENT_NL.valid.size).toBeLessThanOrEqual(5900);
+    expect(CONTENT_NL.valid.size).toBeLessThanOrEqual(5950);
     for (const word of CONTENT_NL.valid) {
       expect(word, word).toMatch(/^[a-z]{5}$/);
     }
     // Common approved words are not erased by a capitalised name collision.
-    expect(CONTENT_NL.valid.has('bloem')).toBe(true);
-    expect(CONTENT_NL.answers).toContain('bloem');
+    for (const word of [
+      'bloem', 'klein', 'zwart', 'witte', 'wilde', 'wapen', 'brand', 'prins',
+      'bende', 'vogel', 'koers', 'lager', 'mamma', 'maart', 'jager', 'later',
+    ]) {
+      expect(CONTENT_NL.valid.has(word), word).toBe(true);
+      expect(CONTENT_NL.answers, word).toContain(word);
+    }
     // Names/toponyms from the unapproved list are screened out.
     expect(CONTENT_NL.valid.has('aaron')).toBe(false);
     expect(CONTENT_NL.valid.has('adolf')).toBe(false);
