@@ -2716,6 +2716,7 @@ export function createCore(content: Content): Core {
       round.damageTaken = 0;
       round.frozenUntilGuess = false;
       round.answer = chooseAnswer(rt, boss);
+      round.journal = buildJournal(state, round.answer);
       // Second Wind's extra word starts with one free guess. Each boss puzzle
       // also resets to the normal free-guess allowance for its word.
       if (round.boss) {
