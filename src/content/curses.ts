@@ -237,6 +237,33 @@ export const CURSES: CurseDef[] = [
     maxStacks: 1,
   }),
 
+  defineCurse({
+    id: 'bilingualism',
+    name: 'Bilingualism',
+    description: 'Answers may come from any supported language.',
+    rules: [
+      'While this curse is active, round answers may be English, Spanish or Portuguese. Guesses from any of those dictionaries are accepted.',
+    ],
+    text: {
+      es: {
+        name: 'Bilingüismo',
+        description: 'Las respuestas pueden venir de cualquier idioma compatible.',
+        rules: [
+          'Mientras esta maldición esté activa, las respuestas pueden ser en inglés, español o portugués. Se aceptan palabras de cualquiera de esos diccionarios.',
+        ],
+      },
+      pt: {
+        name: 'Bilinguismo',
+        description: 'As respostas podem vir de qualquer idioma compatível.',
+        rules: [
+          'Enquanto esta maldição estiver ativa, as respostas podem ser em inglês, espanhol ou português. Palavras de qualquer um desses dicionários são aceitas.',
+        ],
+      },
+    },
+    art: 'editor',
+    tags: ['rule'],
+    maxStacks: 1,
+  }),
   // ── shop / body / economy ───────────────────────────────────────────────
   defineCurse({
     id: 'sparse-shelves',

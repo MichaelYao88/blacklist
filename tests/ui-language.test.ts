@@ -18,27 +18,36 @@ async function boot(meta: Record<string, unknown> = {}): Promise<HTMLElement> {
   return document.getElementById('app') as HTMLElement;
 }
 
+function languageButton(root: HTMLElement, language: string): HTMLElement {
+  const button = root.querySelector<HTMLElement>(
+    `[data-action="language"][data-language="${language}"]`,
+  );
+  if (!button) throw new Error(`missing ${language} language button`);
+  return button;
+}
+
 describe('language selection', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
 
-  it('shows a language button in the title action row', async () => {
+  it('shows a three-way language switch in the title action row', async () => {
     const root = await boot();
-    const button = root.querySelector<HTMLElement>('[data-action="language-toggle"]');
-    expect(button).not.toBeNull();
-    expect(button?.textContent).toContain('LANGUAGE');
-    expect(button?.textContent).toContain('ENGLISH');
+    const switchRoot = root.querySelector<HTMLElement>('.language-switch');
+    expect(switchRoot).not.toBeNull();
+    expect(languageButton(root, 'en').textContent).toContain('ENGLISH');
+    expect(languageButton(root, 'es').textContent).toContain('ESPAÑOL · BETA');
+    expect(languageButton(root, 'pt').textContent).toContain('PORTUGUÊS · BETA');
+    expect(languageButton(root, 'en').getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('starts Spanish runs after selecting the beta language', async () => {
+  it('starts Spanish runs after selecting the Spanish beta language', async () => {
     const root = await boot();
-    root.querySelector<HTMLElement>('[data-action="language-toggle"]')!.click();
+    languageButton(root, 'es').click();
     expect(readMeta().language).toBe('es');
     expect(root.textContent).toContain('Spanish beta selected');
-    expect(root.querySelector('[data-action="language-toggle"]')?.textContent)
-      .toContain('ESPAÑOL · BETA');
+    expect(languageButton(root, 'es').getAttribute('aria-pressed')).toBe('true');
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
     const raw = localStorage.getItem('blacklist.run.v1');
@@ -47,9 +56,37 @@ describe('language selection', () => {
     expect(state.language).toBe('es');
   });
 
+  it('starts Portuguese runs after selecting the Portuguese beta language', async () => {
+    const root = await boot();
+    languageButton(root, 'pt').click();
+    expect(readMeta().language).toBe('pt');
+    expect(root.textContent).toContain('Portuguese beta selected');
+    expect(languageButton(root, 'pt').getAttribute('aria-pressed')).toBe('true');
+
+    root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
+    const raw = localStorage.getItem('blacklist.run.v1');
+    expect(raw).toBeTruthy();
+    const state = JSON.parse(raw!) as { language?: string };
+    expect(state.language).toBe('pt');
+  });
+
   it('remembers English when switching back', async () => {
     const root = await boot({ language: 'es' });
-    root.querySelector<HTMLElement>('[data-action="language-toggle"]')!.click();
+    languageButton(root, 'en').click();
     expect(readMeta().language).toBe('en');
+    expect(languageButton(root, 'en').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('keeps a saved Portuguese language selected on boot', async () => {
+    const root = await boot({ language: 'pt' });
+    expect(languageButton(root, 'pt').getAttribute('aria-pressed')).toBe('true');
+    expect(root.textContent).toContain('PORTUGUÊS · BETA');
+  });
+
+  it('hides Simple Words for non-English languages', async () => {
+    const root = await boot({ language: 'pt', simpleWordsUnlocked: true });
+    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    languageButton(root, 'en').click();
+    expect(root.querySelector('.simple-words-picker')).not.toBeNull();
   });
 });

@@ -49,6 +49,14 @@ Spanish beta data:
 - Spanish given names and surnames from olea/lemarios (public domain):
   https://github.com/olea/lemarios
 
+Portuguese beta data:
+- Lexicon, conjugations and ICF frequency ranking from fserb/pt-br,
+  Copyright 2021 Fernando Serboncini, MIT:
+  https://github.com/fserb/pt-br
+  License: https://github.com/fserb/pt-br/blob/master/LICENSE
+- The Portuguese profanity/negative screening uses the repository's
+  listas/negativas file.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 

@@ -1,4 +1,4 @@
-import { game, gameEs, CoreHost, MAX_SPELLS } from '../game';
+import { game, gameEs, gamePt, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -21,6 +21,7 @@ import {
   CHARACTER_BY_ID,
   CONTENT,
   CONTENT_ES,
+  CONTENT_PT,
   CURSE_BY_ID,
   FOOD_BY_ID,
   HAPPENING_BY_ID,
@@ -40,6 +41,7 @@ import {
   trackRunStarted,
 } from './analytics';
 import { escapeHtml, formatTime, parrotLine, parrotStupidLine, reasonText, roman } from './format';
+import { localizedCurse } from '../core/types';
 import { ARMOR_TIP, PURGED_TIP, glossaryText } from './glossary';
 import { normalizeLetters, summarizeWordList, wordListSentence } from '../core/wordcount';
 import { groupProcChanges, type ProcFlyGroup } from './procRewards';
@@ -502,8 +504,24 @@ const store = new LocalStore();
 const hosts: Record<LanguageCode, CoreHost> = {
   en: new CoreHost({ core: game, store }),
   es: new CoreHost({ core: gameEs, store }),
+  pt: new CoreHost({ core: gamePt, store }),
 };
 let host = hosts[readSavedLanguage() ?? readMeta().language];
+
+const LANGUAGE_LABELS: Record<LanguageCode, string> = {
+  en: 'ENGLISH',
+  es: 'ESPAÑOL · BETA',
+  pt: 'PORTUGUÊS · BETA',
+};
+
+function activeLanguage(): LanguageCode {
+  return host.current?.language ?? readMeta().language;
+}
+
+function curseName(id: string, language: LanguageCode = activeLanguage()): string {
+  const def = CURSE_BY_ID.get(id);
+  return def ? localizedCurse(def, language).name : id;
+}
 
 type Screen = 'title' | 'run' | 'help' | 'stats';
 interface Notice {
@@ -919,7 +937,7 @@ function logGameEvent(event: GameEvent): void {
       logChronicle('curse', `Curse: ${event.name}${event.stacks > 1 ? ` x${event.stacks}` : ''}`);
       break;
     case 'curseRemoved':
-      logChronicle('good', `Curse removed: ${CURSE_BY_ID.get(event.curse)?.name ?? event.curse}`);
+      logChronicle('good', `Curse removed: ${curseName(event.curse, host.current?.language ?? 'en')}`);
       break;
     case 'roundStarted':
       logChronicle('info', `Round ${event.roundNumber} started${event.boss ? ` · ${BOSS_BY_ID.get(event.boss)?.name ?? event.boss}` : ''}`);
@@ -1415,7 +1433,9 @@ function selectLanguage(next: LanguageCode): void {
   notify(
     next === 'es'
       ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
-      : 'English selected.',
+      : next === 'pt'
+        ? 'Portuguese beta selected. Portuguese words use plain a-z; accents are folded. Other text stays English.'
+        : 'English selected.',
     'info',
   );
   render();
@@ -1451,7 +1471,7 @@ function startNewRun(preferredCharacter?: string): void {
   const simpleWordsSecret = firstRun
     && !simpleWords
     && !SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character);
-  const runSimpleWords = metaBeforeStart.language === 'es'
+  const runSimpleWords = metaBeforeStart.language !== 'en'
     ? false
     : simpleWords || simpleWordsSecret;
   if (runSimpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character)) {
@@ -1775,13 +1795,17 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'language': {
-      const next: LanguageCode = target.dataset.language === 'es' ? 'es' : 'en';
+      const raw = target.dataset.language;
+      const next: LanguageCode = raw === 'es' ? 'es' : raw === 'pt' ? 'pt' : 'en';
       selectLanguage(next);
       break;
     }
-    case 'language-toggle':
-      selectLanguage(readMeta().language === 'es' ? 'en' : 'es');
+    case 'language-toggle': {
+      const order: LanguageCode[] = ['en', 'es', 'pt'];
+      const index = order.indexOf(readMeta().language);
+      selectLanguage(order[(index + 1) % order.length]);
       break;
+    }
     case 'simple-words-yes':
       setSimpleWords(true);
       simpleWords = true;
@@ -2621,7 +2645,7 @@ function renderCharacterUnlock(): string {
     return '';
   }
   const items = def.items.map((id) => ITEM_BY_ID.get(id)?.name ?? id);
-  const curses = def.curses.map((id) => CURSE_BY_ID.get(id)?.name ?? id);
+  const curses = def.curses.map((id) => curseName(id, readMeta().language));
   const kit = [
     ...items,
     ...curses,
@@ -2772,7 +2796,7 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
         const items = character.items
           .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
         const curses = character.curses
-          .map((id) => CURSE_BY_ID.get(id)?.name ?? id);
+          .map((id) => curseName(id, meta.language));
         const foods = (character.startingFoods ?? [])
           .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
         const kit = [...items, ...curses, ...foods].join(', ');
@@ -2912,7 +2936,7 @@ function renderTitle(): string {
       </div>`
     : '';
   const characterPicker = renderCharacterPicker(meta);
-  const simpleWordsPicker = meta.simpleWordsUnlocked && meta.language !== 'es'
+  const simpleWordsPicker = meta.simpleWordsUnlocked && meta.language === 'en'
     ? `
     <div class="simple-words-picker ${simpleWords ? 'active' : ''}">
       <div class="ascension-head">
@@ -2932,7 +2956,7 @@ function renderTitle(): string {
         ${simpleWordsPicker}
       </div>`
     : '';
-  const simpleWordsBlocked = meta.language !== 'es'
+  const simpleWordsBlocked = meta.language === 'en'
     && simpleWords
     && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
     ? '<p class="simple-words-blocked">Simple Words cannot be used with this character. Turn it off to start.</p>'
@@ -2958,7 +2982,15 @@ function renderTitle(): string {
         ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
         <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
         ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
-        <button class="btn ghost big language-button" data-action="language-toggle" title="Spanish is in beta. Answers use only a-z; accents and ñ are folded. Other text stays English.">LANGUAGE: ${meta.language === 'es' ? 'ESPAÑOL · BETA' : 'ENGLISH'}</button>
+        <div class="language-switch" role="group" aria-label="Language">
+          ${(['en', 'es', 'pt'] as const).map((language) => `
+            <button class="btn ghost big language-button${meta.language === language ? ' active' : ''}" data-action="language" data-language="${language}" aria-pressed="${meta.language === language}" title="${language === 'pt'
+              ? 'Portuguese is in beta. Answers use only a-z; accents are folded. Other text stays English.'
+              : language === 'es'
+                ? 'Spanish is in beta. Answers use only a-z; accents and ñ are folded. Other text stays English.'
+                : 'English answers use plain a-z.'}">${LANGUAGE_LABELS[language]}</button>
+          `).join('')}
+        </div>
       </div>
       ${titleOptions}
       ${simpleWordsBlocked}
@@ -3122,7 +3154,7 @@ function renderStats(): string {
       <section class="stats-panel">
         <p class="panel-kicker">FAVORITE CURSES</p>
         ${curses.length
-          ? `<ol class="favorite-list">${curses.map(([id, count]) => `<li><span>${escapeHtml(CURSE_BY_ID.get(id)?.name ?? id)}</span><b>${count}</b></li>`).join('')}</ol>`
+          ? `<ol class="favorite-list">${curses.map(([id, count]) => `<li><span>${escapeHtml(curseName(id, readMeta().language))}</span><b>${count}</b></li>`).join('')}</ol>`
           : `<p class="empty-note">No curses survived a run yet.</p>`}
       </section>
     </div>
@@ -3937,10 +3969,9 @@ function renderSidePanel(view: RunView): string {
   const compactFloorplan = hasList || view.blacklist.length > 0 || view.curses.length > 4;
 
   const curseChips = view.curses.map((curse) => {
-    const def = CURSE_BY_ID.get(curse.id);
     const detail = curse.rules.length > 0
       ? curse.rules.join('\n')
-      : def?.description ?? '';
+      : curse.description;
     const tip = `${curse.name}${curse.stacks > 1 ? ` ×${curse.stacks}` : ''}\n${detail}`;
     return `<div class="curse-chip" tabindex="0" data-tip="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}"><b>${escapeHtml(curse.name)}</b>${curse.stacks > 1 ? `<em>×${curse.stacks}</em>` : ''}<span>${escapeHtml(curse.tags.join(' · '))}</span></div>`;
   }).join('');
@@ -4367,6 +4398,7 @@ function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
   const bossTotal = phase.total ?? 3;
   const bossStep = bossTotal - (phase.remaining ?? 1) + 1;
   const selectedId = pendingChoice?.kind === 'curse' ? pendingChoice.id : undefined;
+  const language = activeLanguage();
   return `
   <div class="phase-card curse-draft">
     <p class="panel-kicker">${phase.boss
@@ -4381,13 +4413,14 @@ function renderCurse(phase: Extract<PhaseView, { kind: 'curse' }>): string {
         const def = CURSE_BY_ID.get(id);
         if (!def) return '';
         const selected = selectedId === def.id;
+        const text = localizedCurse(def, language);
         return `
-        <button class="curse-card ${selected ? 'selected' : ''}" data-action="select-curse" data-id="${escapeHtml(def.id)}" data-tutorial="curse-card" aria-pressed="${selected}" data-tip="${escapeHtml(`${def.name}\n${def.rules.join('\n')}`)}" style="--enemy:${bossColor(def.art)}">
+        <button class="curse-card ${selected ? 'selected' : ''}" data-action="select-curse" data-id="${escapeHtml(def.id)}" data-tutorial="curse-card" aria-pressed="${selected}" data-tip="${escapeHtml(`${text.name}\n${text.rules.join('\n')}`)}" style="--enemy:${bossColor(def.art)}">
           <div class="curse-card-art" aria-hidden="true">${enemyArt(def.art)}</div>
           <span class="tag">${def.tags.join(' · ').toUpperCase()}</span>
-          <b>${escapeHtml(def.name)}</b>
-          <p>${escapeHtml(def.description)}</p>
-          <ul>${def.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
+          <b>${escapeHtml(text.name)}</b>
+          <p>${escapeHtml(text.description)}</p>
+          <ul>${text.rules.map((rule) => `<li>${escapeHtml(rule)}</li>`).join('')}</ul>
           <span class="curse-take">${selected ? 'SELECTED' : 'SELECT'}</span>
         </button>`;
       }).join('')}
@@ -4519,21 +4552,23 @@ function happeningPreviews(
 ): string {
   if (phase.happening === 'hollow-pocket' && optionId === 'gamble') {
     const curse = phase.previewCurse ? CURSE_BY_ID.get(phase.previewCurse) : undefined;
-    const curseTip = curse ? `${curse.name}\n${curse.rules.join('\n')}` : 'One random eligible curse.';
+    const curseTextValue = curse ? localizedCurse(curse, activeLanguage()) : undefined;
+    const curseTip = curseTextValue ? `${curseTextValue.name}\n${curseTextValue.rules.join('\n')}` : 'One random eligible curse.';
     return `<div class="preview-row">
       <span class="preview-chip curse" tabindex="0" data-tip="${escapeHtml(curseTip)}">
         <span class="preview-icon" aria-hidden="true">?</span>
-        50% - ${escapeHtml(curse?.name ?? 'Random curse')}
+        50% - ${escapeHtml(curseTextValue?.name ?? 'Random curse')}
       </span>
     </div>`;
   }
   if (phase.happening === 'forbidden-feast' && optionId === 'eat') {
     const food = phase.previewFood ? FOOD_BY_ID.get(phase.previewFood) : undefined;
     const curse = phase.previewCurse ? CURSE_BY_ID.get(phase.previewCurse) : undefined;
+    const curseTextValue = curse ? localizedCurse(curse, activeLanguage()) : undefined;
     const foodTip = food
       ? `${food.name}\n${foodDescription(food.description)}`
       : 'One random rare food.';
-    const curseTip = curse ? `${curse.name}\n${curse.rules.join('\n')}` : 'One random eligible curse.';
+    const curseTip = curseTextValue ? `${curseTextValue.name}\n${curseTextValue.rules.join('\n')}` : 'One random eligible curse.';
     return `<div class="preview-row">
       <span class="preview-chip" tabindex="0" data-tip="${escapeHtml(foodTip)}">
         <span class="preview-icon" aria-hidden="true">${food ? foodIcon(food.id) : '??'}</span>
@@ -4541,15 +4576,16 @@ function happeningPreviews(
       </span>
       <span class="preview-chip curse" tabindex="0" data-tip="${escapeHtml(curseTip)}">
         <span class="preview-icon" aria-hidden="true">?</span>
-        50% - ${escapeHtml(curse?.name ?? 'Random curse')}
+        50% - ${escapeHtml(curseTextValue?.name ?? 'Random curse')}
       </span>
     </div>`;
   }
   if (phase.happening !== 'the-bargain' || optionId !== 'draw') return '';
   const item = phase.previewItem ? ITEM_BY_ID.get(phase.previewItem) : undefined;
   const curse = phase.previewCurse ? CURSE_BY_ID.get(phase.previewCurse) : undefined;
+  const curseTextValue = curse ? localizedCurse(curse, activeLanguage()) : undefined;
   const itemTip = item ? `${item.name}\n${item.description}` : 'One random available item.';
-  const curseTip = curse ? `${curse.name}\n${curse.rules.join('\n')}` : 'One random eligible curse.';
+  const curseTip = curseTextValue ? `${curseTextValue.name}\n${curseTextValue.rules.join('\n')}` : 'One random eligible curse.';
   return `<div class="preview-row">
     <span class="preview-chip" tabindex="0" data-tip="${escapeHtml(itemTip)}">
       <span class="preview-icon" aria-hidden="true">${item ? itemIcon(item.id) : '🎁'}</span>
@@ -4557,7 +4593,7 @@ function happeningPreviews(
     </span>
     <span class="preview-chip curse" tabindex="0" data-tip="${escapeHtml(curseTip)}">
       <span class="preview-icon" aria-hidden="true">✦</span>
-      40% · ${escapeHtml(curse?.name ?? 'Random curse')}
+      40% · ${escapeHtml(curseTextValue?.name ?? 'Random curse')}
     </span>
   </div>`;
 }
@@ -5123,7 +5159,11 @@ function renderJournalModal(view: RunView): string {
 function renderListModal(view: RunView): string {
   if (!listModalOpen) return '';
   const excluded = listExcluded();
-  const answers = view.language === 'es' ? CONTENT_ES.answers : CONTENT.answers;
+  const answers = view.language === 'es'
+    ? CONTENT_ES.answers
+    : view.language === 'pt'
+      ? CONTENT_PT.answers
+      : CONTENT.answers;
   const summary = summarizeWordList(answers, excluded);
   const sentence = wordListSentence(summary.count, summary.excluded);
   const samples = summary.samples.map((word) => word.toUpperCase()).join(', ');

@@ -168,7 +168,7 @@ export function readSavedLanguage(): LanguageCode | null {
     const raw = localStorage.getItem(RUN_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as { language?: string };
-    return parsed.language === 'es' ? 'es' : 'en';
+    return parsed.language === 'es' ? 'es' : parsed.language === 'pt' ? 'pt' : 'en';
   } catch {
     return null;
   }
@@ -198,7 +198,7 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
-      language: parsed.language === 'es' ? 'es' : 'en',
+      language: parsed.language === 'es' ? 'es' : parsed.language === 'pt' ? 'pt' : 'en',
       simpleWordsUnlocked,
       simpleWordsAskedRun,
       nextRunGold: Math.max(0, Number(parsed.nextRunGold) || 0),
@@ -366,7 +366,7 @@ export function setSimpleWords(enabled: boolean): void {
 /** Remember the word language used for new runs. */
 export function setLanguage(language: LanguageCode): void {
   const meta = readMeta();
-  meta.language = language === 'es' ? 'es' : 'en';
+  meta.language = language === 'es' ? 'es' : language === 'pt' ? 'pt' : 'en';
   writeMeta(meta);
 }
 

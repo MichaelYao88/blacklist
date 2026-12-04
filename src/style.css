@@ -2448,6 +2448,28 @@ button {
   margin-top: 30px;
 }
 
+.language-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.language-switch .language-button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 0.78rem;
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.language-switch .language-button.active {
+  border-color: var(--gold, #d6b45a);
+  color: var(--gold, #d6b45a);
+}
+
 .title-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

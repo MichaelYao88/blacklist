@@ -19,7 +19,7 @@ export type CurseId = string;
 export type HappeningId = string;
 export type InstanceId = string;
 export type CharacterId = string;
-export type LanguageCode = 'en' | 'es';
+export type LanguageCode = 'en' | 'es' | 'pt';
 
 /** Maximum spells a runner can hold at once. */
 export const MAX_SPELLS = 6;
@@ -247,11 +247,19 @@ export type VisionEffect =
   | { kind: 'hideLetters'; letters: string }
   | { kind: 'ambiguousLetters'; letters: string };
 
+export interface CurseText {
+  name: string;
+  description: string;
+  rules: string[];
+}
+
 export interface CurseDef {
   id: CurseId;
   name: string;
   description: string;
   rules: string[];
+  /** Localized display text. Falls back to the English fields above. */
+  text?: Partial<Record<LanguageCode, CurseText>>;
   art: string;
   tags: CurseTag[];
   maxStacks: number;
@@ -725,6 +733,15 @@ export interface Content {
   nonnative: readonly string[];
   /** Answer-only exclusions used by Simple Words mode. Guesses still accept them. */
   simpleExcluded: ReadonlySet<string>;
+  /**
+   * Answers from every supported language while Bilingualism is active. The
+   * Portuguese portion is restricted to the top 1,000 most common PT answers.
+   */
+  bilingualAnswers: readonly string[];
+  /** Accepted guesses from every supported language's valid dictionary. */
+  bilingualValid: ReadonlySet<string>;
+  /** The top 1,000 most common Portuguese answers, used by Bilingualism. */
+  portugueseCommonAnswers: readonly string[];
   friendWords: readonly string[];
   /** Curated one-, two- or three-word catchphrases the Phone a Friend guy can deliver. */
   friendPhrases: readonly (readonly string[])[];
@@ -969,7 +986,7 @@ export interface RunView {
   simpleWords: boolean;
   simpleWordsSecret?: boolean;
   journal: JournalRowView[];
-  curses: Array<{ id: CurseId; name: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
+  curses: Array<{ id: CurseId; name: string; description: string; stacks: number; rules: string[]; tags: CurseTag[] }>;
   pendingCurseRemoval: number;
   hp: number;
   maxHp: number;
@@ -1142,6 +1159,15 @@ export const defineItem = (d: ItemDef): ItemDef => d;
 export const defineSpell = (d: SpellDef): SpellDef => d;
 export const defineBoss = (d: BossDef): BossDef => d;
 export const defineCurse = (d: CurseDef): CurseDef => d;
+
+/** Return a curse's display text for a language, falling back to English. */
+export function localizedCurse(def: CurseDef, language: LanguageCode = 'en'): CurseText {
+  return def.text?.[language] ?? {
+    name: def.name,
+    description: def.description,
+    rules: def.rules,
+  };
+}
 export const defineFood = (d: FoodDef): FoodDef => d;
 export const defineHappening = (d: HappeningDef): HappeningDef => d;
 export const defineCharacter = (d: CharacterDef): CharacterDef => d;
