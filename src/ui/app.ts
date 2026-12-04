@@ -508,11 +508,27 @@ const hosts: Record<LanguageCode, CoreHost> = {
 };
 let host = hosts[readSavedLanguage() ?? readMeta().language];
 
-const LANGUAGE_LABELS: Record<LanguageCode, string> = {
-  en: 'ENGLISH',
-  es: 'ESPAÑOL · BETA',
-  pt: 'PORTUGUÊS · BETA',
+const LANGUAGE_OPTION_LABELS: Record<LanguageCode, string> = {
+  en: 'English',
+  es: 'Español (beta)',
+  pt: 'Português (beta)',
 };
+
+const LANGUAGE_SHORT_LABELS: Record<LanguageCode, string> = {
+  en: 'EN',
+  es: 'ES · BETA',
+  pt: 'PT · BETA',
+};
+
+function languageDescription(language: LanguageCode): string {
+  if (language === 'pt') {
+    return 'Portuguese is in beta. Answers use only a-z; accents are folded. Other text stays English.';
+  }
+  if (language === 'es') {
+    return 'Spanish is in beta. Answers use only a-z; accents and ñ are folded. Other text stays English.';
+  }
+  return 'English answers use plain a-z.';
+}
 
 function activeLanguage(): LanguageCode {
   return host.current?.language ?? readMeta().language;
@@ -533,6 +549,7 @@ let titleSplashDone = false;
 let titleFadeStarted = false;
 let titleFadeTimer: number | null = null;
 let titleSkipCleanup: (() => void) | null = null;
+let languagePickerOpen = false;
 const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
@@ -1427,7 +1444,36 @@ function resetChoiceState(): void {
   clearArmedAction();
 }
 
+function focusLanguageDialog(): void {
+  const dialog = app!.querySelector<HTMLElement>('[data-language-dialog]');
+  if (!dialog) return;
+  const target = dialog.querySelector<HTMLElement>('.language-option[aria-checked="true"]')
+    ?? dialog.querySelector<HTMLElement>('.language-option')
+    ?? dialog.querySelector<HTMLElement>('[data-action="close-language-picker"]');
+  target?.focus();
+}
+
+function focusLanguageTrigger(): void {
+  app?.querySelector<HTMLElement>('[data-action="open-language-picker"]')?.focus();
+}
+
+function openLanguagePicker(): void {
+  if (languagePickerOpen) return;
+  languagePickerOpen = true;
+  render();
+  focusLanguageDialog();
+}
+
+function closeLanguagePicker(): void {
+  if (!languagePickerOpen) return;
+  languagePickerOpen = false;
+  render();
+  focusLanguageTrigger();
+}
+
 function selectLanguage(next: LanguageCode): void {
+  const wasOpen = languagePickerOpen;
+  languagePickerOpen = false;
   setLanguage(next);
   if (!host.current || host.current.language === next) host = hosts[next];
   notify(
@@ -1439,6 +1485,7 @@ function selectLanguage(next: LanguageCode): void {
     'info',
   );
   render();
+  if (wasOpen) focusLanguageTrigger();
 }
 
 function dispatchCommand(command: Command): GameEvent[] {
@@ -1794,16 +1841,16 @@ app.addEventListener('click', (event) => {
       simpleWords = readMeta().simpleWords;
       render();
       break;
+    case 'open-language-picker':
+      openLanguagePicker();
+      break;
+    case 'close-language-picker':
+      closeLanguagePicker();
+      break;
     case 'language': {
       const raw = target.dataset.language;
       const next: LanguageCode = raw === 'es' ? 'es' : raw === 'pt' ? 'pt' : 'en';
       selectLanguage(next);
-      break;
-    }
-    case 'language-toggle': {
-      const order: LanguageCode[] = ['en', 'es', 'pt'];
-      const index = order.indexOf(readMeta().language);
-      selectLanguage(order[(index + 1) % order.length]);
       break;
     }
     case 'simple-words-yes':
@@ -2242,6 +2289,33 @@ window.addEventListener('keydown', (event) => {
   ) {
     event.preventDefault();
     submitGuess();
+  }
+});
+
+window.addEventListener('keydown', (event) => {
+  if (!languagePickerOpen) return;
+  if (event.key === 'Escape' || event.code === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    closeLanguagePicker();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const dialog = app!.querySelector<HTMLElement>('[data-language-dialog]');
+  if (!dialog) return;
+  const focusable = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled])')];
+  if (focusable.length === 0) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+  if (event.shiftKey) {
+    if (active === first || !dialog.contains(active)) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (active === last || !dialog.contains(active)) {
+    event.preventDefault();
+    first.focus();
   }
 });
 
@@ -2913,6 +2987,29 @@ function beginTitleSplash(): void {
   startIntroSplash({ onFlashEnd: beginTitleFade });
 }
 
+function renderLanguageDialog(language: LanguageCode): string {
+  if (!languagePickerOpen) return '';
+  return `
+  <div class="language-dialog" data-language-dialog>
+    <div class="language-dialog-backdrop" data-action="close-language-picker"></div>
+    <section class="language-dialog-card" role="dialog" aria-modal="true" aria-labelledby="language-dialog-title" aria-describedby="language-dialog-desc">
+      <button class="btn tiny ghost language-dialog-close" data-action="close-language-picker" aria-label="Close language selector">✕</button>
+      <p class="kicker" id="language-dialog-title">LANGUAGE</p>
+      <p class="language-dialog-desc" id="language-dialog-desc">Spanish and Portuguese are in beta. Answers use plain a-z; other text stays English.</p>
+      <div class="language-options" role="radiogroup" aria-labelledby="language-dialog-title">
+        ${(['en', 'es', 'pt'] as const).map((code) => {
+          const active = language === code;
+          return `
+            <button class="btn language-option${active ? ' selected' : ''}" data-action="language" data-language="${code}" role="radio" aria-checked="${active}">
+              <span class="language-option-name">${LANGUAGE_OPTION_LABELS[code]}</span>
+              ${active ? '<span class="language-option-check" aria-hidden="true">✓</span>' : ''}
+            </button>`;
+        }).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
 function renderTitle(): string {
   const meta = readMeta();
   const saved = hasSave();
@@ -2982,15 +3079,10 @@ function renderTitle(): string {
         ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
         <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
         ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
-        <div class="language-switch" role="group" aria-label="Language">
-          ${(['en', 'es', 'pt'] as const).map((language) => `
-            <button class="btn ghost big language-button${meta.language === language ? ' active' : ''}" data-action="language" data-language="${language}" aria-pressed="${meta.language === language}" title="${language === 'pt'
-              ? 'Portuguese is in beta. Answers use only a-z; accents are folded. Other text stays English.'
-              : language === 'es'
-                ? 'Spanish is in beta. Answers use only a-z; accents and ñ are folded. Other text stays English.'
-                : 'English answers use plain a-z.'}">${LANGUAGE_LABELS[language]}</button>
-          `).join('')}
-        </div>
+        <button class="btn ghost big language-trigger" data-action="open-language-picker" aria-haspopup="dialog" aria-expanded="${languagePickerOpen}" aria-label="Language: ${LANGUAGE_OPTION_LABELS[meta.language]}" title="Language: ${languageDescription(meta.language)}">
+          <span class="language-trigger-word" aria-hidden="true">LANG</span>
+          <span class="language-trigger-code">${LANGUAGE_SHORT_LABELS[meta.language]}</span>
+        </button>
       </div>
       ${titleOptions}
       ${simpleWordsBlocked}
@@ -2998,6 +3090,7 @@ function renderTitle(): string {
     </div>
     <p class="title-foot">BLACKLIST · v0.1 · a pure-core word roguelike</p>
   </div>
+  ${renderLanguageDialog(meta.language)}
   ${renderCharacterTip()}`;
 }
 

@@ -2442,32 +2442,115 @@ button {
 
 .title-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 9px;
+  gap: 8px;
+  width: 100%;
   margin-top: 30px;
 }
 
-.language-switch {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.language-switch .language-button {
-  flex: 1 1 0;
+.title-actions .btn {
+  flex: 0 1 auto;
   min-width: 0;
+  padding: 12px 16px;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
   white-space: nowrap;
-  font-size: 0.78rem;
-  padding-left: 10px;
-  padding-right: 10px;
 }
 
-.language-switch .language-button.active {
+.language-trigger {
+  flex: 0 0 auto;
+  gap: 5px;
+}
+
+.language-trigger-word {
+  color: var(--faint);
+  font-size: 0.85em;
+  letter-spacing: 0.08em;
+}
+
+.language-trigger-code {
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+.language-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.language-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 4, 8, 0.72);
+  backdrop-filter: blur(8px);
+  animation: fade-in 160ms ease both;
+}
+
+.language-dialog-card {
+  position: relative;
+  z-index: 1;
+  width: min(360px, 100%);
+  padding: 24px 22px 22px;
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
+  background:
+    radial-gradient(420px 240px at 50% -20%, rgba(139, 107, 217, 0.2), transparent 70%),
+    linear-gradient(180deg, var(--panel-2), var(--bg-2));
+  box-shadow: 0 50px 120px -40px #000;
+  text-align: center;
+  animation: pop-in 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.language-dialog-card:focus-visible {
+  outline: 1px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.language-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+
+.language-dialog-desc {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.language-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.language-option {
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  text-align: left;
+  text-transform: none;
+}
+
+.language-option.selected,
+.language-option[aria-checked="true"] {
   border-color: var(--gold, #d6b45a);
   color: var(--gold, #d6b45a);
+  background: rgba(231, 184, 90, 0.08);
+}
+
+.language-option-check {
+  color: var(--gold, #d6b45a);
+  font-size: 0.95rem;
 }
 
 .title-options {
@@ -2483,8 +2566,7 @@ button {
 }
 
 .ascension-picker,
-.simple-words-picker,
-.language-picker {
+.simple-words-picker {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line-2);
@@ -2492,8 +2574,7 @@ button {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.simple-words-picker.active,
-.language-picker.active {
+.simple-words-picker.active {
   border-color: rgba(231, 184, 90, 0.45);
   background: rgba(231, 184, 90, 0.06);
 }
@@ -5666,19 +5747,55 @@ button {
 
   .title-screen {
     justify-content: flex-start;
-    padding-top: 60px;
+    padding: 60px 8px 40px;
   }
 
-  .over-actions,
-  .title-actions {
+  .title-card {
+    padding: 16px 10px;
+  }
+
+  .over-actions {
     flex-direction: column;
     width: 100%;
     max-width: 300px;
   }
 
-  .over-actions .btn,
-  .title-actions .btn {
+  .over-actions .btn {
     width: 100%;
+  }
+
+  .title-actions {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: 100%;
+    max-width: none;
+    margin-top: 20px;
+  }
+
+  .title-actions .btn {
+    width: auto;
+    flex: 0 1 auto;
+    padding: 9px 7px;
+    font-size: clamp(0.5rem, 2.7vw, 0.66rem);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .title-actions .language-trigger-word {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .title-actions {
+    gap: 4px;
+  }
+
+  .title-actions .btn {
+    padding: 8px 5px;
+    font-size: 0.5rem;
+    letter-spacing: 0.02em;
   }
 }
 
