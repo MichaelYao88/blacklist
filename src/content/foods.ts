@@ -186,7 +186,7 @@ export const FOODS: FoodDef[] = [
     id: 'moon-cake',
     name: 'Moon Cake',
     description: 'Each round: autocast a free Omen. No slot.',
-    price: 25,
+    price: 29,
     rarity: 'rare',
     unique: true,
     effects: [{ type: 'permanentRoundStartSpell', spell: 'omen' }],

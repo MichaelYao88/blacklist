@@ -250,7 +250,7 @@ describe('cursed run setup', () => {
     expect(tracer.armor).toBe(3);
     expect(tracer.gold).toBe(10);
     expect(tracer.items.some((item) => item.id === 'the-journal' && item.equipped)).toBe(true);
-    expect(tracer.curses).toEqual([]);
+    expect(tracer.curses).toEqual([{ id: 'sparse-shelves', stacks: 1, startingStacks: 1 }]);
   });
 
   it('builds a 24-floor map with the Miniboss on 15, the Floor Boss finale on 23, and the Mysterious Room on 24', () => {
@@ -4260,7 +4260,7 @@ describe('spells and foods', () => {
 
   it('uses the new Time Freeze text', () => {
     expect(SPELL_BY_ID.get('time-freeze')?.description)
-      .toBe('Get a free guess that ignores vision curses. It doesn\'t count towards the number of guesses for certain items. Freeze the clock until your next guess.');
+      .toBe('Get a free guess that ignores vision curses. Freeze the clock until your next guess.');
   });
 
   it('prices Pen Club at 15 gold for a 1-5 gold payout', () => {
@@ -5349,7 +5349,7 @@ describe('round-start autoguess foods', () => {
     const { state } = start('moon-cake');
     state.phase = 'shop';
     state.gold = 30;
-    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'moon-cake', price: 25 }]);
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'moon-cake', price: 29 }]);
     const bought = act(state, { type: 'buy', offerId: 'f0' });
     expect(bought.state.permanentRoundStartSpells).toContain('omen');
 
@@ -5363,11 +5363,26 @@ describe('round-start autoguess foods', () => {
       (event) => event.type === 'spellCast' && event.auto && event.spell.id === 'omen',
     )).toBe(true);
 
-    expect(FOOD_BY_ID.get('moon-cake')?.price).toBe(25);
+    expect(FOOD_BY_ID.get('moon-cake')?.price).toBe(29);
     expect(FOOD_BY_ID.get('moon-cake')?.rarity).toBe('rare');
     expect(FOOD_BY_ID.get('moon-cake')?.unique).toBe(true);
     expect(FOOD_BY_ID.get('moon-cake')?.effects)
       .toContainEqual({ type: 'permanentRoundStartSpell', spell: 'omen' });
+  });
+
+  it("Gourmand's Potluck doubles Moon Cake into two Omen casts each round", () => {
+    const { state } = game.newRun({ seed: 'gourmand-moon-cake', character: 'gourmand' });
+    state.phase = 'shop';
+    state.gold = 100;
+    state.shop = shopState([{ id: 'f0', kind: 'eat', def: 'moon-cake', price: 29 }]);
+    const bought = act(state, { type: 'buy', offerId: 'f0' });
+    expect(bought.state.permanentRoundStartSpells).toEqual(['omen', 'omen']);
+
+    const round = nextRound(bought.state);
+    const autoOmens = round.events.filter(
+      (event) => event.type === 'spellCast' && event.auto && event.spell.id === 'omen',
+    );
+    expect(autoOmens).toHaveLength(2);
   });
 
   it('Heartstone is a rare relic that autocasts Heal at the start of every round', () => {

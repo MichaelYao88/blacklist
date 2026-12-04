@@ -142,7 +142,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Black Eye** is an 8g item: a hit that deals HP damage has an 80% chance to autoguess a random word; **Thorn Crown** is a 14g item with an 80% chance to autocast a free random spell instead
 - **Turtle Shell** is an 8g item that reduces every hit armor does not soak by 40%; **Pain au Chocolat** is a 14g rare unique food that halves only the first such hit
 - **Second Skin** is a 9g uncommon item: the first time armor hits 0 each round, restore half your max armor
-- **Moon Cake** is a 25g rare unique food: autocast a free Omen at the start of every round
+- **Moon Cake** is a 29g rare unique food: autocast a free Omen at the start of every round (a Gourmand's Potluck doubles it to two Omens)
 - **Empty Orb** is a 7g item that autocasts a free Omen when a round starts with no spells; **Empty Phone** is the 9g Phone a Friend version that does the same
 - **Enoki** is a 4g food: +3 max HP and one autoguess next round
 - **Corn** is a 3g food: +2 max HP and learns whether C, O, R and N are in the word for the next two rounds
@@ -240,7 +240,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 12 HP, no armor and 10 gold. The Phoenix is retired from the selectable roster for now.
-- **The Tracer** is unlocked by default for now. She starts with **The Journal**, 9 HP, 3 armor and 10 gold. The Journal shows a previous runner's attempt at the current answer; the opening words are legible, while later rows show only their green/yellow tiles. Its pages stay fixed until the answer changes.
+- **The Tracer** is unlocked by default for now. She starts with **The Journal**, the **Sparse Shelves** curse, 9 HP, 3 armor and 10 gold. The Journal shows a previous runner's attempt at the current answer; the opening words are legible, while later rows show only their green/yellow tiles. Its pages stay fixed until the answer changes.
 - Once any character is unlocked, the title screen shows all ten selectable character cards in a 4-column desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Story

@@ -1370,9 +1370,9 @@ export function createCore(content: Content): Core {
         state.permanentRandomGuesses += effect.count;
         break;
       case 'permanentRoundStartSpell':
-        if (!state.permanentRoundStartSpells.includes(effect.spell)) {
-          state.permanentRoundStartSpells.push(effect.spell);
-        }
+        // Repeated applications stack. Potluck doubles the first food of a
+        // level, so a Gourmand's Moon Cake autocasts two Omens each round.
+        state.permanentRoundStartSpells.push(effect.spell);
         break;
       case 'permanentRoundStartWord':
         state.permanentRoundStartWord = effect.word;

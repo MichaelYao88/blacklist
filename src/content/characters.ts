@@ -142,7 +142,7 @@ export const CHARACTERS: CharacterDef[] = [
     armor: 3,
     startingGold: 10,
     items: ['the-journal'],
-    curses: [],
+    curses: ['sparse-shelves'],
     sprite: 'tracer',
   }),
 ];
