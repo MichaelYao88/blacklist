@@ -187,6 +187,14 @@ function spriteStyle(sprite: CharacterSprite): string {
   ].join(';');
 }
 
+const PORTRAITS = import.meta.glob('../assets/portraits/*/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
+type Expression = 'neutral' | 'angry' | 'determined' | 'smug' | 'hurt' | 'bloodied' | 'defeated';
+function portraitUrl(characterId: string, expression: Expression = 'neutral'): string | undefined {
+  return PORTRAITS[`../assets/portraits/${characterId}/${expression}.webp`]
+    ?? PORTRAITS[`../assets/portraits/${characterId}/neutral.webp`];
+}
+const parrotLeftPortrait = PORTRAITS['../assets/portraits/evil-parrot/neutral-facing-left.webp'];
+
 const app = document.getElementById('app');
 if (!app) throw new Error('Missing #app root');
 document.documentElement.classList.add('ph-no-capture');
@@ -3641,7 +3649,10 @@ function renderMysteriousRoom(): string {
   const affinity = ROOM_ITEM_AFFINITY[character];
   const brought = host.current?.loreBrought ?? {};
   const itemLine = affinity && brought[affinity.item] ? affinity.line : undefined;
-  const sprite = `<i class="character-sprite mysterious-sprite ${characterPortraitClass(character)}" style="${spriteStyle(characterSprite(character))}" aria-hidden="true"></i>`;
+  const portrait = portraitUrl(character, 'smug');
+  const sprite = portrait
+    ? `<img class="mysterious-sprite" src="${portrait}" alt="" aria-hidden="true" loading="lazy">`
+    : `<i class="character-sprite mysterious-sprite ${characterPortraitClass(character)}" style="${spriteStyle(characterSprite(character))}" aria-hidden="true"></i>`;
   const items = MYSTERIOUS_ITEMS.map((id) => {
     const name = ITEM_BY_ID.get(id)?.name ?? id;
     const count = counts[id] ?? 0;
@@ -4392,11 +4403,24 @@ function renderHappening(phase: Extract<PhaseView, { kind: 'happening' }>): stri
       left = player && pair.includes(player) ? player : pair[0];
       right = pair[0] === left ? pair[1] : pair[0];
     }
+    const companion = def.id === 'intro-runner' && parrotLeftPortrait
+      ? { name: 'Evil Parrot', src: parrotLeftPortrait }
+      : undefined;
     const leftName = CHARACTER_BY_ID.get(left)?.name ?? left;
-    const rightName = right ? CHARACTER_BY_ID.get(right)?.name ?? right : '';
-    const sprite = (id: string | undefined): string => id
-      ? `<i class="character-sprite story-sprite ${characterPortraitClass(id)}" style="${spriteStyle(characterSprite(id))}" aria-hidden="true"></i>`
-      : '';
+    const rightName = companion ? companion.name : right ? CHARACTER_BY_ID.get(right)?.name ?? right : '';
+    const sprite = (id: string | undefined): string => {
+      const portrait = id ? portraitUrl(id) : undefined;
+      if (portrait) {
+        return `<img class="story-portrait story-sprite" src="${portrait}" alt="" aria-hidden="true" loading="lazy">`;
+      }
+      return id
+        ? `<i class="character-sprite story-sprite ${characterPortraitClass(id)}" style="${spriteStyle(characterSprite(id))}" aria-hidden="true"></i>`
+        : '';
+    };
+    const rightSprite = companion
+      ? `<img class="story-portrait story-sprite" src="${companion.src}" alt="" aria-hidden="true" loading="lazy">`
+      : sprite(right);
+    const hasRight = Boolean(right || companion);
     const kicker = story.kind === 'pair'
       ? 'TWO SEARCHES CROSS'
       : story.kind === 'vignette'
@@ -4408,14 +4432,14 @@ function renderHappening(phase: Extract<PhaseView, { kind: 'happening' }>): stri
     <div class="phase-card happening story ${story.kind}">
       <p class="panel-kicker">${kicker}</p>
       <h2>${escapeHtml(def.name)}</h2>
-      <div class="story-stage ${right ? 'two' : ''}">
+      <div class="story-stage ${hasRight ? 'two' : ''}">
         <div class="story-figure">
           <span class="story-name">${escapeHtml(leftName)}</span>
           ${sprite(left)}
         </div>
-        ${right ? `<div class="story-figure right">
+        ${hasRight ? `<div class="story-figure right">
           <span class="story-name">${escapeHtml(rightName)}</span>
-          ${sprite(right)}
+          ${rightSprite}
         </div>` : ''}
       </div>
       <p class="story-dialogue">${glossaryText(def.description)}</p>
@@ -4498,13 +4522,21 @@ function renderOver(phase: Extract<PhaseView, { kind: 'over' }>): string {
   const deathCharacter = host.current?.character ?? 'runner';
   const deathSprite = characterSprite(deathCharacter);
   const deathLabel = CHARACTER_BY_ID.get(deathCharacter)?.name ?? 'The Soldier';
-  const deathElapsed = playerDeathStartedAt === null ? DEATH_MS : performance.now() - playerDeathStartedAt;
-  const deathDelay = -Math.max(0, Math.min(deathElapsed, DEATH_MS));
-  const defeatFighter = victory
-    ? ''
-    : `<div class="over-fighter" aria-hidden="true">
+  let defeatFighter = '';
+  if (!victory) {
+    const deathPortrait = portraitUrl(deathCharacter, 'defeated');
+    if (deathPortrait) {
+      defeatFighter = `<div class="over-fighter">
+        <img class="over-portrait" src="${deathPortrait}" alt="${escapeHtml(deathLabel)} defeated">
+      </div>`;
+    } else {
+      const deathElapsed = playerDeathStartedAt === null ? DEATH_MS : performance.now() - playerDeathStartedAt;
+      const deathDelay = -Math.max(0, Math.min(deathElapsed, DEATH_MS));
+      defeatFighter = `<div class="over-fighter" aria-hidden="true">
         <i class="character-sprite ${characterPortraitClass(deathCharacter)} dead" aria-label="${escapeHtml(deathLabel)}" style="${spriteStyle(deathSprite)};--death-delay:${deathDelay}ms"></i>
       </div>`;
+    }
+  }
   const simpleWordsAsk = !victory && simpleWordsAskOffered && !simpleWords && !simpleWordsPromptDismissed
     ? `<div class="simple-words-ask">
         <p><b>Want easier words next run?</b> Simple Words skips rare, irregular and loanword answers. You can still guess every word.</p>
