@@ -168,7 +168,7 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
   tracer: {
     walk: tracerWalk, attack: tracerAttack, death: tracerDeath, portrait: tracerPortrait,
     walkFrames: 7, walkSteps: 6, attackFrames: 5, attackSteps: 4,
-    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1.15,
+    deathFrames: 4, deathSteps: 3, aspect: 1, width: 1.45,
   },
   shotcaller: {
     walk: shotcallerWalk, attack: shotcallerAttack, death: shotcallerDeath, portrait: shotcallerPortrait,
