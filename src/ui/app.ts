@@ -56,6 +56,9 @@ import runnerPortrait from '../assets/sprites/runner-portrait.png';
 import orcWalk from '../assets/sprites/orc-walk.png';
 import orcAttack from '../assets/sprites/orc-attack.png';
 import orcDeath from '../assets/sprites/orc-death.png';
+import ashRevenantStill from '../assets/sprites/enemies/ash-revenant.png';
+import lastWordStill from '../assets/sprites/enemies/last-word.png';
+import floorBossStill from '../assets/sprites/enemies/floor-boss.png';
 import runnerDeath from '../assets/sprites/runner-death.png';
 import mazeWalk from '../assets/sprites/maze-walk.png';
 import mazeAttack from '../assets/sprites/maze-attack.png';
@@ -3062,6 +3065,23 @@ const ACT_ENEMIES = [
 
 const ACT_COLORS = ['#e7b85a', '#8b6bd9', '#df615a', '#58b4c6', '#4fbf87'];
 
+const ACT_ENEMY_STILLS: Record<number, { src: string; label: string; className: string }> = {
+  2: { src: ashRevenantStill, label: 'The Ash Revenant', className: 'ash-revenant' },
+  4: { src: lastWordStill, label: 'The Last Word', className: 'last-word' },
+};
+
+function enemyStillFor(view: RunView, bossId?: string) {
+  if (bossId === 'floor-boss') {
+    return {
+      src: floorBossStill,
+      label: BOSS_BY_ID.get('floor-boss')?.name ?? 'Floor Boss',
+      className: 'floor-boss',
+    };
+  }
+  if (bossId) return null;
+  return ACT_ENEMY_STILLS[view.act] ?? null;
+}
+
 function arenaEnemy(view: RunView, bossId?: string) {
   const boss = bossId ? BOSS_BY_ID.get(bossId) : undefined;
   if (boss) {
@@ -3488,6 +3508,7 @@ function renderBattleRail(view: RunView, bossId?: string): string {
     damageFx?.showOverlay && damageFx.hpLost > 0 && performance.now() - damageFx.at < 600,
   );
   const enemyIsOrc = view.act === 0 && !bossId;
+  const enemyStill = enemyStillFor(view, bossId);
   const now = performance.now();
   const walkDelay = -((now - spritesStartedAt) % WALK_MS);
   const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
@@ -3544,7 +3565,15 @@ function renderBattleRail(view: RunView, bossId?: string): string {
                   aria-label="The Orc"
                   style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
                 ></i>`
-              : enemySprite(bossId)}
+              : enemyStill
+                ? `<img
+                    class="enemy-still ${enemyStill.className}"
+                    src="${enemyStill.src}"
+                    alt=""
+                    role="img"
+                    aria-label="${escapeHtml(enemyStill.label)}"
+                  />`
+                : enemySprite(bossId)}
           </div>
           <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
         </div>
