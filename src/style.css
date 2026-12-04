@@ -2461,7 +2461,8 @@ button {
 }
 
 .ascension-picker,
-.simple-words-picker {
+.simple-words-picker,
+.language-picker {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line-2);
@@ -2469,7 +2470,8 @@ button {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.simple-words-picker.active {
+.simple-words-picker.active,
+.language-picker.active {
   border-color: rgba(231, 184, 90, 0.45);
   background: rgba(231, 184, 90, 0.06);
 }

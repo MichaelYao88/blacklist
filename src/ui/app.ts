@@ -1,4 +1,4 @@
-import { game, CoreHost, MAX_SPELLS } from '../game';
+import { game, gameEs, CoreHost, MAX_SPELLS } from '../game';
 import { FLOOR_BOSS_LEVEL, MAX_LEVEL } from '../core/engine';
 import type {
   BoardView,
@@ -7,6 +7,7 @@ import type {
   Command,
   GameEvent,
   ItemView,
+  LanguageCode,
   NodeKind,
   Offer,
   PhaseView,
@@ -19,13 +20,14 @@ import {
   BOSS_BY_ID,
   CHARACTER_BY_ID,
   CONTENT,
+  CONTENT_ES,
   CURSE_BY_ID,
   FOOD_BY_ID,
   HAPPENING_BY_ID,
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -496,7 +498,12 @@ document.body.appendChild(openingRoot);
 let openingActive = false;
 let openingTotalMs = 0;
 
-const host = new CoreHost({ core: game, store: new LocalStore() });
+const store = new LocalStore();
+const hosts: Record<LanguageCode, CoreHost> = {
+  en: new CoreHost({ core: game, store }),
+  es: new CoreHost({ core: gameEs, store }),
+};
+let host = hosts[readSavedLanguage() ?? readMeta().language];
 
 type Screen = 'title' | 'run' | 'help' | 'stats';
 interface Notice {
@@ -1432,7 +1439,9 @@ function startNewRun(preferredCharacter?: string): void {
   const simpleWordsSecret = firstRun
     && !simpleWords
     && !SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character);
-  const runSimpleWords = simpleWords || simpleWordsSecret;
+  const runSimpleWords = metaBeforeStart.language === 'es'
+    ? false
+    : simpleWords || simpleWordsSecret;
   if (runSimpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(character)) {
     const name = CHARACTER_BY_ID.get(character)?.name ?? character;
     notify(`${name} cannot start a run in Simple Words. Turn Simple Words off first.`, 'bad');
@@ -1457,6 +1466,7 @@ function startNewRun(preferredCharacter?: string): void {
     : `intro-${character}`;
   const story = storySeedFor(character, intro);
   const bonusGold = consumeNextRunGold();
+  host = hosts[metaBeforeStart.language];
   const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold);
   music.beginRun();
   recordStart();
@@ -1514,6 +1524,7 @@ function startNewRun(preferredCharacter?: string): void {
 function resumeRun(): void {
   characterTip = null;
   characterTipMute = false;
+  host = hosts[readSavedLanguage() ?? readMeta().language];
   host.resume();
   if (!host.hasRun) {
     notify('No active run found.', 'bad');
@@ -1618,16 +1629,25 @@ function submitGuess(): void {
  * back to the physical QWERTY position: KeyC -> c. The on-screen keyboard is
  * QWERTY, which makes the fallback easy to follow.
  */
+function normalizeTypedLetter(value: string): string | null {
+  const normalized = value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  return /^[a-z]$/.test(normalized) ? normalized : null;
+}
+
 function letterFromKey(event: KeyboardEvent): string | null {
   if (event.key === 'Dead') return null;
-  if (/^[a-z]$/i.test(event.key)) return event.key.toLowerCase();
+  const typed = normalizeTypedLetter(event.key);
+  if (typed) return typed;
   const physical = /^Key([A-Z])$/.exec(event.code);
   return physical ? physical[1].toLowerCase() : null;
 }
 
 function noteKeyboardFallback(event: KeyboardEvent, letter: string | null): void {
   if (!letter || keyboardLayoutNoticeShown) return;
-  if (/^[a-z]$/i.test(event.key)) return;
+  if (normalizeTypedLetter(event.key)) return;
   keyboardLayoutNoticeShown = true;
   notify('Non-English keyboard detected. Using QWERTY key positions.', 'info');
   render();
@@ -1742,6 +1762,19 @@ app.addEventListener('click', (event) => {
       simpleWords = readMeta().simpleWords;
       render();
       break;
+    case 'language': {
+      const next: LanguageCode = target.dataset.language === 'es' ? 'es' : 'en';
+      setLanguage(next);
+      if (!host.current || host.current.language === next) host = hosts[next];
+      notify(
+        next === 'es'
+          ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
+          : 'English selected.',
+        'info',
+      );
+      render();
+      break;
+    }
     case 'simple-words-yes':
       setSimpleWords(true);
       simpleWords = true;
@@ -2872,7 +2905,7 @@ function renderTitle(): string {
       </div>`
     : '';
   const characterPicker = renderCharacterPicker(meta);
-  const simpleWordsPicker = meta.simpleWordsUnlocked
+  const simpleWordsPicker = meta.simpleWordsUnlocked && meta.language !== 'es'
     ? `
     <div class="simple-words-picker ${simpleWords ? 'active' : ''}">
       <div class="ascension-head">
@@ -2886,13 +2919,27 @@ function renderTitle(): string {
       <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
     </div>`
     : '';
-  const titleOptions = ascensionPicker || simpleWordsPicker
-    ? `<div class="title-options ${ascensionPicker && simpleWordsPicker ? '' : 'single'}">
-        ${ascensionPicker}
-        ${simpleWordsPicker}
-      </div>`
-    : '';
-  const simpleWordsBlocked = simpleWords && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
+  const languagePicker = `
+    <div class="language-picker ${meta.language === 'es' ? 'active' : ''}">
+      <div class="ascension-head">
+        <span class="panel-kicker">LANGUAGE</span>
+        <span class="ascension-current">${meta.language === 'es' ? 'ESPAÑOL · BETA' : 'ENGLISH'}</span>
+      </div>
+      <div class="ascension-levels simple-words-levels">
+        <button class="ascension-btn ${meta.language === 'en' ? 'active' : ''}" data-action="language" data-language="en">ENGLISH</button>
+        <button class="ascension-btn ${meta.language === 'es' ? 'active' : ''}" data-action="language" data-language="es">ESPAÑOL · BETA</button>
+      </div>
+      <p class="ascension-note">Spanish is in beta. Answers use only a-z; accents and ñ are treated as their plain letters. The rest of the game stays in English.</p>
+    </div>`;
+  const optionCount = 1 + (ascensionPicker ? 1 : 0) + (simpleWordsPicker ? 1 : 0);
+  const allTitleOptions = `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
+    ${ascensionPicker}
+    ${simpleWordsPicker}
+    ${languagePicker}
+  </div>`;
+  const simpleWordsBlocked = meta.language !== 'es'
+    && simpleWords
+    && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
     ? '<p class="simple-words-blocked">Simple Words cannot be used with this character. Turn it off to start.</p>'
     : '';
 
@@ -2917,7 +2964,7 @@ function renderTitle(): string {
         <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
         ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
       </div>
-      ${titleOptions}
+      ${allTitleOptions}
       ${simpleWordsBlocked}
       ${characterPicker}
     </div>
@@ -5080,7 +5127,8 @@ function renderJournalModal(view: RunView): string {
 function renderListModal(view: RunView): string {
   if (!listModalOpen) return '';
   const excluded = listExcluded();
-  const summary = summarizeWordList(CONTENT.answers, excluded);
+  const answers = view.language === 'es' ? CONTENT_ES.answers : CONTENT.answers;
+  const summary = summarizeWordList(answers, excluded);
   const sentence = wordListSentence(summary.count, summary.excluded);
   const samples = summary.samples.map((word) => word.toUpperCase()).join(', ');
   const result = summary.count === 0

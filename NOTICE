@@ -39,6 +39,16 @@ The answer and allowed-guess lists retain the terms of their sources:
 https://gist.github.com/cfreshman/a03ef2cba789d8cf00c08f767e0fad7b
 https://gist.github.com/cfreshman/cdcdf777450c5b5301e439061d29694c
 
+Spanish beta data:
+- CREA-frequency-ranked words from vermicida/palabros (MIT):
+  https://github.com/vermicida/palabros
+- Broad Spanish word list from words/an-array-of-spanish-words (MIT):
+  https://github.com/words/an-array-of-spanish-words
+- Open Spanish five-letter list from Wordle Global's open-source repository:
+  https://github.com/Hugo0/wordle
+- Spanish given names and surnames from olea/lemarios (public domain):
+  https://github.com/olea/lemarios
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 

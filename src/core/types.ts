@@ -19,6 +19,7 @@ export type CurseId = string;
 export type HappeningId = string;
 export type InstanceId = string;
 export type CharacterId = string;
+export type LanguageCode = 'en' | 'es';
 
 /** Maximum spells a runner can hold at once. */
 export const MAX_SPELLS = 6;
@@ -709,6 +710,7 @@ export interface StorySeed {
 }
 
 export interface Content {
+  language: LanguageCode;
   items: ItemDef[];
   spells: SpellDef[];
   bosses: BossDef[];
@@ -730,6 +732,7 @@ export interface Content {
 
 export interface RunState {
   version: number;
+  language: LanguageCode;
   seed: string;
   rng: number;
   nextId: number;
@@ -956,6 +959,7 @@ export type PhaseView =
 
 export interface RunView {
   phase: PhaseView;
+  language: LanguageCode;
   nodes: RunNode[];
   nodeIndex: number;
   level: number;

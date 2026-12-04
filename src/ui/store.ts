@@ -1,5 +1,5 @@
 import type { SaveStore } from '../core/host';
-import type { RunStats, StorySeed } from '../core/types';
+import type { LanguageCode, RunStats, StorySeed } from '../core/types';
 import { ASCENSION_MAX } from '../core/ascension';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS } from '../content/encounters';
@@ -41,6 +41,8 @@ export interface Meta {
   ascensionPicked: boolean;
   /** Simple Words mode: answer pools skip the ESL exclusion list. */
   simpleWords: boolean;
+  /** Word language used for new runs. */
+  language: LanguageCode;
   /** True once the player has seen the Simple Words option. */
   simpleWordsUnlocked: boolean;
   /** Run number when the defeat prompt last asked about Simple Words (0 = never). */
@@ -96,6 +98,7 @@ const DEFAULT_META: Meta = {
   selectedAscension: 0,
   ascensionPicked: false,
   simpleWords: false,
+  language: 'en',
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
   nextRunGold: 0,
@@ -159,6 +162,18 @@ export function hasSave(): boolean {
   }
 }
 
+/** The language of the active save, if one exists. */
+export function readSavedLanguage(): LanguageCode | null {
+  try {
+    const raw = localStorage.getItem(RUN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { language?: string };
+    return parsed.language === 'es' ? 'es' : 'en';
+  } catch {
+    return null;
+  }
+}
+
 export function readMeta(): Meta {
   try {
     const raw = localStorage.getItem(META_KEY);
@@ -183,6 +198,7 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
+      language: parsed.language === 'es' ? 'es' : 'en',
       simpleWordsUnlocked,
       simpleWordsAskedRun,
       nextRunGold: Math.max(0, Number(parsed.nextRunGold) || 0),
@@ -344,6 +360,13 @@ export function setSelectedAscension(level: number): void {
 export function setSimpleWords(enabled: boolean): void {
   const meta = readMeta();
   meta.simpleWords = Boolean(enabled);
+  writeMeta(meta);
+}
+
+/** Remember the word language used for new runs. */
+export function setLanguage(language: LanguageCode): void {
+  const meta = readMeta();
+  meta.language = language === 'es' ? 'es' : 'en';
   writeMeta(meta);
 }
 

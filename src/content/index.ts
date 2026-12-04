@@ -4,6 +4,11 @@ import validWords from '../data/valid.json';
 import hardAnswers from '../data/hard.json';
 import nonnativeWords from '../data/nonnative.json';
 import simpleExcludedWords from '../data/simple-excluded.json';
+import esAnswers from '../data/es/answers.json';
+import esValidWords from '../data/es/valid.json';
+import esHardAnswers from '../data/es/hard.json';
+import esNonnativeWords from '../data/es/nonnative.json';
+import esSimpleExcludedWords from '../data/es/simple-excluded.json';
 import { FRIEND_PHRASES, FRIEND_WORDS } from '../data/friends';
 import { ITEMS, ITEM_BY_ID } from './items';
 import { SPELLS, SPELL_BY_ID } from './spells';
@@ -13,7 +18,7 @@ import { FOODS, FOOD_BY_ID } from './foods';
 import { HAPPENINGS, HAPPENING_BY_ID } from './happenings';
 import { CHARACTERS, CHARACTER_BY_ID } from './characters';
 
-export const CONTENT: Content = {
+const SHARED = {
   items: ITEMS,
   spells: SPELLS,
   bosses: BOSSES,
@@ -21,13 +26,33 @@ export const CONTENT: Content = {
   foods: FOODS,
   happenings: HAPPENINGS,
   characters: CHARACTERS,
+  friendWords: FRIEND_WORDS,
+  friendPhrases: FRIEND_PHRASES,
+};
+
+export const CONTENT: Content = {
+  ...SHARED,
+  language: 'en',
   answers,
   valid: new Set(validWords as string[]),
   hardAnswers,
   nonnative: nonnativeWords,
   simpleExcluded: new Set(simpleExcludedWords as string[]),
-  friendWords: FRIEND_WORDS,
-  friendPhrases: FRIEND_PHRASES,
+};
+
+export const CONTENT_ES: Content = {
+  ...SHARED,
+  language: 'es',
+  answers: esAnswers,
+  valid: new Set(esValidWords as string[]),
+  hardAnswers: esHardAnswers,
+  nonnative: esNonnativeWords,
+  simpleExcluded: new Set(esSimpleExcludedWords as string[]),
+};
+
+export const CONTENT_BY_LANGUAGE: Record<'en' | 'es', Content> = {
+  en: CONTENT,
+  es: CONTENT_ES,
 };
 
 export {

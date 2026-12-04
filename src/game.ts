@@ -1,10 +1,17 @@
-import { CONTENT } from './content';
+import { CONTENT, CONTENT_BY_LANGUAGE, CONTENT_ES } from './content';
 import { createCore } from './core/engine';
+import type { LanguageCode } from './core/types';
 
 /** The playable game. A React or Unity client can consume the same instance. */
 export const game = createCore(CONTENT);
+export const gameEs = createCore(CONTENT_ES);
 
-export { createCore };
+export const CORES: Record<LanguageCode, ReturnType<typeof createCore>> = {
+  en: game,
+  es: gameEs,
+};
+
+export { createCore, CONTENT, CONTENT_ES, CONTENT_BY_LANGUAGE };
 export * from './core/types';
 export { CoreHost, MemoryStore } from './core/host';
 export type { SaveStore, CoreHostOptions } from './core/host';

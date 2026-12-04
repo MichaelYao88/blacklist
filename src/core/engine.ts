@@ -81,7 +81,11 @@ interface Runtime {
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 function normalizeWord(raw: string): string {
-  return raw.trim().toLowerCase();
+  return raw
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 export function createCore(content: Content): Core {
@@ -574,7 +578,7 @@ export function createCore(content: Content): Core {
 
   function purgeLetterNow(rt: Runtime, letter: Letter): boolean {
     const state = rt.state;
-    const ch = letter.trim().toLowerCase();
+    const ch = normalizeWord(letter);
     if (!/^[a-z]$/.test(ch)) {
       emit(rt, { type: 'message', text: 'Pick a single letter.' });
       return false;
@@ -4669,6 +4673,7 @@ export function createCore(content: Content): Core {
       act: state.act,
       ascension: state.ascension,
       character: state.character,
+      language: state.language ?? content.language,
       simpleWords: state.simpleWords,
       simpleWordsSecret: Boolean(state.simpleWordsSecret),
       journal: state.round
@@ -4954,6 +4959,7 @@ export function createCore(content: Content): Core {
       : undefined;
     const state: RunState = {
       version: VERSION,
+      language: content.language,
       seed,
       rng: hashSeed(seed),
       nextId: 1,
@@ -5075,6 +5081,9 @@ export function createCore(content: Content): Core {
       const state = parsed as RunState;
       const fromVersion = typeof parsed.version === 'number' ? parsed.version : 0;
       state.version = VERSION;
+      if (state.language !== 'en' && state.language !== 'es') {
+        state.language = content.language;
+      }
       const bossAliases: Record<string, string> = {
         'final-boss': 'floor-boss',
       };
