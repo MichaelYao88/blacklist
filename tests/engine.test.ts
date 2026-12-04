@@ -235,9 +235,9 @@ describe('cursed run setup', () => {
 
     const phoenix = game.newRun({ seed: 'preset-phoenix', character: 'phoenix' }).state;
     expect(phoenix.character).toBe('phoenix');
-    expect(phoenix.maxHp).toBe(29);
-    expect(phoenix.maxArmor).toBe(1);
-    expect(phoenix.armor).toBe(1);
+    expect(phoenix.maxHp).toBe(12);
+    expect(phoenix.maxArmor).toBe(0);
+    expect(phoenix.armor).toBe(0);
     expect(phoenix.gold).toBe(10);
     expect(phoenix.items.some((item) => item.id === 'firebreak' && item.equipped)).toBe(true);
     expect(phoenix.items.some((item) => item.id === 'phoenix-ashes' && item.equipped)).toBe(true);
