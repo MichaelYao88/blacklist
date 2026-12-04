@@ -93,7 +93,7 @@ describe('German beta word pack', () => {
   });
 
   it('is part of the supported language order', () => {
-    expect(SUPPORTED_LANGUAGES).toEqual(['en', 'es', 'pt', 'nl', 'de', 'fr']);
+    expect(SUPPORTED_LANGUAGES).toEqual(['en', 'es', 'pt', 'nl', 'de', 'fr', 'it']);
   });
 
   it('shows German rejection text for German runs', () => {

@@ -70,7 +70,7 @@ describe('title language button', () => {
     expect(button.textContent).toContain('EN');
   });
 
-  it('opens a labelled, scrollable dialog with six options and marks the current language', async () => {
+  it('opens a labelled, scrollable dialog with seven options and marks the current language', async () => {
     const root = await boot();
     const picker = openPicker(root);
     expect(trigger(root).getAttribute('aria-expanded')).toBe('true');
@@ -85,7 +85,8 @@ describe('title language button', () => {
     expect(picker.querySelector('.language-option[data-language="nl"]')?.textContent).toContain('Nederlands (beta)');
     expect(picker.querySelector('.language-option[data-language="de"]')?.textContent).toContain('Deutsch (beta)');
     expect(picker.querySelector('.language-option[data-language="fr"]')?.textContent).toContain('Français (beta)');
-    expect(picker.querySelectorAll('.language-option')).toHaveLength(6);
+    expect(picker.querySelector('.language-option[data-language="it"]')?.textContent).toContain('Italiano (beta)');
+    expect(picker.querySelectorAll('.language-option')).toHaveLength(7);
     expect(css).toMatch(/\.language-options\s*\{[^}]*overflow-y:\s*auto/);
 
     expect(languageOption(root, 'en').getAttribute('aria-checked')).toBe('true');
@@ -95,6 +96,7 @@ describe('title language button', () => {
     expect(languageOption(root, 'nl').getAttribute('aria-checked')).toBe('false');
     expect(languageOption(root, 'de').getAttribute('aria-checked')).toBe('false');
     expect(languageOption(root, 'fr').getAttribute('aria-checked')).toBe('false');
+    expect(languageOption(root, 'it').getAttribute('aria-checked')).toBe('false');
     expect(document.activeElement).toBe(languageOption(root, 'en'));
   });
 
@@ -214,6 +216,32 @@ describe('title language button', () => {
     expect(picker.querySelector('.language-option[data-language="fr"]')?.getAttribute('aria-checked')).toBe('true');
   });
 
+  it('starts Italian runs after choosing Italian', async () => {
+    const root = await boot();
+    openPicker(root);
+    languageOption(root, 'it').click();
+
+    expect(readMeta().language).toBe('it');
+    expect(dialog(root)).toBeNull();
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Italiano (beta)');
+    expect(trigger(root).textContent).toContain('IT');
+    expect(root.textContent).toContain('Italian beta selected');
+
+    root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
+    const raw = localStorage.getItem('blacklist.run.v1');
+    expect(raw).toBeTruthy();
+    const state = JSON.parse(raw!) as { language?: string };
+    expect(state.language).toBe('it');
+  });
+
+  it('keeps a saved Italian language selected on boot', async () => {
+    const root = await boot({ language: 'it' });
+    expect(trigger(root).getAttribute('aria-label')).toBe('Language: Italiano (beta)');
+    expect(trigger(root).textContent).toContain('IT');
+    const picker = openPicker(root);
+    expect(picker.querySelector('.language-option[data-language="it"]')?.getAttribute('aria-checked')).toBe('true');
+  });
+
   it('remembers English when switching back', async () => {
     const root = await boot({ language: 'es' });
     expect(trigger(root).getAttribute('aria-label')).toBe('Language: Español (beta)');
@@ -284,6 +312,11 @@ describe('title language button', () => {
 
   it('hides Simple Words for French', async () => {
     const root = await boot({ language: 'fr', simpleWordsUnlocked: true });
+    expect(root.querySelector('.simple-words-picker')).toBeNull();
+  });
+
+  it('hides Simple Words for Italian', async () => {
+    const root = await boot({ language: 'it', simpleWordsUnlocked: true });
     expect(root.querySelector('.simple-words-picker')).toBeNull();
   });
 });

@@ -29,6 +29,11 @@ import frValidWords from '../data/fr/valid.json';
 import frHardAnswers from '../data/fr/hard.json';
 import frNonnativeWords from '../data/fr/nonnative.json';
 import frSimpleExcludedWords from '../data/fr/simple-excluded.json';
+import itAnswers from '../data/it/answers.json';
+import itValidWords from '../data/it/valid.json';
+import itHardAnswers from '../data/it/hard.json';
+import itNonnativeWords from '../data/it/nonnative.json';
+import itSimpleExcludedWords from '../data/it/simple-excluded.json';
 import { FRIEND_PHRASES, FRIEND_WORDS } from '../data/friends';
 import { ITEMS, ITEM_BY_ID } from './items';
 import { SPELLS, SPELL_BY_ID } from './spells';
@@ -61,6 +66,7 @@ export const DUTCH_COMMON_ANSWERS: readonly string[] = nlAnswers.slice(0, COMMON
 export const NL_COMMON_ANSWERS: readonly string[] = DUTCH_COMMON_ANSWERS;
 export const GERMAN_COMMON_ANSWERS: readonly string[] = deAnswers.slice(0, COMMON_PARTNER_COUNT);
 export const FRENCH_COMMON_ANSWERS: readonly string[] = frAnswers.slice(0, COMMON_PARTNER_COUNT);
+export const ITALIAN_COMMON_ANSWERS: readonly string[] = itAnswers.slice(0, COMMON_PARTNER_COUNT);
 
 /**
  * English partners keep the full English answer list: the shipped English pack
@@ -74,6 +80,7 @@ const PARTNER_ANSWERS: Record<LanguageCode, readonly string[]> = {
   nl: DUTCH_COMMON_ANSWERS,
   de: GERMAN_COMMON_ANSWERS,
   fr: FRENCH_COMMON_ANSWERS,
+  it: ITALIAN_COMMON_ANSWERS,
 };
 
 const PARTNER_VALID: Record<LanguageCode, ReadonlySet<string>> = {
@@ -83,6 +90,7 @@ const PARTNER_VALID: Record<LanguageCode, ReadonlySet<string>> = {
   nl: new Set(nlValidWords as string[]),
   de: new Set(deValidWords as string[]),
   fr: new Set(frValidWords as string[]),
+  it: new Set(itValidWords as string[]),
 };
 
 const SHARED_PARTNERS = {
@@ -157,6 +165,17 @@ export const CONTENT_FR: Content = {
   simpleExcluded: new Set(frSimpleExcludedWords as string[]),
 };
 
+export const CONTENT_IT: Content = {
+  ...SHARED,
+  ...SHARED_PARTNERS,
+  language: 'it',
+  answers: itAnswers,
+  valid: new Set(itValidWords as string[]),
+  hardAnswers: itHardAnswers,
+  nonnative: itNonnativeWords,
+  simpleExcluded: new Set(itSimpleExcludedWords as string[]),
+};
+
 export const CONTENT_BY_LANGUAGE: Record<LanguageCode, Content> = {
   en: CONTENT,
   es: CONTENT_ES,
@@ -164,6 +183,7 @@ export const CONTENT_BY_LANGUAGE: Record<LanguageCode, Content> = {
   nl: CONTENT_NL,
   de: CONTENT_DE,
   fr: CONTENT_FR,
+  it: CONTENT_IT,
 };
 
 export {
