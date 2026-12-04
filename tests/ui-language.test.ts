@@ -24,19 +24,21 @@ describe('language selection', () => {
     sessionStorage.clear();
   });
 
-  it('shows English and Spanish beta options on the title screen', async () => {
+  it('shows a language button in the title action row', async () => {
     const root = await boot();
-    expect(root.textContent).toContain('LANGUAGE');
-    expect(root.querySelector('[data-action="language"][data-language="en"]')).not.toBeNull();
-    expect(root.querySelector('[data-action="language"][data-language="es"]')).not.toBeNull();
-    expect(root.textContent).toContain('ESPAÑOL · BETA');
+    const button = root.querySelector<HTMLElement>('[data-action="language-toggle"]');
+    expect(button).not.toBeNull();
+    expect(button?.textContent).toContain('LANGUAGE');
+    expect(button?.textContent).toContain('ENGLISH');
   });
 
   it('starts Spanish runs after selecting the beta language', async () => {
     const root = await boot();
-    root.querySelector<HTMLElement>('[data-action="language"][data-language="es"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="language-toggle"]')!.click();
     expect(readMeta().language).toBe('es');
     expect(root.textContent).toContain('Spanish beta selected');
+    expect(root.querySelector('[data-action="language-toggle"]')?.textContent)
+      .toContain('ESPAÑOL · BETA');
 
     root.querySelector<HTMLElement>('[data-action="new-run"]')!.click();
     const raw = localStorage.getItem('blacklist.run.v1');
@@ -47,7 +49,7 @@ describe('language selection', () => {
 
   it('remembers English when switching back', async () => {
     const root = await boot({ language: 'es' });
-    root.querySelector<HTMLElement>('[data-action="language"][data-language="en"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="language-toggle"]')!.click();
     expect(readMeta().language).toBe('en');
   });
 });

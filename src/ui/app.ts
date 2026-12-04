@@ -1409,6 +1409,18 @@ function resetChoiceState(): void {
   clearArmedAction();
 }
 
+function selectLanguage(next: LanguageCode): void {
+  setLanguage(next);
+  if (!host.current || host.current.language === next) host = hosts[next];
+  notify(
+    next === 'es'
+      ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
+      : 'English selected.',
+    'info',
+  );
+  render();
+}
+
 function dispatchCommand(command: Command): GameEvent[] {
   resetChoiceState();
   const events = host.dispatch(command);
@@ -1764,17 +1776,12 @@ app.addEventListener('click', (event) => {
       break;
     case 'language': {
       const next: LanguageCode = target.dataset.language === 'es' ? 'es' : 'en';
-      setLanguage(next);
-      if (!host.current || host.current.language === next) host = hosts[next];
-      notify(
-        next === 'es'
-          ? 'Spanish beta selected. Spanish words use plain a-z; accents and ñ are folded. Other text stays English.'
-          : 'English selected.',
-        'info',
-      );
-      render();
+      selectLanguage(next);
       break;
     }
+    case 'language-toggle':
+      selectLanguage(readMeta().language === 'es' ? 'en' : 'es');
+      break;
     case 'simple-words-yes':
       setSimpleWords(true);
       simpleWords = true;
@@ -2919,24 +2926,12 @@ function renderTitle(): string {
       <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
     </div>`
     : '';
-  const languagePicker = `
-    <div class="language-picker ${meta.language === 'es' ? 'active' : ''}">
-      <div class="ascension-head">
-        <span class="panel-kicker">LANGUAGE</span>
-        <span class="ascension-current">${meta.language === 'es' ? 'ESPAÑOL · BETA' : 'ENGLISH'}</span>
-      </div>
-      <div class="ascension-levels simple-words-levels">
-        <button class="ascension-btn ${meta.language === 'en' ? 'active' : ''}" data-action="language" data-language="en">ENGLISH</button>
-        <button class="ascension-btn ${meta.language === 'es' ? 'active' : ''}" data-action="language" data-language="es">ESPAÑOL · BETA</button>
-      </div>
-      <p class="ascension-note">Spanish is in beta. Answers use only a-z; accents and ñ are treated as their plain letters. The rest of the game stays in English.</p>
-    </div>`;
-  const optionCount = 1 + (ascensionPicker ? 1 : 0) + (simpleWordsPicker ? 1 : 0);
-  const allTitleOptions = `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
-    ${ascensionPicker}
-    ${simpleWordsPicker}
-    ${languagePicker}
-  </div>`;
+  const titleOptions = ascensionPicker || simpleWordsPicker
+    ? `<div class="title-options ${ascensionPicker && simpleWordsPicker ? '' : 'single'}">
+        ${ascensionPicker}
+        ${simpleWordsPicker}
+      </div>`
+    : '';
   const simpleWordsBlocked = meta.language !== 'es'
     && simpleWords
     && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
@@ -2963,8 +2958,9 @@ function renderTitle(): string {
         ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
         <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
         ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
+        <button class="btn ghost big language-button" data-action="language-toggle" title="Spanish is in beta. Answers use only a-z; accents and ñ are folded. Other text stays English.">LANGUAGE: ${meta.language === 'es' ? 'ESPAÑOL · BETA' : 'ENGLISH'}</button>
       </div>
-      ${allTitleOptions}
+      ${titleOptions}
       ${simpleWordsBlocked}
       ${characterPicker}
     </div>
