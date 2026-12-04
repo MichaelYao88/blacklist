@@ -3,6 +3,7 @@ import {
   CONTENT,
   CONTENT_DE,
   CONTENT_ES,
+  CONTENT_FR,
   CONTENT_NL,
   CONTENT_PT,
   CURSE_BY_ID,
@@ -12,6 +13,7 @@ import {
   game,
   gameDe,
   gameEs,
+  gameFr,
   gameNl,
   gamePt,
 } from '../src/game';
@@ -57,7 +59,7 @@ function foreignValidWord(chosen: string, others: string[]): string {
 }
 
 describe('Bilingualism / Trilingualism curse', () => {
-  it('has localized English, Spanish, Portuguese, Dutch and German text at both stacks', () => {
+  it('has localized English, Spanish, Portuguese, Dutch, German and French text at both stacks', () => {
     const def = CURSE_BY_ID.get('bilingualism');
     expect(def).toBeDefined();
     expect(def?.maxStacks).toBe(2);
@@ -74,6 +76,9 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(localizedCurseAtStacks(def!, 1, 'de').name).toBe('Zweisprachigkeit');
     expect(localizedCurseAtStacks(def!, 2, 'de').name).toBe('Dreisprachigkeit');
     expect(localizedCurseAtStacks(def!, 2, 'de').rules[0]).toContain('Partnersprachen');
+    expect(localizedCurseAtStacks(def!, 1, 'fr').name).toBe('Bilinguisme');
+    expect(localizedCurseAtStacks(def!, 2, 'fr').name).toBe('Trilinguisme');
+    expect(localizedCurseAtStacks(def!, 2, 'fr').rules[0]).toContain('langues partenaires');
   });
 
   it('localizes the stack-aware name in the engine view', () => {
@@ -93,6 +98,11 @@ describe('Bilingualism / Trilingualism curse', () => {
     withPartners(deRun.state, ['es', 'pt']);
     deRun.state.curses[0].stacks = 2;
     expect(gameDe.view(deRun.state).curses[0]?.name).toBe('Dreisprachigkeit');
+
+    const frRun = gameFr.newRun({ seed: 'bilingual-view-fr', character: 'runner' });
+    withPartners(frRun.state, ['es', 'pt']);
+    frRun.state.curses[0].stacks = 2;
+    expect(gameFr.view(frRun.state).curses[0]?.name).toBe('Trilinguisme');
   });
 
   it('opens a mandatory partner pick before a drafted curse resolves', () => {
@@ -103,7 +113,7 @@ describe('Bilingualism / Trilingualism curse', () => {
 
     const chosen = core.step(run.state, { type: 'chooseCurse', curseId: 'bilingualism' });
     expect(chosen.state.partnerPick?.curse).toBe('bilingualism');
-    expect(chosen.state.partnerPick?.options).toEqual(['es', 'pt', 'nl', 'de']);
+    expect(chosen.state.partnerPick?.options).toEqual(['es', 'pt', 'nl', 'de', 'fr']);
     expect(chosen.events.some((event) => event.type === 'partnerPickRequested')).toBe(true);
     // The draft is frozen until a partner is picked.
     expect(chosen.state.phase).toBe('curse');
@@ -159,15 +169,17 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(sawPartner).toBe(true);
   });
 
-  it('uses the full English pool and the top-1,000 pools for ES/PT/NL/DE partners', () => {
+  it('uses the full English pool and the top-1,000 pools for ES/PT/NL/DE/FR partners', () => {
     expect(CONTENT.partnerAnswers.en).toEqual(CONTENT.answers);
     expect(CONTENT.partnerAnswers.es).toEqual(CONTENT_ES.answers);
     expect(CONTENT.partnerAnswers.pt).toHaveLength(1000);
     expect(CONTENT.partnerAnswers.nl).toHaveLength(1000);
     expect(CONTENT.partnerAnswers.de).toHaveLength(1000);
+    expect(CONTENT.partnerAnswers.fr).toHaveLength(1000);
     expect(CONTENT.partnerAnswers.pt).toEqual(CONTENT_PT.answers.slice(0, 1000));
     expect(CONTENT.partnerAnswers.nl).toEqual(CONTENT_NL.answers.slice(0, 1000));
     expect(CONTENT.partnerAnswers.de).toEqual(CONTENT_DE.answers.slice(0, 1000));
+    expect(CONTENT.partnerAnswers.fr).toEqual(CONTENT_FR.answers.slice(0, 1000));
   });
 
   it('takes a second stack into Trilingualism and never offers a third', () => {
@@ -181,7 +193,7 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(state.partnerPick).toBeUndefined();
 
     state = core.step(state, { type: 'chooseCurse', curseId: 'bilingualism' }).state;
-    expect(state.partnerPick?.options).toEqual(['pt', 'nl', 'de']);
+    expect(state.partnerPick?.options).toEqual(['pt', 'nl', 'de', 'fr']);
     state = core.step(state, { type: 'choosePartner', language: 'nl' }).state;
     expect(state.curses[0].stacks).toBe(2);
     expect(state.curses[0].partners).toEqual(['es', 'nl']);

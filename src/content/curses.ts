@@ -336,6 +336,24 @@ export const CURSES: CurseDef[] = [
           ],
         },
       },
+      fr: {
+        1: {
+          name: 'Bilinguisme',
+          description: 'Les réponses peuvent venir de ta langue et d’une langue choisie.',
+          rules: [
+            'Tant que cette malédiction est active, les réponses du tour peuvent venir de ta langue de partie ou de la langue partenaire choisie.',
+            'Les mots de ces deux dictionnaires sont acceptés ; les autres langues sont refusées.',
+          ],
+        },
+        2: {
+          name: 'Trilinguisme',
+          description: 'Les réponses peuvent venir de ta langue et de deux langues choisies.',
+          rules: [
+            'Tant que cette malédiction est active, les réponses du tour peuvent venir de ta langue de partie ou de l’une des deux langues partenaires choisies.',
+            'Les mots de ces trois dictionnaires sont acceptés ; les autres langues sont refusées.',
+          ],
+        },
+      },
     },
     art: 'editor',
     tags: ['rule'],

@@ -3,6 +3,7 @@ import {
   CONTENT_BY_LANGUAGE,
   CONTENT_DE,
   CONTENT_ES,
+  CONTENT_FR,
   CONTENT_NL,
   CONTENT_PT,
 } from './content';
@@ -15,6 +16,7 @@ export const gameEs = createCore(CONTENT_ES);
 export const gamePt = createCore(CONTENT_PT);
 export const gameNl = createCore(CONTENT_NL);
 export const gameDe = createCore(CONTENT_DE);
+export const gameFr = createCore(CONTENT_FR);
 
 export const CORES: Record<LanguageCode, ReturnType<typeof createCore>> = {
   en: game,
@@ -22,6 +24,7 @@ export const CORES: Record<LanguageCode, ReturnType<typeof createCore>> = {
   pt: gamePt,
   nl: gameNl,
   de: gameDe,
+  fr: gameFr,
 };
 
 export {
@@ -31,6 +34,7 @@ export {
   CONTENT_PT,
   CONTENT_NL,
   CONTENT_DE,
+  CONTENT_FR,
   CONTENT_BY_LANGUAGE,
 };
 export * from './core/types';
