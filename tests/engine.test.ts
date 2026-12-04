@@ -148,9 +148,9 @@ describe('cursed run setup', () => {
 
     const shotcaller = game.newRun({ seed: 'preset-shotcaller', character: 'shotcaller' }).state;
     expect(shotcaller.character).toBe('shotcaller');
-    expect(shotcaller.maxHp).toBe(6);
-    expect(shotcaller.maxArmor).toBe(1);
-    expect(shotcaller.armor).toBe(1);
+    expect(shotcaller.maxHp).toBe(5);
+    expect(shotcaller.maxArmor).toBe(4);
+    expect(shotcaller.armor).toBe(4);
     expect(shotcaller.gold).toBe(0);
     expect(shotcaller.items.some((item) => item.id === 'curseblade' && item.equipped)).toBe(true);
     expect(shotcaller.curses).toEqual([{ id: 'clock', stacks: 1, startingStacks: 1 }]);
@@ -179,8 +179,8 @@ describe('cursed run setup', () => {
 
     const purgamist = game.newRun({ seed: 'preset-purgamist', character: 'purgamist' }).state;
     expect(purgamist.character).toBe('purgamist');
-    expect(purgamist.maxHp).toBe(18);
-    expect(purgamist.maxArmor).toBe(4);
+    expect(purgamist.maxHp).toBe(29);
+    expect(purgamist.maxArmor).toBe(2);
     expect(purgamist.gold).toBe(17);
     expect(purgamist.pendingPurge).toBe(0);
     expect(purgamist.phase).toBe('round');
