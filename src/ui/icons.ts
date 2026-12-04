@@ -1,3 +1,11 @@
+import editorCardArt from '../assets/sprites/enemies/cards/editor.png';
+import censorCardArt from '../assets/sprites/enemies/cards/censor.png';
+import sleeperCardArt from '../assets/sprites/enemies/cards/sleeper.png';
+import vowelFogCardArt from '../assets/sprites/enemies/cards/vowel-fog.png';
+import monochromeCardArt from '../assets/sprites/enemies/cards/monochrome.png';
+import gauntletCardArt from '../assets/sprites/enemies/cards/gauntlet.png';
+import floorBossCardArt from '../assets/sprites/enemies/cards/floor-boss.png';
+
 const ITEM_ICONS: Record<string, string> = {
   'early-bird': '🐦',
   'evil-parrot': '🦜',
@@ -237,6 +245,16 @@ const BOSS_COLORS: Record<string, string> = {
   'floor-boss': '#df615a',
 };
 
+const ENEMY_ART_STILLS: Record<string, string> = {
+  editor: editorCardArt,
+  censor: censorCardArt,
+  sleeper: sleeperCardArt,
+  'vowel-fog': vowelFogCardArt,
+  monochrome: monochromeCardArt,
+  gauntlet: gauntletCardArt,
+  'floor-boss': floorBossCardArt,
+};
+
 export function itemIcon(id: string): string {
   return ITEM_ICONS[id] ?? '🎒';
 }
@@ -308,6 +326,11 @@ export function enemySprite(bossId?: string): string {
 
 /** A generic enemy silhouette, tinted per boss. */
 export function enemyArt(bossId?: string): string {
+  const still = bossId ? ENEMY_ART_STILLS[bossId] : undefined;
+  if (still) {
+    return `<img class="enemy-art-still" src="${still}" alt="" aria-hidden="true" />`;
+  }
+
   const color = bossColor(bossId);
   const eyes = bossId === 'auditor'
     ? `<circle cx="45" cy="52" r="5" /><circle cx="75" cy="52" r="5" />`
