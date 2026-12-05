@@ -4582,6 +4582,30 @@ function renderPhoneFightHud(view: RunView): string {
   </section>`;
 }
 
+function isPhoneVisitPhase(phase: RunView['phase']): boolean {
+  return phase.kind === 'shop' || phase.kind === 'happening' || phase.kind === 'curse';
+}
+
+// Shop, events, and curse drafts reuse the fight HUD rows, but without the
+// timer/incoming row or the reserved bottom usable-item bar.
+function renderPhoneVisitHud(view: RunView): string {
+  if (!isPhoneLayout() || !isPhoneVisitPhase(view.phase)) return '';
+  const spellsCount = view.spells.length;
+  return `<section class="phone-fight-hud phone-visit-hud" aria-label="Run status">
+    <div class="phone-hud-row phone-hud-map-row">
+      <div class="phone-hud-floor">${renderLevelBadge(view)}</div>
+      <div class="phone-hud-gold" aria-label="Gold: ${view.gold}"><span aria-hidden="true">🪙</span><b>${view.gold}</b></div>
+    </div>
+    <div class="phone-hud-row phone-hud-controls">
+      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
+      <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
+      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
+    </div>
+    ${phoneItemsOpen ? renderPhoneItemsMenu(view) : ''}
+    ${phoneSpellsOpen ? renderPhoneSpellsMenu(view) : ''}
+  </section>`;
+}
+
 function renderPhoneItemsMenu(view: RunView): string {
   const items = view.items.length
     ? view.items.map((item) => renderItem(view, item)).join('')
@@ -6095,6 +6119,8 @@ function renderRun(view: RunView): string {
     : undefined;
   const over = phase.kind === 'over';
   const phoneFight = phase.kind === 'round' && isPhoneLayout();
+  const phoneVisit = isPhoneLayout() && isPhoneVisitPhase(phase);
+  const phoneCompact = phoneFight || phoneVisit;
   const tense =
     phase.kind === 'round' &&
     phase.board.remainingMs !== null &&
@@ -6102,14 +6128,15 @@ function renderRun(view: RunView): string {
     phase.board.remainingMs <= 15_000;
 
   return `
-  <div class="shell ${shake ? 'shake' : ''} ${tense ? 'tense' : ''} ${phoneFight ? 'is-phone-fight' : ''}">
+  <div class="shell ${shake ? 'shake' : ''} ${tense ? 'tense' : ''} ${phoneFight ? 'is-phone-fight' : ''} ${phoneVisit ? 'is-phone-visit' : ''}">
     ${tense ? `<div class="danger-vignette" aria-hidden="true"></div>` : ''}
     ${renderTopbar(view)}
     ${over
       ? `<main class="over-layout">${phasePanel(view)}</main>`
-      : `<main class="layout${phoneFight ? ' is-phone-fight' : ''}">
+      : `<main class="layout${phoneFight ? ' is-phone-fight' : ''}${phoneVisit ? ' is-phone-visit' : ''}">
           ${phoneFight ? renderPhoneFightHud(view) : ''}
-          ${phoneFight ? '' : `<div class="rail-column">
+          ${phoneVisit ? renderPhoneVisitHud(view) : ''}
+          ${phoneCompact ? '' : `<div class="rail-column">
             ${phase.kind === 'shop'
               ? `${renderShopRail(view)}${renderItemsPanel(view)}`
               : phase.kind === 'curse'
@@ -6120,11 +6147,11 @@ function renderRun(view: RunView): string {
             ${renderLetterLedger(view)}
           </div>`}
           <section class="center-column">${phasePanel(view)}</section>
-          ${phoneFight ? '' : renderSidePanel(view)}
+          ${phoneCompact ? '' : renderSidePanel(view)}
           ${phoneFight ? renderPhoneItemBar(view) : ''}
         </main>`}
-    ${!over && !phoneFight ? renderMobileSpells(view) : ''}
-    ${!over && !phoneFight ? renderMobileItemDrawers(view) : ''}
+    ${!over && !phoneCompact ? renderMobileSpells(view) : ''}
+    ${!over && !phoneCompact ? renderMobileItemDrawers(view) : ''}
     ${!over ? renderFightAttackPopup(view, bossId) : ''}
     ${damageTutorialOpen && !over ? renderDamageTutorial() : ''}
     ${renderPurgeModal(view)}
