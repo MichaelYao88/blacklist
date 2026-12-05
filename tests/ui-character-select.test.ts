@@ -6,9 +6,18 @@ describe('character select', () => {
   let root: HTMLElement;
 
   const cards = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.character-card')];
+  const stripThumbs = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.character-strip-thumb')];
+  const thumb = (id: string): HTMLElement => root.querySelector<HTMLElement>(`.character-strip-thumb[data-id="${id}"]`)!;
+  const hero = (): HTMLElement | null => root.querySelector<HTMLElement>('.character-hero');
   const headerName = (): string => root.querySelector('.character-current')?.textContent ?? '';
   const activeId = (): string | undefined => cards().find((card) => card.classList.contains('active'))?.dataset.id;
-  const centeredId = (): string | undefined => cards().find((card) => card.classList.contains('is-centered'))?.dataset.id;
+  const centeredId = (): string | undefined => {
+    const stripCentered = stripThumbs().find((item) => item.classList.contains('is-centered'));
+    if (stripCentered) return stripCentered.dataset.id;
+    const cardCentered = cards().find((card) => card.classList.contains('is-centered'));
+    if (cardCentered) return cardCentered.dataset.id;
+    return hero()?.dataset.id;
+  };
   const action = (name: string): HTMLElement => root.querySelector<HTMLElement>(`[data-action="${name}"]`)!;
   const press = (key: 'ArrowLeft' | 'ArrowRight'): void => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true }));
@@ -24,18 +33,19 @@ describe('character select', () => {
     root = document.getElementById('app') as HTMLElement;
   });
 
-  it('renders carousel chrome and centers the selected character on first render', () => {
+  it('renders the portrait picker and centers the selected character on first render', () => {
     expect(cards()).toHaveLength(12);
     expect(action('character-prev').getAttribute('aria-label')).toBe('Previous character');
     expect(action('character-next').getAttribute('aria-label')).toBe('Next character');
-    const dots = [...root.querySelectorAll<HTMLElement>('.carousel-dot')];
-    expect(dots).toHaveLength(12);
-    expect(dots[0].classList.contains('active')).toBe(true);
-    expect(dots[0].getAttribute('aria-label')).toBe('Show The Soldier');
+    expect(stripThumbs()).toHaveLength(12);
+    expect(stripThumbs()[0].classList.contains('active')).toBe(true);
+    expect(stripThumbs()[0].classList.contains('is-centered')).toBe(true);
+    expect(stripThumbs()[0].getAttribute('aria-label')).toBe('Show The Soldier');
     expect(cards()[0].classList.contains('is-centered')).toBe(true);
     expect(centeredId()).toBe('runner');
     expect(activeId()).toBe('runner');
     expect(headerName()).toBe('The Soldier');
+    expect(hero()?.dataset.id).toBe('runner');
   });
 
   it('shows all twelve selectable cards once one character is unlocked and marks locked hints', () => {
@@ -74,8 +84,44 @@ describe('character select', () => {
     expect(updated[2].classList.contains('active')).toBe(true);
   });
 
-  it('moves the carousel with arrows and applies the selection rule', () => {
-    cards()[0].click();
+  it('uses painted art, sprite fallbacks, and ships no mockup switcher', () => {
+    expect(root.querySelector('.mockup-switcher')).toBeNull();
+    expect(root.querySelector('[data-char-mockup]')).toBeNull();
+    expect(document.documentElement.hasAttribute('data-char-mockup')).toBe(false);
+    expect(document.documentElement.hasAttribute('data-fade-mid')).toBe(false);
+
+    thumb('runner').click();
+    const painted = hero()!.querySelector<HTMLImageElement>('img.character-hero-art.painted');
+    expect(painted).not.toBeNull();
+    expect(painted!.getAttribute('src')).toContain('/runner/neutral.webp');
+
+    thumb('necromancer').click();
+    expect(hero()?.dataset.id).toBe('necromancer');
+    expect(hero()!.querySelector('img')).toBeNull();
+    expect(hero()!.querySelector('.character-hero-art.sprite')).not.toBeNull();
+    expect(thumb('necromancer').querySelector('.character-strip-art.sprite')).not.toBeNull();
+    expect(root.querySelector('.character-hero-kit.locked')?.textContent)
+      .toContain('Buy the Necronomicon');
+    expect(headerName()).toBe('The Soldier');
+
+    thumb('bilinguist').click();
+    expect(hero()?.dataset.id).toBe('bilinguist');
+    expect(hero()!.querySelector('img')).toBeNull();
+    expect(hero()!.querySelector('.character-hero-art.sprite')).not.toBeNull();
+
+    thumb('runner').click();
+    thumb('shotcaller').click();
+    expect(hero()?.dataset.id).toBe('shotcaller');
+    expect(hero()!.classList.contains('locked')).toBe(true);
+    expect(root.querySelector('.character-lock-badge')?.textContent).toBe('LOCKED');
+    expect(root.querySelector('.character-hero-kit.locked')?.textContent)
+      .toContain('Reach the first draft');
+    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('runner');
+  });
+
+  it('moves the picker with arrows and applies the selection rule', () => {
+    thumb('runner').click();
     expect(centeredId()).toBe('runner');
     expect(activeId()).toBe('runner');
 
@@ -109,31 +155,31 @@ describe('character select', () => {
     expect(headerName()).toBe('The Soldier');
   });
 
-  it('jumps with dots and applies the selection rule', () => {
-    cards()[0].click();
-    const dots = (): HTMLElement[] => [...root.querySelectorAll<HTMLElement>('.carousel-dot')];
+  it('jumps with the portrait strip and applies the selection rule', () => {
+    thumb('runner').click();
 
-    dots()[1].click();
+    thumb('shotcaller').click();
     expect(centeredId()).toBe('shotcaller');
     expect(activeId()).toBe('runner');
     expect(headerName()).toBe('The Soldier');
-    expect(dots()[1].classList.contains('active')).toBe(true);
-    expect(dots()[0].classList.contains('active')).toBe(false);
+    expect(thumb('shotcaller').classList.contains('active')).toBe(true);
+    expect(thumb('runner').classList.contains('active')).toBe(false);
+    expect(hero()?.dataset.id).toBe('shotcaller');
 
-    dots()[2].click();
+    thumb('pathfinder').click();
     expect(centeredId()).toBe('pathfinder');
     expect(activeId()).toBe('pathfinder');
     expect(headerName()).toBe('The Pathfinder');
 
-    dots()[1].click();
+    thumb('shotcaller').click();
     expect(centeredId()).toBe('shotcaller');
     expect(activeId()).toBe('pathfinder');
     expect(headerName()).toBe('The Pathfinder');
     expect(cards()[1].classList.contains('active')).toBe(false);
   });
 
-  it('moves the carousel with the keyboard from the title screen', () => {
-    cards()[0].click();
+  it('moves the picker with the keyboard from the title screen', () => {
+    thumb('runner').click();
     press('ArrowRight');
     expect(centeredId()).toBe('shotcaller');
     expect(activeId()).toBe('runner');
@@ -155,7 +201,7 @@ describe('character select', () => {
   });
 
   it('starts the run as the selected character', () => {
-    root.querySelector<HTMLElement>('[data-action="character-dot"][data-index="2"]')!.click();
+    thumb('pathfinder').click();
     expect(centeredId()).toBe('pathfinder');
     action('new-run').click();
     const saved = localStorage.getItem('blacklist.run.v1');
@@ -169,7 +215,7 @@ describe('character select', () => {
     action('abandon').click();
     window.confirm = originalConfirm;
 
-    cards()[0].click();
+    thumb('runner').click();
     expect(activeId()).toBe('runner');
     action('character-next').click();
     expect(centeredId()).toBe('shotcaller');

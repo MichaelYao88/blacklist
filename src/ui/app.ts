@@ -1949,13 +1949,10 @@ app.addEventListener('click', (event) => {
       break;
     case 'character': {
       const id = target.dataset.id ?? '';
-      if (readMeta().characters.includes(id)) {
-        selectedCharacter = id;
-        const tipId = id === 'pathfinder' || id === 'purgamist' ? id : null;
-        characterTip = tipId && !readMeta().dismissedCharacterTips.includes(tipId) ? tipId : null;
-        characterTipMute = false;
-        centerCharacterCarouselOn(id);
-      }
+      // Center any thumb or card, locked or not. Only an unlocked character is
+      // selected; applyCharacterCarouselSelection enforces that rule.
+      centerCharacterCarouselOn(id);
+      applyCharacterCarouselSelection(id);
       render();
       break;
     }
@@ -1965,11 +1962,6 @@ app.addEventListener('click', (event) => {
     case 'character-next':
       moveCharacterCarousel(characterCarouselIndex + 1);
       break;
-    case 'character-dot': {
-      const index = Number(target.dataset.index);
-      if (Number.isInteger(index)) moveCharacterCarousel(index);
-      break;
-    }
     case 'toggle-character-tip-mute':
       characterTipMute = !characterTipMute;
       render();
@@ -3079,6 +3071,24 @@ function syncCharacterCarouselFromScroll(): void {
 }
 
 function restoreCharacterCarousel(): void {
+  const strip = app!.querySelector<HTMLElement>('[data-character-strip]');
+  const thumb = strip?.querySelectorAll<HTMLElement>('.character-strip-thumb')[characterCarouselIndex];
+  if (strip && thumb) {
+    const stripRect = strip.getBoundingClientRect();
+    const thumbRect = thumb.getBoundingClientRect();
+    if (stripRect.width > 0 && thumbRect.width > 0) {
+      const left = strip.scrollLeft
+        + (thumbRect.left - stripRect.left)
+        - (stripRect.width - thumbRect.width) / 2;
+      const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
+      if (typeof strip.scrollTo === 'function') {
+        strip.scrollTo({ left, behavior });
+      } else {
+        strip.scrollLeft = left;
+      }
+      return;
+    }
+  }
   const viewport = app!.querySelector<HTMLElement>('[data-carousel-scroller]');
   if (!viewport) return;
   const card = viewport.querySelectorAll<HTMLElement>('.character-card')[characterCarouselIndex];
@@ -3107,6 +3117,70 @@ app.addEventListener('scroll', (event) => {
   }, 140);
 }, true);
 
+function characterKitText(character: CharacterDef, language: ReturnType<typeof readMeta>['language']): string {
+  const items = character.items
+    .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
+  const curses = character.curses
+    .map((id) => curseName(id, language));
+  const foods = (character.startingFoods ?? [])
+    .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
+  return [...items, ...curses, ...foods].join(', ');
+}
+
+function characterHeroArt(character: CharacterDef): string {
+  const painted = portraitUrl(character.id, 'neutral');
+  if (painted) {
+    return `<img class="character-hero-art painted" src="${painted}" alt="" draggable="false" />`;
+  }
+  return `<i class="character-hero-art sprite ${characterPortraitClass(character.id)}" aria-hidden="true" style="--art:url('${characterSprite(character.id).portrait}')"></i>`;
+}
+
+function characterStripArt(character: CharacterDef): string {
+  const painted = portraitUrl(character.id, 'neutral');
+  if (painted) {
+    return `<i class="character-strip-art painted" aria-hidden="true" style="--art:url('${painted}')"></i>`;
+  }
+  return `<i class="character-strip-art sprite ${characterPortraitClass(character.id)}" aria-hidden="true" style="--art:url('${characterSprite(character.id).portrait}')"></i>`;
+}
+
+function renderPortraitPicker(roster: CharacterDef[], meta: ReturnType<typeof readMeta>): string {
+  const index = characterCarouselIndex;
+  const character = roster[index];
+  const locked = !meta.characters.includes(character.id);
+  const kit = characterKitText(character, meta.language);
+  return `
+  <div class="character-portrait-picker">
+    <div class="character-hero ${locked ? 'locked' : ''}" data-id="${escapeHtml(character.id)}">
+      ${characterHeroArt(character)}
+      ${locked ? '<span class="character-lock-badge">LOCKED</span>' : ''}
+    </div>
+    <div class="character-hero-info">
+      <div class="character-hero-name-row">
+        <h3 class="character-hero-name">${escapeHtml(character.name)}</h3>
+        <span class="character-hero-stats">${character.maxHp} HP · ${character.armor} ARMOR</span>
+      </div>
+      <p class="character-hero-tagline">${escapeHtml(character.tagline)}</p>
+      ${locked
+        ? `<p class="character-hero-kit locked">${escapeHtml(character.unlockHint ?? 'Locked')}</p>`
+        : `<p class="character-hero-kit">${escapeHtml(kit || 'No starting items')}</p>`}
+    </div>
+    <div class="character-strip" data-character-strip role="tablist" aria-label="Character portraits">
+      ${roster.map((thumb, thumbIndex) => {
+        const thumbLocked = !meta.characters.includes(thumb.id);
+        const active = thumbIndex === index;
+        return `<button type="button" class="character-strip-thumb ${active ? 'active is-centered' : ''} ${thumbLocked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(thumb.id)}" role="tab" aria-selected="${active}" aria-label="Show ${escapeHtml(thumb.name)}" title="${escapeHtml(thumb.name)}${thumbLocked ? ` — ${escapeHtml(thumb.unlockHint ?? 'Locked')}` : ''}">
+          ${characterStripArt(thumb)}
+          <span class="character-strip-name">${escapeHtml(thumb.name)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+    <div class="character-portrait-arrows">
+      <button type="button" class="btn tiny ghost" data-action="character-prev" aria-label="Previous character">‹ PREV</button>
+      <button type="button" class="btn tiny ghost" data-action="character-next" aria-label="Next character">NEXT ›</button>
+    </div>
+  </div>`;
+}
+
 function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
   if (meta.characters.length <= 1) return '';
   if (
@@ -3130,17 +3204,10 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
       <span class="character-current">${escapeHtml(CHARACTER_BY_ID.get(selectedCharacter)?.name ?? 'The Soldier')}</span>
     </div>
     <div class="character-carousel">
-      <button type="button" class="carousel-arrow carousel-prev" data-action="character-prev" aria-label="Previous character">‹</button>
       <div class="character-grid" data-carousel-scroller>
         ${roster.map((character, index) => {
           const locked = !meta.characters.includes(character.id);
-          const items = character.items
-            .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
-          const curses = character.curses
-            .map((id) => curseName(id, meta.language));
-          const foods = (character.startingFoods ?? [])
-            .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
-          const kit = [...items, ...curses, ...foods].join(', ');
+          const kit = characterKitText(character, meta.language);
           return `<button class="character-card ${character.id === selectedCharacter ? 'active' : ''} ${index === characterCarouselIndex ? 'is-centered' : ''} ${locked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(character.id)}" data-slide-index="${index}" ${locked ? 'disabled' : ''}>
             <i class="character-portrait ${characterPortraitClass(character.id)}" aria-hidden="true" style="${characterPortraitStyle(character.id)}"></i>
             <span class="character-name">${escapeHtml(character.name)}</span>
@@ -3152,11 +3219,8 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
           </button>`;
         }).join('')}
       </div>
-      <button type="button" class="carousel-arrow carousel-next" data-action="character-next" aria-label="Next character">›</button>
     </div>
-    <div class="carousel-dots" role="tablist" aria-label="Character slides">
-      ${roster.map((character, index) => `<button type="button" class="carousel-dot ${index === characterCarouselIndex ? 'active' : ''}" data-action="character-dot" data-index="${index}" role="tab" aria-selected="${index === characterCarouselIndex}" aria-label="Show ${escapeHtml(character.name)}"></button>`).join('')}
-    </div>
+    ${renderPortraitPicker(roster, meta)}
   </div>`;
 }
 
