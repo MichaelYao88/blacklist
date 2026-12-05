@@ -7357,6 +7357,20 @@ img.mysterious-sprite {
     letter-spacing: 0.04em;
   }
 
+  /* Keep only the music mute control; the track name collided with the wordmark. */
+  .shell.is-phone-fight .topbar .music-kicker,
+  .shell.is-phone-fight .topbar .music-now,
+  .shell.is-phone-fight .topbar .music-boss {
+    display: none;
+  }
+
+  .shell.is-phone-fight .topbar .music-controls {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
   .layout.is-phone-fight {
     display: flex;
     flex-direction: column;
