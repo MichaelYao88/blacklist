@@ -7300,3 +7300,416 @@ img.mysterious-sprite {
 .intro-splash--reduced .intro-splash__orbits {
   display: none;
 }
+
+/* ── phone fight HUD ──────────────────────────────────────────────────────
+   All extraneous pieces are rendered only when isPhoneLayout(), so these
+   rules are scoped to the .is-phone-fight shell/layout. Tablet and desktop
+   never get this class. */
+.phone-fight-hud,
+.phone-item-bar,
+.fight-attack-popup {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  /* The floating HUD is replaced by the in-flow rows on phones. */
+  #mobile-timer-root,
+  #mobile-damage-root,
+  #mobile-vitals-root {
+    display: none !important;
+  }
+
+  .shell.is-phone-fight {
+    padding: 6px 6px 0;
+  }
+
+  .shell.is-phone-fight .topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .shell.is-phone-fight .topbar .brand {
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-overflow: ellipsis;
+  }
+
+  .shell.is-phone-fight .topbar .top-stats {
+    display: none;
+  }
+
+  .shell.is-phone-fight .topbar .top-actions {
+    order: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .shell.is-phone-fight .topbar .btn.tiny {
+    padding: 5px 6px;
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* Keep only the music mute control; the track name collided with the wordmark. */
+  .shell.is-phone-fight .topbar .music-kicker,
+  .shell.is-phone-fight .topbar .music-now,
+  .shell.is-phone-fight .topbar .music-boss {
+    display: none;
+  }
+
+  .shell.is-phone-fight .topbar .music-controls {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .layout.is-phone-fight {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .layout.is-phone-fight .center-column {
+    order: 2;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .layout.is-phone-fight .board-panel {
+    gap: 8px;
+    padding: 8px 6px;
+  }
+
+  .layout.is-phone-fight .board {
+    width: 100%;
+    max-width: 300px;
+    gap: 4px;
+  }
+
+  .layout.is-phone-fight .board-row {
+    gap: 4px;
+  }
+
+  .layout.is-phone-fight .board .tile-letter {
+    font-size: clamp(1rem, 5vw, 1.35rem);
+  }
+
+  .layout.is-phone-fight .counts {
+    margin: 2px 0 1px;
+    font-size: 0.55rem;
+  }
+
+  .layout.is-phone-fight .board-divider {
+    gap: 5px;
+    margin: 0;
+  }
+
+  .layout.is-phone-fight .keyboard {
+    width: 100%;
+    max-width: 360px;
+    gap: 4px;
+  }
+
+  .layout.is-phone-fight .key-row {
+    gap: 3px;
+  }
+
+  .layout.is-phone-fight .key {
+    height: 36px;
+    font-size: 0.62rem;
+  }
+
+  .layout.is-phone-fight .key.wide {
+    font-size: 0.54rem;
+  }
+
+  .phone-fight-hud {
+    order: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .phone-hud-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .phone-hud-map-row {
+    align-items: center;
+  }
+
+  .phone-hud-floor {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .phone-hud-floor .rail-level {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    overflow: hidden;
+  }
+
+  .phone-hud-floor .rail-level-top {
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .phone-hud-floor .rail-level-kicker {
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+  }
+
+  .phone-hud-floor .rail-level-value {
+    font-size: 0.98rem;
+  }
+
+  .phone-hud-floor .rail-map {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 32px;
+  }
+
+  .phone-hud-gold {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 58px;
+    padding: 6px 8px;
+    border: 1px solid rgba(231, 184, 90, 0.34);
+    border-radius: 8px;
+    background: rgba(231, 184, 90, 0.08);
+    color: var(--gold-soft);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phone-hud-gold b {
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+
+  .phone-hud-timer-row {
+    align-items: stretch;
+  }
+
+  .phone-hud-timer {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 5px 9px 8px;
+  }
+
+  .phone-hud-timer .timer-label {
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+  }
+
+  .phone-hud-timer b {
+    font-size: 1.1rem;
+  }
+
+  .phone-hud-damage {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 5px 8px;
+  }
+
+  .phone-hud-damage .guess-damage-label {
+    font-size: 0.46rem;
+    letter-spacing: 0.06em;
+  }
+
+  .phone-hud-damage .guess-damage-value {
+    font-size: 0.82rem;
+  }
+
+  .phone-hud-controls {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .phone-menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    background: rgba(27, 21, 39, 0.96);
+    color: var(--violet);
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .phone-menu-toggle b {
+    color: var(--gold);
+    font-size: 0.58rem;
+  }
+
+  .phone-menu-toggle[aria-expanded="true"] {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .phone-hud-vitals {
+    min-width: 0;
+  }
+
+  .phone-hud-vitals .mini-player {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .phone-hud-vitals .fighter-name {
+    display: none;
+  }
+
+  .phone-hud-vitals .fighter-head {
+    justify-content: center;
+  }
+
+  .phone-hud-vitals .hp-numbers {
+    font-size: 1rem;
+  }
+
+  .phone-hud-vitals .big-hp {
+    height: 7px;
+    margin-top: 2px;
+  }
+
+  .phone-hud-vitals .armor-line {
+    gap: 4px;
+    margin-top: 3px;
+  }
+
+  .phone-hud-vitals .armor-bar {
+    height: 6px;
+  }
+
+  .phone-hud-vitals .armor-text {
+    font-size: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .phone-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background:
+      radial-gradient(420px 220px at 0% 0%, rgba(139, 107, 217, 0.16), transparent 70%),
+      rgba(13, 10, 20, 0.985);
+    box-shadow: 0 24px 60px -30px #000;
+  }
+
+  .phone-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .phone-menu-list .item-card,
+  .phone-menu-list .spell-card {
+    padding: 8px;
+  }
+
+  .phone-item-bar {
+    order: 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 56px;
+    padding: 6px;
+    margin-top: 2px;
+    background: #000;
+    border-top: 1px solid var(--line);
+  }
+
+  .phone-item-use {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 0.6rem;
+  }
+
+  .fight-attack-popup {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(64px, 24vh) 12px 150px;
+    pointer-events: none;
+  }
+
+  .fight-attack-card {
+    width: min(300px, 100%);
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(29, 23, 41, 0.985), rgba(13, 10, 20, 0.985));
+    box-shadow: 0 30px 80px -30px #000;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  .fight-attack-card .panel-kicker {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+
+  .fight-attack-arena {
+    margin-top: 6px;
+  }
+
+  .fight-attack-arena .mini-stage {
+    max-width: 250px;
+    margin: 0 auto;
+  }
+
+  .fight-attack-hint {
+    margin: 6px 0 0;
+    color: var(--faint);
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
