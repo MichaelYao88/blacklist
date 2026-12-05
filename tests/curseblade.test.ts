@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CONTENT, ITEM_BY_ID } from '../src/content';
 import { chooseCursebladeWord } from '../src/core/curseblade';
 import { scoreGuess } from '../src/core/score';
-import { game } from '../src/game';
+import { createCore, game } from '../src/game';
 
 describe('Curseblade', () => {
   it('starts the damage multiplier three guesses earlier', () => {
@@ -84,5 +84,16 @@ describe('Curseblade', () => {
       return truth.every((tile, index) => tile === target[index]);
     });
     expect(matches).toEqual([round.answer]);
+  });
+
+  it('never autoguesses from the valid-only dictionary', () => {
+    const core = createCore({
+      ...CONTENT,
+      answers: ['crane'],
+      valid: new Set(['crane', 'slate']),
+    });
+    const run = core.newRun({ seed: 'curseblade-valid-only', character: 'shotcaller' });
+    expect(run.state.round?.answer).toBe('crane');
+    expect(run.state.round?.guesses).toHaveLength(0);
   });
 });

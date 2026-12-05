@@ -218,6 +218,21 @@ describe('Bilingualism / Trilingualism curse', () => {
     expect(guessed.state.round?.guesses[0]?.word).toBe('bloem');
   });
 
+  it('lets the Curseblade use partner answers but not valid-only words', () => {
+    const core = createCore({
+      ...CONTENT,
+      answers: ['crane'],
+      partnerAnswers: { ...CONTENT.partnerAnswers, es: ['avion'] },
+      valid: new Set(['crane', 'avion', 'slate']),
+    });
+    let run = core.newRun({ seed: 'bilingual-curseblade', character: 'shotcaller' });
+    withPartners(run.state, ['es']);
+    run = nextBattle(core, run.state);
+    const word = run.state.round?.guesses[0]?.word;
+    expect(['crane', 'avion']).toContain(word);
+    expect(word).not.toBe('slate');
+  });
+
   it('takes a second stack into Trilingualism and never offers a third', () => {
     const def = CURSE_BY_ID.get('bilingualism')!;
     const core = createCore({ ...CONTENT, curses: [def] });

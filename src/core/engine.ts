@@ -1432,9 +1432,10 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'message', text: 'Triggerless swallows the autoguess.' });
           break;
         }
+        const pool = answerPool(state);
         const word = chooseCursebladeWord({
-          answers: content.answers,
-          valid: content.valid,
+          answers: pool,
+          valid: new Set(pool),
           answer: round.answer,
           excluded: new Set([
             ...state.blacklist,
