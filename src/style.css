@@ -7713,3 +7713,337 @@ img.mysterious-sprite {
     text-transform: uppercase;
   }
 }
+
+/* ── phone shop / event / curse visit layout ──────────────────────────────
+   Reuses the #30 phone HUD rows (map + gold, items | vitals | spells) but
+   drops the fight timer, incoming-damage row, bottom usable-item bar, edge
+   tabs, and in-flow rails. Scoped to .is-phone-visit so the fight HUD and
+   the 621–860px stacked layout stay untouched. */
+@media (max-width: 620px) {
+  .shell.is-phone-visit {
+    padding: 6px 6px 0;
+  }
+
+  .shell.is-phone-visit .topbar {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .shell.is-phone-visit .topbar .brand {
+    flex: 0 1 auto;
+    overflow: hidden;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-overflow: ellipsis;
+  }
+
+  .shell.is-phone-visit .topbar .top-stats {
+    display: none;
+  }
+
+  .shell.is-phone-visit .topbar .top-actions {
+    order: 0;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .shell.is-phone-visit .topbar .btn.tiny {
+    padding: 5px 6px;
+    font-size: 0.56rem;
+    letter-spacing: 0.04em;
+  }
+
+  .shell.is-phone-visit .topbar .music-kicker,
+  .shell.is-phone-visit .topbar .music-now,
+  .shell.is-phone-visit .topbar .music-boss {
+    display: none;
+  }
+
+  .shell.is-phone-visit .topbar .music-controls {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .layout.is-phone-visit {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: stretch;
+  }
+
+  .layout.is-phone-visit .center-column {
+    order: 2;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* The rails and side panels live in the HUD now. */
+  .layout.is-phone-visit .shop-rail,
+  .layout.is-phone-visit .curse-rail,
+  .layout.is-phone-visit .battle-rail,
+  .layout.is-phone-visit .side-panel,
+  .layout.is-phone-visit .items-panel,
+  .shell.is-phone-visit .mobile-spells,
+  .shell.is-phone-visit .mobile-item {
+    display: none !important;
+  }
+
+  .shell.is-phone-visit .mobile-spells-tab,
+  .shell.is-phone-visit .mobile-item-tab {
+    display: none !important;
+  }
+
+  .layout.is-phone-visit .phase-card {
+    padding: 10px 9px 12px;
+  }
+
+  .layout.is-phone-visit .phase-card h2 {
+    margin: 4px 0 8px;
+    font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+  }
+
+  .layout.is-phone-visit .phase-card > .muted {
+    font-size: 0.68rem;
+    line-height: 1.4;
+    margin: 0 auto 4px;
+  }
+
+  .layout.is-phone-visit .choice-confirm {
+    position: static;
+    margin-top: 8px;
+    padding: 8px 0 0;
+    background: transparent;
+    border-radius: 0;
+  }
+
+  .layout.is-phone-visit .choice-confirm .hint {
+    display: none;
+  }
+
+  /* Shop: compact 2-column grid with a tight action row underneath. */
+  .layout.is-phone-visit .phase-card.shop {
+    padding: 8px 7px 10px;
+  }
+
+  .layout.is-phone-visit .offer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .layout.is-phone-visit .offer-card {
+    gap: 4px;
+    padding: 8px;
+    border-radius: 7px;
+  }
+
+  .layout.is-phone-visit .offer-top {
+    gap: 4px;
+  }
+
+  .layout.is-phone-visit .offer-top .item-emoji {
+    font-size: 1.15rem;
+  }
+
+  .layout.is-phone-visit .offer-badges {
+    gap: 3px;
+  }
+
+  .layout.is-phone-visit .offer-card .tag,
+  .layout.is-phone-visit .offer-card .slot-note {
+    height: 15px;
+    padding: 0 4px;
+    font-size: 0.44rem;
+    letter-spacing: 0.04em;
+  }
+
+  .layout.is-phone-visit .offer-card h3 {
+    font-size: 0.82rem;
+    line-height: 1.15;
+  }
+
+  .layout.is-phone-visit .offer-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.58rem;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .layout.is-phone-visit .offer-card .btn {
+    width: 100%;
+    min-height: 34px;
+    margin-top: auto;
+    padding: 6px 4px;
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+  }
+
+  .layout.is-phone-visit .shop-actions {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .layout.is-phone-visit .shop-actions .btn {
+    flex: 1 1 0;
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 0.6rem;
+  }
+
+  .layout.is-phone-visit .phase-card.shop > .hint:not(.coupon-hint) {
+    display: none;
+  }
+
+  .layout.is-phone-visit .phase-card.shop .coupon-hint {
+    margin: 0 0 6px;
+    font-size: 0.58rem;
+    line-height: 1.3;
+  }
+
+  /* Event: full-width happening card, choices stay a vertical list. */
+  .layout.is-phone-visit .phase-card.happening {
+    padding: 10px 9px 12px;
+  }
+
+  .layout.is-phone-visit .happening-desc {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .layout.is-phone-visit .option-list {
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .layout.is-phone-visit .happening-option {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px 9px;
+  }
+
+  .layout.is-phone-visit .happening-option b {
+    font-size: 0.84rem;
+  }
+
+  .layout.is-phone-visit .happening-option p {
+    margin-top: 2px;
+    font-size: 0.62rem;
+    line-height: 1.35;
+  }
+
+  .layout.is-phone-visit .happening-option .odds {
+    gap: 1px;
+    font-size: 0.58rem;
+  }
+
+  .layout.is-phone-visit .happening-option .preview-chip {
+    padding: 2px 6px;
+    font-size: 0.54rem;
+  }
+
+  .layout.is-phone-visit .happening-option .warn {
+    font-size: 0.54rem;
+  }
+
+  .layout.is-phone-visit .happening-option .btn {
+    justify-self: stretch;
+    min-height: 34px;
+    padding: 6px 8px;
+    font-size: 0.6rem;
+  }
+
+  .layout.is-phone-visit .story-stage {
+    min-height: 0;
+    margin: 4px auto 2px;
+    gap: 12px;
+  }
+
+  .layout.is-phone-visit .story-sprite {
+    max-height: 76px;
+  }
+
+  .layout.is-phone-visit .story-portrait {
+    max-width: 76px;
+  }
+
+  .layout.is-phone-visit .story-dialogue {
+    margin: 6px auto 2px;
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+
+  .layout.is-phone-visit .story-options {
+    margin-top: 8px;
+  }
+
+  .layout.is-phone-visit .resolution {
+    margin-top: 8px;
+    padding: 9px;
+    font-size: 0.68rem;
+  }
+
+  /* Curse draft: both cards in one row, confirm below (never overlapping). */
+  .layout.is-phone-visit .phase-card.curse-draft {
+    padding: 10px 9px 12px;
+  }
+
+  .layout.is-phone-visit .phase-card.curse-draft h2 {
+    margin: 4px 0 6px;
+  }
+
+  .layout.is-phone-visit .curse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .layout.is-phone-visit .curse-card {
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .layout.is-phone-visit .curse-card-art {
+    width: 52px;
+    height: 52px;
+  }
+
+  .layout.is-phone-visit .curse-card .tag {
+    height: 16px;
+    padding: 0 4px;
+    font-size: 0.42rem;
+    letter-spacing: 0.04em;
+  }
+
+  .layout.is-phone-visit .curse-card b {
+    font-size: 0.8rem;
+    line-height: 1.15;
+  }
+
+  .layout.is-phone-visit .curse-card p {
+    font-size: 0.58rem;
+    line-height: 1.3;
+  }
+
+  .layout.is-phone-visit .curse-card ul {
+    padding-left: 12px;
+    font-size: 0.56rem;
+    line-height: 1.3;
+  }
+
+  .layout.is-phone-visit .curse-take {
+    font-size: 0.54rem;
+    letter-spacing: 0.05em;
+  }
+
+  .layout.is-phone-visit .curse-draft .choice-confirm .btn {
+    min-height: 38px;
+  }
+}
