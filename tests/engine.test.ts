@@ -255,8 +255,8 @@ describe('cursed run setup', () => {
     const bilinguist = game.newRun({ seed: 'preset-bilinguist', character: 'bilinguist' }).state;
     expect(bilinguist.character).toBe('bilinguist');
     expect(bilinguist.maxHp).toBe(50);
-    expect(bilinguist.maxArmor).toBe(6);
-    expect(bilinguist.armor).toBe(6);
+    expect(bilinguist.maxArmor).toBe(5);
+    expect(bilinguist.armor).toBe(5);
     expect(bilinguist.gold).toBe(2);
     expect(bilinguist.items).toEqual([]);
     expect(bilinguist.curses).toEqual([{ id: 'bilingualism', stacks: 1, startingStacks: 1 }]);

@@ -244,7 +244,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 12 HP, no armor and 10 gold.
 - **The Tracer** is unlocked by default for now. She starts with **The Journal**, the **Sparse Shelves** curse, 14 HP, 3 armor and 10 gold. The Journal shows a previous runner's attempt at the current answer; the opening words are legible, while later rows show only their green/yellow tiles. Its pages stay fixed until the answer changes.
-- **The Bilinguist** is unlocked by default. They start with the **Bilingualism** curse, 50 HP, 6 armor and only 2 gold, and must pick a partner language before the first floor.
+- **The Bilinguist** is unlocked by default. They start with the **Bilingualism** curse, 50 HP, 5 armor and only 2 gold, and must pick a partner language before the first floor.
 - Once any character is unlocked, the title screen shows all twelve selectable character cards in a 6-column desktop grid (locked cards list their unlock hint). Unlocks persist across runs and a large popup announces each new character.
 
 ## Story

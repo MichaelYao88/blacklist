@@ -150,7 +150,7 @@ export const CHARACTERS: CharacterDef[] = [
     tagline: 'Two dictionaries. One answer.',
     description: 'A polyglot carrying the Bilingualism curse. Fifty health and heavy armor, but almost no coin to spend on a way through.',
     maxHp: 50,
-    armor: 6,
+    armor: 5,
     startingGold: 2,
     items: [],
     curses: ['bilingualism'],
