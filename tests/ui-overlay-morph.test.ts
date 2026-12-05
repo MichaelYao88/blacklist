@@ -9,7 +9,7 @@ function setMobileMatchMedia(matches: boolean): void {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches,
+      matches: matches && query !== '(max-width: 620px)',
       media: query,
       onchange: null,
       addListener: () => undefined,

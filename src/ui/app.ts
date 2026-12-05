@@ -316,9 +316,17 @@ document.body.appendChild(countdownRoot);
 let countdownShown = 0;
 
 const MOBILE_LAYOUT_QUERY = '(max-width: 860px)';
+const PHONE_LAYOUT_QUERY = '(max-width: 620px)';
 function isMobileLayout(): boolean {
   return typeof window.matchMedia === 'function'
     && window.matchMedia(MOBILE_LAYOUT_QUERY).matches;
+}
+
+// Phones get a shorter, all-in-flow fight layout on top of the mobile
+// behaviour above. Tablets keep the 860px stacked layout untouched.
+function isPhoneLayout(): boolean {
+  return typeof window.matchMedia === 'function'
+    && window.matchMedia(PHONE_LAYOUT_QUERY).matches;
 }
 
 // The floating timer lives outside the render tree so its position and value
@@ -337,6 +345,15 @@ let journalDrawerOpen = false;
 let listModalOpen = false;
 let journalModalOpen = false;
 let listInputValue = '';
+// Phone fight dropdowns. They overlay the board while open and close on a
+// selection or a tap outside, unlike the left-edge drawers used on tablets.
+let phoneItemsOpen = false;
+let phoneSpellsOpen = false;
+
+// After-word attack popup (phones only). It is deliberately outside the
+// keyboard and expires on its own so it can never block the next guess.
+let attackPopupOpen = false;
+let attackPopupTimer: number | undefined;
 
 // Mobile item shortcuts. The drawers share one open-at-a-time behaviour, and the
 // open flag survives the once-per-second re-render.
@@ -374,6 +391,31 @@ function closeMobileDrawers(): void {
   necroDrawerOpen = false;
   listDrawerOpen = false;
   journalDrawerOpen = false;
+}
+
+function closePhoneMenus(): void {
+  phoneItemsOpen = false;
+  phoneSpellsOpen = false;
+}
+
+function dismissAttackPopup(): void {
+  attackPopupOpen = false;
+  if (attackPopupTimer) {
+    window.clearTimeout(attackPopupTimer);
+    attackPopupTimer = undefined;
+  }
+}
+
+function showAttackPopup(): void {
+  if (!isPhoneLayout()) return;
+  attackPopupOpen = true;
+  if (attackPopupTimer) window.clearTimeout(attackPopupTimer);
+  attackPopupTimer = window.setTimeout(() => {
+    attackPopupOpen = false;
+    attackPopupTimer = undefined;
+    render();
+  }, 1_000);
+  render();
 }
 
 // The floating incoming-damage panel mirrors the timer: it lives outside the
@@ -1465,6 +1507,17 @@ function processEvents(events: GameEvent[]): void {
     }
   }
 
+  // Phones get a short attack popup after every scored player word. It is
+  // suppressed under 20s on the clock so it never hides the endgame.
+  if (playerGuessed && !playerDied && isPhoneLayout()) {
+    const popupView = host.view();
+    const popupBoard = popupView?.phase.kind === 'round' ? popupView.phase.board : null;
+    const remaining = popupBoard?.remainingMs ?? null;
+    if (remaining === null || remaining >= 20_000) {
+      showAttackPopup();
+    }
+  }
+
   const phoneFriend = events.some(
     (event) => event.type === 'spellCast' && event.spell.id === 'phone-friend',
   );
@@ -1865,7 +1918,22 @@ app.addEventListener('click', (event) => {
   }
   sfx.unlock();
   music.unlock();
+  const clickElement = event.target instanceof Element ? event.target : null;
   const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-action]');
+  const insidePhoneMenu = Boolean(clickElement?.closest('.phone-dropdown'));
+  const phoneMenuToggle = Boolean(target?.classList.contains('phone-menu-toggle'));
+  if (
+    isPhoneLayout()
+    && (phoneItemsOpen || phoneSpellsOpen)
+    && !insidePhoneMenu
+    && !phoneMenuToggle
+  ) {
+    closePhoneMenus();
+    if (!target) {
+      render();
+      return;
+    }
+  }
   if (!target) {
     if (armedAction) {
       clearArmedAction();
@@ -2060,6 +2128,24 @@ app.addEventListener('click', (event) => {
       render();
       break;
     }
+    case 'toggle-phone-items': {
+      const next = !phoneItemsOpen;
+      closePhoneMenus();
+      phoneItemsOpen = next;
+      render();
+      break;
+    }
+    case 'toggle-phone-spells': {
+      const next = !phoneSpellsOpen;
+      closePhoneMenus();
+      phoneSpellsOpen = next;
+      render();
+      break;
+    }
+    case 'dismiss-attack-popup':
+      dismissAttackPopup();
+      render();
+      break;
     case 'toggle-spells': {
       const next = !spellsDrawerOpen;
       closeMobileDrawers();
@@ -2127,6 +2213,7 @@ app.addEventListener('click', (event) => {
       }
       journalModalOpen = true;
       closeMobileDrawers();
+      closePhoneMenus();
       render();
       break;
     }
@@ -2143,6 +2230,7 @@ app.addEventListener('click', (event) => {
       listModalOpen = true;
       listInputValue = view ? listDefaultExcluded(view).join('').toUpperCase() : '';
       closeMobileDrawers();
+      closePhoneMenus();
       render();
       app!.querySelector<HTMLInputElement>('[data-list-input]')?.focus();
       break;
@@ -2174,9 +2262,11 @@ app.addEventListener('click', (event) => {
       submitGuess();
       break;
     case 'cast':
+      closePhoneMenus();
       dispatchCommand({ type: 'castSpell', instance: target.dataset.id ?? '' });
       break;
     case 'use':
+      closePhoneMenus();
       dispatchCommand({ type: 'useItem', instance: target.dataset.id ?? '' });
       break;
     case 'buy':
@@ -3919,7 +4009,7 @@ function renderTimer(view: RunView, board: BoardView): string {
 }
 
 function updateMobileTimerVisibility(): void {
-  if (!isMobileLayout() || !mobileTimerTarget) {
+  if (!isMobileLayout() || isPhoneLayout() || !mobileTimerTarget) {
     mobileTimerRoot.classList.remove('is-visible');
     mobileTimerRoot.setAttribute('aria-hidden', 'true');
     return;
@@ -3966,7 +4056,7 @@ function syncMobileTimer(view: RunView | null): void {
 }
 
 function updateMobileDamageVisibility(): void {
-  if (!isMobileLayout() || !mobileDamageTarget) {
+  if (!isMobileLayout() || isPhoneLayout() || !mobileDamageTarget) {
     mobileDamageRoot.classList.remove('is-visible');
     mobileDamageRoot.setAttribute('aria-hidden', 'true');
     return;
@@ -4006,7 +4096,7 @@ function syncMobileDamage(view: RunView | null): void {
 const MOBILE_VITALS_FLOAT_BOTTOM = 40;
 
 function updateMobileVitalsVisibility(): void {
-  if (!isMobileLayout() || !mobileVitalsTarget) {
+  if (!isMobileLayout() || isPhoneLayout() || !mobileVitalsTarget) {
     mobileVitalsRoot.classList.remove('is-visible');
     mobileVitalsRoot.setAttribute('aria-hidden', 'true');
     return;
@@ -4417,6 +4507,184 @@ function renderMysteriousRoom(): string {
     ${finaleLine ? `<p class="mysterious-story">${escapeHtml(finaleLine)}</p>` : ''}
     ${itemLine ? `<p class="mysterious-item-line">${escapeHtml(itemLine)}</p>` : ''}
     <button class="btn primary big" data-action="claim-victory">CLAIM VICTORY</button>
+  </div>`;
+}
+
+function phoneTimerHtml(view: RunView, board: BoardView): string {
+  if (board.timerMode === 'hidden') return '';
+  const countUp = board.timerMode === 'countup';
+  const time = countUp ? formatTime(board.elapsedMs) : formatTime(board.remainingMs);
+  const label = countUp
+    ? 'TIME'
+    : board.timerFrozen
+      ? 'FROZEN'
+      : 'RUN ENDS IN';
+  const pct = countUp || !board.timerStartMs || board.remainingMs === null
+    ? 100
+    : Math.max(0, Math.min(100, (board.remainingMs / board.timerStartMs) * 100));
+  const urgent = !countUp && board.remainingMs !== null && board.remainingMs <= 15_000;
+  return `<div class="timer phone-hud-timer ${urgent ? 'urgent' : ''} ${board.timerFrozen ? 'frozen' : ''}">
+    <span class="timer-label">${label}</span>
+    <b>${time}</b>
+    <div class="timer-bar"><i style="width:${pct}%"></i></div>
+  </div>`;
+}
+
+function phoneDamageHtml(board: BoardView): string {
+  const safe = board.freeGuessesLeft > 0
+    || board.noGuessDamage
+    || board.shielded
+    || board.guessImmuneMsLeft > 0;
+  const value = safe ? 0 : board.nextGuessDamage;
+  const fmt = (amount: number): string => (
+    Number.isInteger(amount) ? String(amount) : amount.toFixed(1)
+  );
+  return `<div class="guess-damage phone-hud-damage ${safe ? 'safe' : ''}">
+    <span class="guess-damage-label">INCOMING</span>
+    <b class="guess-damage-value">${safe ? 'FREE' : `⚔️ ${fmt(value)}`}</b>
+  </div>`;
+}
+
+function phoneUsableItems(view: RunView): ItemView[] {
+  return view.items.filter((item) => {
+    if (!item.equipped) return false;
+    const def = ITEM_BY_ID.get(item.id);
+    if (!def?.onUse) return false;
+    if (def.uses !== undefined) {
+      const used = item.data.uses ?? 0;
+      if (used >= Math.max(1, Math.floor(def.uses))) return false;
+    }
+    if ((item.data._uses ?? 0) > 0) return false;
+    return true;
+  });
+}
+
+function renderPhoneFightHud(view: RunView): string {
+  if (!isPhoneLayout() || view.phase.kind !== 'round') return '';
+  const board = view.phase.board;
+  const spellsCount = view.spells.length;
+  return `<section class="phone-fight-hud" aria-label="Fight status">
+    <div class="phone-hud-row phone-hud-map-row">
+      <div class="phone-hud-floor">${renderLevelBadge(view)}</div>
+      <div class="phone-hud-gold" aria-label="Gold: ${view.gold}"><span aria-hidden="true">🪙</span><b>${view.gold}</b></div>
+    </div>
+    <div class="phone-hud-row phone-hud-timer-row">
+      ${phoneTimerHtml(view, board)}
+      ${phoneDamageHtml(board)}
+    </div>
+    <div class="phone-hud-row phone-hud-controls">
+      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
+      <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
+      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
+    </div>
+    ${phoneItemsOpen ? renderPhoneItemsMenu(view) : ''}
+    ${phoneSpellsOpen ? renderPhoneSpellsMenu(view) : ''}
+  </section>`;
+}
+
+function renderPhoneItemsMenu(view: RunView): string {
+  const items = view.items.length
+    ? view.items.map((item) => renderItem(view, item)).join('')
+    : `<p class="empty-note">No items yet. Shops and the Curse Broker fix that.</p>`;
+  return `<div class="phone-dropdown phone-items-menu" role="menu" aria-label="Items">
+    <div class="panel-head"><span class="panel-kicker">ITEMS</span><span class="count">${view.slots.used}/${view.slots.total}</span></div>
+    <div class="phone-menu-list">${items}</div>
+  </div>`;
+}
+
+function renderPhoneSpellsMenu(view: RunView): string {
+  const stacks = new Map<string, { spell: SpellView; count: number }>();
+  for (const spell of view.spells) {
+    const entry = stacks.get(spell.id);
+    if (entry) entry.count += 1;
+    else stacks.set(spell.id, { spell, count: 1 });
+  }
+  const spells = stacks.size
+    ? [...stacks.values()].map(({ spell, count }) => renderSpell(view, spell, count)).join('')
+    : `<p class="empty-note">No spells. Food and item triggers make them.</p>`;
+  return `<div class="phone-dropdown phone-spells-menu" role="menu" aria-label="Spells">
+    <div class="panel-head"><span class="panel-kicker">SPELLS</span><span class="count">${view.spells.length}</span></div>
+    <div class="phone-menu-list">${spells}</div>
+  </div>`;
+}
+
+function renderPhoneItemBar(view: RunView): string {
+  if (!isPhoneLayout() || view.phase.kind !== 'round') return '';
+  const usable = phoneUsableItems(view);
+  return `<div class="phone-item-bar" aria-label="Quick items">
+    ${usable.length
+      ? usable.map((item) => {
+        const def = ITEM_BY_ID.get(item.id);
+        return `<button class="btn phone-item-use" data-action="use" data-id="${escapeHtml(item.instance)}">
+          <span aria-hidden="true">${itemIcon(item.id)}</span>${escapeHtml(def?.useLabel ?? def?.name ?? 'USE')}
+        </button>`;
+      }).join('')
+      : ''}
+  </div>`;
+}
+
+function renderFightAttackPopup(view: RunView, bossId?: string): string {
+  if (!attackPopupOpen || !isPhoneLayout()) return '';
+  const phase = view.phase;
+  if (phase.kind !== 'round' && phase.kind !== 'summary') return '';
+  const enemy = arenaEnemy(view, bossId);
+  const board = phase.kind === 'round' ? phase.board : null;
+  const stateEntries = board ? Object.entries(board.bossState) : [];
+  const enemyIsOrc = view.act === 0 && !bossId;
+  const enemyStill = enemyStillFor(view, bossId);
+  const playerSprite = characterSprite(view.character);
+  const playerDef = CHARACTER_BY_ID.get(view.character);
+  const playerLabel = playerDef?.name ?? 'The Soldier';
+  const now = performance.now();
+  const walkDelay = -((now - spritesStartedAt) % WALK_MS);
+  const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
+  const playerAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'player');
+  const enemyAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'enemy' && !enemyIsOrc);
+  return `<div class="fight-attack-popup" data-action="dismiss-attack-popup" role="dialog" aria-label="Attack">
+    <div class="fight-attack-card">
+      <span class="panel-kicker">${playerAttacking ? 'ATTACK' : 'HIT'}</span>
+      <div class="mini-arena fight-attack-arena" style="--enemy:${enemy.color}">
+        <div class="mini-sky" aria-hidden="true"></div>
+        <div class="mini-head">
+          <span class="fighter-name">${escapeHtml(enemy.name)}</span>
+          <span class="threat-tag">${enemy.boss ? 'BOSS' : 'HOSTILE'}</span>
+        </div>
+        ${bossStateChips(stateEntries)}
+        <div class="mini-stage">
+          <div class="mini-side player-side">
+            <div class="sprite player-sprite">
+              <i
+                class="character-sprite ${characterPortraitClass(view.character)} ${playerAttacking ? 'attacking' : ''}"
+                role="img"
+                aria-label="${escapeHtml(playerLabel)}"
+                style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
+              ></i>
+            </div>
+            <span class="mini-label">YOU</span>
+          </div>
+          <div class="mini-center">
+            <span class="mini-phase">${phaseLabel(view)}</span>
+            <div class="mini-vs"><span>VS</span></div>
+          </div>
+          <div class="mini-side enemy-side ${(enemyAttacking) ? 'attacking' : ''}">
+            <div class="sprite enemy-sprite">
+              ${enemyIsOrc
+                ? `<i
+                    class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
+                    role="img"
+                    aria-label="The Orc"
+                    style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
+                  ></i>`
+                : enemyStill
+                  ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
+                  : enemySprite(bossId)}
+            </div>
+            <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
+          </div>
+        </div>
+      </div>
+      <p class="fight-attack-hint">Tap to dismiss</p>
+    </div>
   </div>`;
 }
 
@@ -5826,6 +6094,7 @@ function renderRun(view: RunView): string {
     ? phase.boss
     : undefined;
   const over = phase.kind === 'over';
+  const phoneFight = phase.kind === 'round' && isPhoneLayout();
   const tense =
     phase.kind === 'round' &&
     phase.board.remainingMs !== null &&
@@ -5833,13 +6102,14 @@ function renderRun(view: RunView): string {
     phase.board.remainingMs <= 15_000;
 
   return `
-  <div class="shell ${shake ? 'shake' : ''} ${tense ? 'tense' : ''}">
+  <div class="shell ${shake ? 'shake' : ''} ${tense ? 'tense' : ''} ${phoneFight ? 'is-phone-fight' : ''}">
     ${tense ? `<div class="danger-vignette" aria-hidden="true"></div>` : ''}
     ${renderTopbar(view)}
     ${over
       ? `<main class="over-layout">${phasePanel(view)}</main>`
-      : `<main class="layout">
-          <div class="rail-column">
+      : `<main class="layout${phoneFight ? ' is-phone-fight' : ''}">
+          ${phoneFight ? renderPhoneFightHud(view) : ''}
+          ${phoneFight ? '' : `<div class="rail-column">
             ${phase.kind === 'shop'
               ? `${renderShopRail(view)}${renderItemsPanel(view)}`
               : phase.kind === 'curse'
@@ -5848,12 +6118,14 @@ function renderRun(view: RunView): string {
                   ? `${renderMysteriousRail(view)}${renderItemsPanel(view)}`
                   : `${renderBattleRail(view, bossId)}${renderItemsPanel(view)}`}
             ${renderLetterLedger(view)}
-          </div>
+          </div>`}
           <section class="center-column">${phasePanel(view)}</section>
-          ${renderSidePanel(view)}
+          ${phoneFight ? '' : renderSidePanel(view)}
+          ${phoneFight ? renderPhoneItemBar(view) : ''}
         </main>`}
-    ${!over ? renderMobileSpells(view) : ''}
-    ${!over ? renderMobileItemDrawers(view) : ''}
+    ${!over && !phoneFight ? renderMobileSpells(view) : ''}
+    ${!over && !phoneFight ? renderMobileItemDrawers(view) : ''}
+    ${!over ? renderFightAttackPopup(view, bossId) : ''}
     ${damageTutorialOpen && !over ? renderDamageTutorial() : ''}
     ${renderPurgeModal(view)}
     ${renderCurseRemovalModal(view)}
