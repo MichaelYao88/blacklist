@@ -2643,6 +2643,15 @@ button {
   gap: 8px;
 }
 
+.character-carousel {
+  position: relative;
+}
+
+.carousel-arrow,
+.carousel-dots {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .character-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2651,13 +2660,115 @@ button {
 
 @media (max-width: 620px) {
   .character-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    grid-template-columns: none;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 0;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+  }
+
+  .character-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .character-grid::before,
+  .character-grid::after {
+    content: '';
+    flex: 0 0 calc(11% - 6px);
+  }
+
+  .character-card {
+    flex: 0 0 78%;
+    margin-inline: 6px;
+    padding: 14px 12px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .character-portrait {
+    width: 96px;
+    height: 96px;
+  }
+
+  .character-name {
+    font-size: 1rem;
+  }
+
+  .character-tagline {
+    font-size: 0.82rem;
+  }
+
+  .character-stats,
+  .character-kit,
+  .character-lock {
+    font-size: 0.68rem;
+  }
+
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: rgba(12, 9, 16, 0.82);
+    color: var(--gold);
+    font-size: 1.25rem;
+    line-height: 1;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+
+  .carousel-prev {
+    left: -4px;
+  }
+
+  .carousel-next {
+    right: -4px;
+  }
+
+  .carousel-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .carousel-dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .carousel-dot.active {
+    border-color: var(--gold);
+    background: var(--gold);
   }
 }
 
-@media (max-width: 380px) {
+@media (prefers-reduced-motion: reduce) {
   .character-grid {
-    grid-template-columns: minmax(0, 1fr);
+    scroll-behavior: auto;
+  }
+
+  .character-card {
+    transition: none;
   }
 }
 

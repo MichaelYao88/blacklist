@@ -673,6 +673,10 @@ let simpleWords = readMeta().simpleWords;
 let simpleWordsPromptDismissed = false;
 let simpleWordsAskOffered = false;
 let selectedCharacter = 'runner';
+// The mobile carousel can center a locked card without selecting it, so its
+// centered index is tracked separately from selectedCharacter.
+let characterCarouselIndex = 0;
+let characterCarouselActive = false;
 const SIMPLE_WORDS_BLOCKED_CHARACTERS = new Set(['shotcaller', 'purgamist']);
 let characterTip: 'pathfinder' | 'purgamist' | null = null;
 let characterTipMute = false;
@@ -1950,8 +1954,20 @@ app.addEventListener('click', (event) => {
         const tipId = id === 'pathfinder' || id === 'purgamist' ? id : null;
         characterTip = tipId && !readMeta().dismissedCharacterTips.includes(tipId) ? tipId : null;
         characterTipMute = false;
+        centerCharacterCarouselOn(id);
       }
       render();
+      break;
+    }
+    case 'character-prev':
+      moveCharacterCarousel(characterCarouselIndex - 1);
+      break;
+    case 'character-next':
+      moveCharacterCarousel(characterCarouselIndex + 1);
+      break;
+    case 'character-dot': {
+      const index = Number(target.dataset.index);
+      if (Number.isInteger(index)) moveCharacterCarousel(index);
       break;
     }
     case 'toggle-character-tip-mute':
@@ -2409,6 +2425,27 @@ window.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('keydown', (event) => {
+  if (screen !== 'title' || languagePickerOpen) return;
+  const key = event.key === 'ArrowLeft' || event.code === 'ArrowLeft'
+    ? 'ArrowLeft'
+    : event.key === 'ArrowRight' || event.code === 'ArrowRight'
+      ? 'ArrowRight'
+      : null;
+  if (!key) return;
+  const target = event.target as HTMLElement | null;
+  if (
+    target
+    && typeof target.matches === 'function'
+    && (target.matches('input, textarea, select') || target.isContentEditable)
+  ) {
+    return;
+  }
+  if (!app.querySelector('.character-carousel')) return;
+  event.preventDefault();
+  moveCharacterCarousel(characterCarouselIndex + (key === 'ArrowRight' ? 1 : -1));
+});
+
+window.addEventListener('keydown', (event) => {
   if (!languagePickerOpen) return;
   if (event.key === 'Escape' || event.code === 'Escape') {
     event.preventDefault();
@@ -2660,6 +2697,7 @@ function render(): void {
     dismissIntroSplash();
     cancelTitleFade();
     titleSplashDone = true;
+    characterCarouselActive = false;
   }
   const epoch = `${screen}:${view?.phase.kind ?? ''}`;
   const savedScroll = epoch === renderedEpoch ? captureScrollPositions() : null;
@@ -2700,6 +2738,7 @@ function render(): void {
   if (characterUnlock) html += renderCharacterUnlock();
   if (tutorial) html += renderTutorial();
   morphApp(html);
+  if (screen === 'title') restoreCharacterCarousel();
   if (screen === 'run') {
     if (view?.partnerPick) {
       const key = `${view.partnerPick.curse}:${view.partnerPick.options.join(',')}`;
@@ -2972,6 +3011,102 @@ function characterPortraitClass(characterId: string): string {
   return CHARACTER_BY_ID.get(characterId)?.sprite ?? 'runner';
 }
 
+function characterCarouselRoster(): CharacterDef[] {
+  return CHARACTER_PICKER_ORDER
+    .map((id) => CHARACTER_BY_ID.get(id))
+    .filter((character): character is CharacterDef => (
+      character !== undefined && !character.retired
+    ));
+}
+
+function characterCarouselIndexOf(id: string): number {
+  const index = characterCarouselRoster().findIndex((character) => character.id === id);
+  return index < 0 ? 0 : index;
+}
+
+function applyCharacterCarouselSelection(id: string): void {
+  // Selection rule: only an unlocked centered card becomes selected. A locked
+  // card may be centered, but the header and .active stay on the last unlocked
+  // character, and NEW RUN still starts as that character. Clicking an unlocked
+  // card selects it and also re-centers the carousel.
+  if (!readMeta().characters.includes(id)) return;
+  selectedCharacter = id;
+  const tipId = id === 'pathfinder' || id === 'purgamist' ? id : null;
+  characterTip = tipId && !readMeta().dismissedCharacterTips.includes(tipId) ? tipId : null;
+  characterTipMute = false;
+}
+
+function moveCharacterCarousel(index: number): void {
+  const roster = characterCarouselRoster();
+  if (roster.length === 0) return;
+  const next = ((index % roster.length) + roster.length) % roster.length;
+  if (next === characterCarouselIndex) return;
+  characterCarouselIndex = next;
+  applyCharacterCarouselSelection(roster[next].id);
+  render();
+}
+
+function centerCharacterCarouselOn(id: string): void {
+  characterCarouselIndex = characterCarouselIndexOf(id);
+}
+
+function carouselIndexFromScroll(): number | null {
+  const viewport = app!.querySelector<HTMLElement>('[data-carousel-scroller]');
+  const cards = [...app!.querySelectorAll<HTMLElement>('.character-card')];
+  if (!viewport || cards.length === 0) return null;
+  const rect = viewport.getBoundingClientRect();
+  if (rect.width === 0) return null;
+  const center = rect.left + rect.width / 2;
+  let best = 0;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  cards.forEach((card, index) => {
+    const cardRect = card.getBoundingClientRect();
+    const distance = Math.abs(cardRect.left + cardRect.width / 2 - center);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = index;
+    }
+  });
+  return best;
+}
+
+let carouselScrollTimer: number | undefined;
+
+function syncCharacterCarouselFromScroll(): void {
+  if (screen !== 'title') return;
+  const index = carouselIndexFromScroll();
+  if (index !== null) moveCharacterCarousel(index);
+}
+
+function restoreCharacterCarousel(): void {
+  const viewport = app!.querySelector<HTMLElement>('[data-carousel-scroller]');
+  if (!viewport) return;
+  const card = viewport.querySelectorAll<HTMLElement>('.character-card')[characterCarouselIndex];
+  if (!card) return;
+  const viewportRect = viewport.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  if (viewportRect.width === 0 || cardRect.width === 0) return;
+  const left = viewport.scrollLeft
+    + (cardRect.left - viewportRect.left)
+    - (viewportRect.width - cardRect.width) / 2;
+  const behavior: ScrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
+  if (typeof viewport.scrollTo === 'function') {
+    viewport.scrollTo({ left, behavior });
+  } else {
+    viewport.scrollLeft = left;
+  }
+}
+
+app.addEventListener('scroll', (event) => {
+  const target = event.target as Element | null;
+  if (!target?.matches?.('[data-carousel-scroller]')) return;
+  if (carouselScrollTimer !== undefined) window.clearTimeout(carouselScrollTimer);
+  carouselScrollTimer = window.setTimeout(() => {
+    carouselScrollTimer = undefined;
+    syncCharacterCarouselFromScroll();
+  }, 140);
+}, true);
+
 function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
   if (meta.characters.length <= 1) return '';
   if (
@@ -2980,37 +3115,47 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
   ) {
     selectedCharacter = 'runner';
   }
-  const roster = CHARACTER_PICKER_ORDER
-    .map((id) => CHARACTER_BY_ID.get(id))
-    .filter((character): character is CharacterDef => (
-      character !== undefined && !character.retired
-    ));
+  const roster = characterCarouselRoster();
+  if (!characterCarouselActive) {
+    characterCarouselActive = true;
+    characterCarouselIndex = characterCarouselIndexOf(selectedCharacter);
+  }
+  if (characterCarouselIndex >= roster.length) {
+    characterCarouselIndex = 0;
+  }
   return `
   <div class="character-picker">
     <div class="character-head">
       <span class="panel-kicker">CHARACTER</span>
       <span class="character-current">${escapeHtml(CHARACTER_BY_ID.get(selectedCharacter)?.name ?? 'The Soldier')}</span>
     </div>
-    <div class="character-grid">
-      ${roster.map((character) => {
-        const locked = !meta.characters.includes(character.id);
-        const items = character.items
-          .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
-        const curses = character.curses
-          .map((id) => curseName(id, meta.language));
-        const foods = (character.startingFoods ?? [])
-          .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
-        const kit = [...items, ...curses, ...foods].join(', ');
-        return `<button class="character-card ${character.id === selectedCharacter ? 'active' : ''} ${locked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(character.id)}" ${locked ? 'disabled' : ''}>
-          <i class="character-portrait ${characterPortraitClass(character.id)}" aria-hidden="true" style="${characterPortraitStyle(character.id)}"></i>
-          <span class="character-name">${escapeHtml(character.name)}</span>
-          <span class="character-tagline">${escapeHtml(character.tagline)}</span>
-          <span class="character-stats">${character.maxHp} HP · ${character.armor} ARMOR</span>
-          ${locked
-            ? `<span class="character-lock">${escapeHtml(character.unlockHint ?? 'Locked')}</span>`
-            : `<span class="character-kit">${escapeHtml(kit || 'No starting items')}</span>`}
-        </button>`;
-      }).join('')}
+    <div class="character-carousel">
+      <button type="button" class="carousel-arrow carousel-prev" data-action="character-prev" aria-label="Previous character">‹</button>
+      <div class="character-grid" data-carousel-scroller>
+        ${roster.map((character, index) => {
+          const locked = !meta.characters.includes(character.id);
+          const items = character.items
+            .map((id) => ITEM_BY_ID.get(id)?.name ?? id);
+          const curses = character.curses
+            .map((id) => curseName(id, meta.language));
+          const foods = (character.startingFoods ?? [])
+            .map((id) => `${FOOD_BY_ID.get(id)?.name ?? id} food`);
+          const kit = [...items, ...curses, ...foods].join(', ');
+          return `<button class="character-card ${character.id === selectedCharacter ? 'active' : ''} ${index === characterCarouselIndex ? 'is-centered' : ''} ${locked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(character.id)}" data-slide-index="${index}" ${locked ? 'disabled' : ''}>
+            <i class="character-portrait ${characterPortraitClass(character.id)}" aria-hidden="true" style="${characterPortraitStyle(character.id)}"></i>
+            <span class="character-name">${escapeHtml(character.name)}</span>
+            <span class="character-tagline">${escapeHtml(character.tagline)}</span>
+            <span class="character-stats">${character.maxHp} HP · ${character.armor} ARMOR</span>
+            ${locked
+              ? `<span class="character-lock">${escapeHtml(character.unlockHint ?? 'Locked')}</span>`
+              : `<span class="character-kit">${escapeHtml(kit || 'No starting items')}</span>`}
+          </button>`;
+        }).join('')}
+      </div>
+      <button type="button" class="carousel-arrow carousel-next" data-action="character-next" aria-label="Next character">›</button>
+    </div>
+    <div class="carousel-dots" role="tablist" aria-label="Character slides">
+      ${roster.map((character, index) => `<button type="button" class="carousel-dot ${index === characterCarouselIndex ? 'active' : ''}" data-action="character-dot" data-index="${index}" role="tab" aria-selected="${index === characterCarouselIndex}" aria-label="Show ${escapeHtml(character.name)}"></button>`).join('')}
     </div>
   </div>`;
 }
