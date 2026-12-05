@@ -4583,7 +4583,11 @@ function renderPhoneFightHud(view: RunView): string {
 }
 
 function isPhoneVisitPhase(phase: RunView['phase']): boolean {
-  return phase.kind === 'shop' || phase.kind === 'happening' || phase.kind === 'curse';
+  return phase.kind === 'shop'
+    || phase.kind === 'happening'
+    || phase.kind === 'curse'
+    || phase.kind === 'reward'
+    || phase.kind === 'shopChoice';
 }
 
 // Shop, events, and curse drafts reuse the fight HUD rows, but without the

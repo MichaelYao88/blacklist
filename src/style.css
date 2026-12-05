@@ -7990,6 +7990,89 @@ img.mysterious-sprite {
     font-size: 0.68rem;
   }
 
+  /* Reward: the same compact two-column card grid as the shop. */
+  .layout.is-phone-visit .phase-card.reward {
+    padding: 9px 8px 11px;
+  }
+
+  .layout.is-phone-visit .reward-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .layout.is-phone-visit .reward-card {
+    min-height: 0;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 7px;
+  }
+
+  .layout.is-phone-visit .reward-icon {
+    font-size: 1.3rem;
+  }
+
+  .layout.is-phone-visit .reward-card .tag,
+  .layout.is-phone-visit .reward-card .slot-note {
+    height: 15px;
+    padding: 0 4px;
+    font-size: 0.44rem;
+    letter-spacing: 0.04em;
+  }
+
+  .layout.is-phone-visit .reward-card b {
+    font-size: 0.85rem;
+    line-height: 1.15;
+  }
+
+  .layout.is-phone-visit .reward-card > span:not(.reward-top):not(.card-select) {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 0.58rem;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  .layout.is-phone-visit .reward-card .card-select {
+    font-size: 0.54rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Shop or rest: two side-by-side choices with the same visit borders. */
+  .layout.is-phone-visit .phase-card.shop-choice {
+    padding: 10px 9px 12px;
+  }
+
+  .layout.is-phone-visit .shop-choice-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .layout.is-phone-visit .shop-choice-card {
+    gap: 5px;
+    padding: 10px 7px;
+    border-radius: 7px;
+  }
+
+  .layout.is-phone-visit .shop-choice-card .choice-glyph {
+    font-size: 1.25rem;
+  }
+
+  .layout.is-phone-visit .shop-choice-card b {
+    font-size: 0.95rem;
+  }
+
+  .layout.is-phone-visit .shop-choice-card > span:last-child {
+    font-size: 0.58rem;
+    line-height: 1.3;
+  }
+
+  .layout.is-phone-visit .phase-card.shop-choice > .hint {
+    display: none;
+  }
+
   /* Curse draft: both cards in one row, confirm below (never overlapping). */
   .layout.is-phone-visit .phase-card.curse-draft {
     padding: 10px 9px 12px;

@@ -157,6 +157,50 @@ describe('phone visit layout', () => {
     expect(root.querySelectorAll('.happening-option').length).toBeGreaterThan(0);
   });
 
+  it('shows the shared visit HUD on the reward picker', async () => {
+    const { state } = game.newRun({ seed: 'phone-visit-reward', character: 'runner' });
+    state.phase = 'reward';
+    state.reward = {
+      options: [
+        {
+          id: 'gold',
+          kind: 'gold',
+          amount: 5,
+          label: '5 gold',
+          description: 'A handful of coins.',
+        },
+        {
+          id: 'spell:heal',
+          kind: 'spell',
+          def: 'heal',
+          label: 'Heal',
+          description: 'Gain +1 max HP, then heal half of your max HP.',
+        },
+      ],
+      boss: false,
+    };
+    const root = await boot('phone', state);
+
+    expectVisitHud(root);
+    expect(root.querySelector('.battle-rail')).toBeNull();
+    expect(root.querySelector('.side-panel')).toBeNull();
+    expect(root.querySelector('.phase-card.reward')).not.toBeNull();
+    expect(root.querySelectorAll('.reward-card')).toHaveLength(2);
+    expect(root.querySelector('.reward .choice-confirm')).not.toBeNull();
+  });
+
+  it('shows the shared visit HUD on the shop-or-rest choice', async () => {
+    const { state } = game.newRun({ seed: 'phone-visit-shop-choice', character: 'runner' });
+    state.phase = 'shopChoice';
+    const root = await boot('phone', state);
+
+    expectVisitHud(root);
+    expect(root.querySelector('.battle-rail')).toBeNull();
+    expect(root.querySelector('.side-panel')).toBeNull();
+    expect(root.querySelector('.phase-card.shop-choice')).not.toBeNull();
+    expect(root.querySelectorAll('.shop-choice-card')).toHaveLength(2);
+  });
+
   it('shows the shared visit HUD on a curse draft with two cards and a static confirm below', async () => {
     const { state } = game.newRun({ seed: 'phone-visit-curse', character: 'runner' });
     const curse = enterFirstCurse(state);
