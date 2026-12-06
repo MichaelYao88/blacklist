@@ -55,7 +55,6 @@ import { ASCENSION_MAX } from './ascension';
 import { itemHasTag, itemTags } from './itemTags';
 
 const VERSION = 6;
-const WORD_LENGTH = 5;
 const MAX_GUESSES = 20;
 export const MAX_LEVEL = 24;
 export const HAPPENING_CHANCE = 42;
@@ -166,25 +165,35 @@ export function createCore(content: Content): Core {
   };
 
   /** Run-language answers plus only the partners chosen for this curse. */
-  const answerPool = (state: RunState): readonly string[] => {
-    if (!hasCurse(state, 'bilingualism')) return content.answers;
+  const answerPool = (state: RunState, wordLength = 5): readonly string[] => {
+    const local = wordLength === 6 ? content.answers6 : content.answers;
+    if (!hasCurse(state, 'bilingualism')) return local;
     const partners = cursePartners(state, 'bilingualism');
+    const partnerPools = wordLength === 6 ? content.partnerAnswers6 : content.partnerAnswers;
     return uniqueWords(
-      content.answers,
-      ...partners.map((language) => content.partnerAnswers[language] ?? []),
+      local,
+      ...partners.map((language) => partnerPools[language] ?? []),
     );
   };
 
   /** Run-language dictionary plus only the chosen partners' valid sets. */
-  const acceptedValid = (state: RunState): ReadonlySet<string> => {
-    if (!hasCurse(state, 'bilingualism')) return content.valid;
+  const acceptedValid = (state: RunState, wordLength = 5): ReadonlySet<string> => {
+    const local = wordLength === 6 ? content.valid6 : content.valid;
+    if (!hasCurse(state, 'bilingualism')) return local;
     const partners = cursePartners(state, 'bilingualism');
-    if (partners.length === 0) return content.valid;
-    const valid = new Set<string>(content.valid);
+    if (partners.length === 0) return local;
+    const valid = new Set<string>(local);
+    const partnerSets = wordLength === 6 ? content.partnerValid6 : content.partnerValid;
     for (const language of partners) {
-      for (const word of content.partnerValid[language] ?? []) valid.add(word);
+      for (const word of partnerSets[language] ?? []) valid.add(word);
     }
     return valid;
+  };
+
+  const choosePuzzleLength = (state: RunState): 5 | 6 => {
+    if (state.sixMode) return 6;
+    if (hasCurse(state, 'hexile') && rngChance(state, 50)) return 6;
+    return 5;
   };
 
   const partnerOptions = (state: RunState, id: CurseId): LanguageCode[] => {
@@ -371,7 +380,7 @@ export function createCore(content: Content): Core {
       return Math.max(max, def.shopDiscount);
     }, 0);
 
-  /** Loose Tongue and friends: any five letters become a legal probe. */
+  /** Loose Tongue and friends: any letters of the puzzle length become a legal probe. */
   const allowsInvalidGuesses = (state: RunState): boolean =>
     state.items.some(
       (item) => itemById.get(item.id)?.allowInvalidGuesses === true && isEquipped(item, itemById.get(item.id)),
@@ -610,21 +619,43 @@ export function createCore(content: Content): Core {
   const hasPurgedLetter = (state: RunState, word: string): boolean =>
     word.split('').some((ch) => state.purged.includes(ch));
 
-  const legalAnswers = (state: RunState): string[] =>
-    content.answers.filter((word) => !hasPurgedLetter(state, word));
+  const activeWordLength = (state: RunState): number =>
+    state.round?.wordLength ?? (state.sixMode ? 6 : 5);
 
-  const legalAnswerExists = (state: RunState): boolean =>
-    legalAnswers(state).length > 0;
+  const legalAnswers = (state: RunState, wordLength = activeWordLength(state)): string[] => {
+    const pool = wordLength === 6 ? content.answers6 : content.answers;
+    return pool.filter((word) => !hasPurgedLetter(state, word));
+  };
+
+  const legalAnswerExists = (state: RunState, wordLength = activeWordLength(state)): boolean =>
+    legalAnswers(state, wordLength).length > 0;
+
+  /**
+   * Pools a future puzzle can draw from. Hexile may roll either length, so a
+   * purge must leave a legal word in both pools.
+   */
+  const futureAnswerPools = (state: RunState): readonly (readonly string[])[] => {
+    if (state.sixMode) return [content.answers6];
+    if (hasCurse(state, 'hexile')) return [content.answers, content.answers6];
+    return [content.answers];
+  };
+
+  const leavesLegalWordInEveryPool = (
+    state: RunState,
+    blocked: ReadonlySet<string>,
+  ): boolean => futureAnswerPools(state).every((pool) => pool.some((word) => (
+    !word.split('').some((letter) => blocked.has(letter))
+  )));
 
   /**
    * Repair a legacy or corrupted state with no legal answers by restoring
    * random purged letters until at least one word is legal again.
    */
-  function restoreLegalWords(rt: Runtime): string[] {
+  function restoreLegalWords(rt: Runtime, wordLength = activeWordLength(rt.state)): string[] {
     const state = rt.state;
-    if (legalAnswerExists(state)) return [];
+    if (legalAnswerExists(state, wordLength)) return [];
     const restored: string[] = [];
-    while (!legalAnswerExists(state) && state.purged.length > 0) {
+    while (!legalAnswerExists(state, wordLength) && state.purged.length > 0) {
       const index = rngInt(state, state.purged.length);
       restored.push(state.purged[index]);
       state.purged.splice(index, 1);
@@ -662,10 +693,7 @@ export function createCore(content: Content): Core {
     if (!legalAnswerExists(state)) restoreLegalWords(rt);
     const blocked = new Set(state.purged);
     blocked.add(ch);
-    const leavesLegalWord = content.answers.some((word) =>
-      !word.split('').some((letter) => blocked.has(letter)),
-    );
-    if (!leavesLegalWord) {
+    if (!leavesLegalWordInEveryPool(state, blocked)) {
       const player = state.phase === 'purge' || state.pendingPurge > 0;
       emit(rt, {
         type: 'message',
@@ -694,9 +722,9 @@ export function createCore(content: Content): Core {
     }
     const candidates = ALPHABET.filter((letter) => {
       if (blocked.has(letter)) return false;
-      return content.answers.some(
-        (word) => !word.includes(letter) && !word.split('').some((c) => state.purged.includes(c)),
-      );
+      const after = new Set(state.purged);
+      after.add(letter);
+      return leavesLegalWordInEveryPool(state, after);
     });
     if (candidates.length === 0) {
       emit(rt, { type: 'message', text: 'No letter can be purged right now.' });
@@ -1432,7 +1460,7 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'message', text: 'Triggerless swallows the autoguess.' });
           break;
         }
-        const pool = answerPool(state);
+        const pool = answerPool(state, round.wordLength ?? 5);
         const word = chooseCursebladeWord({
           answers: pool,
           valid: new Set(pool),
@@ -1504,7 +1532,7 @@ export function createCore(content: Content): Core {
           break;
         }
         const word = normalizeWord(effect.word);
-        if (word.length !== WORD_LENGTH) break;
+        if (word.length !== (round.wordLength ?? 5)) break;
         if (state.blacklist.includes(word)) break;
         if (round.guesses.some((guess) => guess.word === word)) break;
         scorePlayerGuess(rt, word, 'friend');
@@ -1979,7 +2007,7 @@ export function createCore(content: Content): Core {
     const round = state.round;
     if (!round) return [];
     const hints = Object.entries(round.hints ?? {});
-    return possibleWords(content.answers, {
+    return possibleWords(answerPool(state, round.wordLength ?? 5), {
       clues: round.guesses.map((guess) => presentGuess(state, guess)),
       presentHints: hints
         .filter(([, status]) => status === 'present')
@@ -2072,20 +2100,21 @@ export function createCore(content: Content): Core {
 
   // ── answers ──────────────────────────────────────────────────────────────
 
-  function chooseAnswer(rt: Runtime, boss?: BossDef): string {
+  function chooseAnswer(rt: Runtime, boss?: BossDef, wordLength = 5): string {
     const state = rt.state;
-    restoreLegalWords(rt);
-    const combinedAnswers = answerPool(state);
+    restoreLegalWords(rt, wordLength);
+    const combinedAnswers = answerPool(state, wordLength);
     // The run language keeps its full normal answer list. Boss hard pools stay
     // local-first: local hard answers, then local answers, then the combined
     // run-plus-chosen-partners pool. No non-selected language can leak in.
-    const localAnswers = content.answers;
-    const hardPool = content.hardAnswers.filter((word) => localAnswers.includes(word));
+    const localAnswers = wordLength === 6 ? content.answers6 : content.answers;
+    const localHard = wordLength === 6 ? content.hardAnswers6 : content.hardAnswers;
+    const hardPool = localHard.filter((word) => localAnswers.includes(word));
     const pools = boss?.answerPool === 'hard'
       ? [hardPool, localAnswers, combinedAnswers]
       : [combinedAnswers];
     const excluded = state.simpleWords && !NO_SIMPLE_EXCEPTION_CHARACTERS.has(state.character)
-      ? content.simpleExcluded
+      ? (wordLength === 6 ? content.simpleExcluded6 : content.simpleExcluded)
       : null;
     const allowed = (word: string): boolean => !excluded || !excluded.has(word);
 
@@ -2177,10 +2206,14 @@ export function createCore(content: Content): Core {
     startRound(rt);
   }
 
-  function buildJournal(state: RunState, answer: string): JournalRow[] {
+  function buildJournal(
+    state: RunState,
+    answer: string,
+    answers: readonly string[] = answer.length === 6 ? content.answers6 : content.answers,
+  ): JournalRow[] {
     const rng = { rng: hashSeed(`journal:${state.seed}:${state.level}:${answer}`) };
     const rows: JournalRow[] = [];
-    let guess = 'adieu';
+    let guess = answer.length === 6 ? 'adieux' : 'adieu';
     for (let attempt = 0; attempt < 6; attempt++) {
       const tiles = scoreGuess(answer, guess);
       const openerVisible = attempt === 1
@@ -2188,11 +2221,13 @@ export function createCore(content: Content): Core {
       rows.push({ word: guess, tiles, visible: attempt === 0 || openerVisible });
       if (guess === answer) break;
       if (attempt === 0 && tiles.every((tile) => tile === 'absent')) {
-        const openers = ['stony', 'story'].filter((word) => word !== answer);
-        guess = rngPick(rng, openers);
+        const openers = answer.length === 6 ? ['strong'] : ['stony', 'story'];
+        const choices = openers.filter((word) => word !== answer);
+        if (choices.length === 0) break;
+        guess = rngPick(rng, choices);
         continue;
       }
-      const candidates = possibleWords(content.answers, {
+      const candidates = possibleWords(answers, {
         clues: rows.map((row) => ({ word: row.word, tiles: row.tiles })),
         presentHints: [],
         absentHints: [],
@@ -2211,8 +2246,9 @@ export function createCore(content: Content): Core {
     if (!node) return;
     const boss = node.boss ? bossById.get(node.boss) : undefined;
     const secondPuzzle = !boss && curseDefs(state).some((entry) => entry.def.secondPuzzle);
-    const answer = chooseAnswer(rt, boss);
-    const journal = buildJournal(state, answer);
+    const wordLength = choosePuzzleLength(state);
+    const answer = chooseAnswer(rt, boss, wordLength);
+    const journal = buildJournal(state, answer, answerPool(state, wordLength));
 
     const clock = clockLimitMs(state);
     const remaining = clock === null ? null : Math.max(30_000, clock + state.bonusTimeMs);
@@ -2247,6 +2283,7 @@ export function createCore(content: Content): Core {
 
     const round: RoundState = {
       answer,
+      wordLength,
       boss: boss?.id,
       guesses: [],
       journal,
@@ -2365,7 +2402,7 @@ export function createCore(content: Content): Core {
       const word = state.nextRoundGuess;
       state.nextRoundGuess = undefined;
       if (
-        word.length === WORD_LENGTH
+        word.length === (round.wordLength ?? 5)
         && !state.blacklist.includes(word)
         && !round.guesses.some((guess) => guess.word === word)
       ) {
@@ -2378,7 +2415,7 @@ export function createCore(content: Content): Core {
       const word = state.nextRoundWord;
       state.nextRoundWord = undefined;
       if (
-        word.length === WORD_LENGTH
+        word.length === (round.wordLength ?? 5)
         && !state.blacklist.includes(word)
         && !round.guesses.some((guess) => guess.word === word)
       ) {
@@ -2390,7 +2427,7 @@ export function createCore(content: Content): Core {
     if (state.permanentRoundStartWord) {
       const word = state.permanentRoundStartWord;
       if (
-        word.length === WORD_LENGTH
+        word.length === (round.wordLength ?? 5)
         && !state.blacklist.includes(word)
         && !round.guesses.some((guess) => guess.word === word)
       ) {
@@ -2716,8 +2753,9 @@ export function createCore(content: Content): Core {
       round.paidGuesses = 0;
       round.damageTaken = 0;
       round.frozenUntilGuess = false;
-      round.answer = chooseAnswer(rt, boss);
-      round.journal = buildJournal(state, round.answer);
+      round.wordLength = choosePuzzleLength(state);
+      round.answer = chooseAnswer(rt, boss, round.wordLength);
+      round.journal = buildJournal(state, round.answer, answerPool(state, round.wordLength));
       // Second Wind's extra word starts with one free guess. Each boss puzzle
       // also resets to the normal free-guess allowance for its word.
       if (round.boss) {
@@ -2751,7 +2789,7 @@ export function createCore(content: Content): Core {
     const available = (word: string, taken: Set<string>): boolean => {
       const w = word.toLowerCase();
       return (
-        w.length === WORD_LENGTH &&
+        w.length === (round.wordLength ?? 5) &&
         !taken.has(w) &&
         !state.blacklist.includes(w)
       );
@@ -2794,7 +2832,7 @@ export function createCore(content: Content): Core {
       const taken = used();
       let pool = content.friendWords.filter((word) => available(word, taken));
       if (pool.length === 0) {
-        pool = content.answers.filter((word) => available(word, taken));
+        pool = answerPool(state, round.wordLength).filter((word) => available(word, taken));
       }
       if (pool.length === 0) break;
       const word = rngPick(state, pool);
@@ -2818,7 +2856,7 @@ export function createCore(content: Content): Core {
     const available = (word: string, taken: Set<string>): boolean => {
       const w = word.toLowerCase();
       return (
-        w.length === WORD_LENGTH
+        w.length === (round.wordLength ?? 5)
         && !taken.has(w)
         && !state.blacklist.includes(w)
         && !w.split('').some((ch) => blocked.has(ch))
@@ -2831,11 +2869,13 @@ export function createCore(content: Content): Core {
       const avoided = ruledOutLetters(state, round);
       const prefersClean = (word: string): boolean =>
         !word.split('').some((ch) => avoided.has(ch));
-      const nonnative = content.nonnative.filter((word) => available(word, taken));
+      const nonnative = (round.wordLength === 6 ? content.nonnative6 : content.nonnative)
+        .filter((word) => available(word, taken));
       let pool = nonnative.filter(prefersClean);
       if (pool.length === 0) pool = nonnative;
       if (pool.length === 0 && blocked.size === 0) {
-        const answers = content.answers.filter((word) => available(word, taken));
+        const answers = answerPool(state, round.wordLength)
+          .filter((word) => available(word, taken));
         pool = answers.filter(prefersClean);
         if (pool.length === 0) pool = answers;
       }
@@ -4707,6 +4747,7 @@ export function createCore(content: Content): Core {
     }
 
     return {
+      wordLength: round.wordLength ?? round.answer.length,
       guesses,
       freeGuessesLeft: round.freeLeft,
       nextGuessDamage: round.freeLeft > 0 || noGuessDamage ? 0 : previewNext,
@@ -4734,6 +4775,7 @@ export function createCore(content: Content): Core {
   }
 
   function view(state: RunState): RunView {
+    const wordLength = state.round?.wordLength ?? (state.sixMode ? 6 : 5);
     let phase: PhaseView;
     switch (state.phase) {
       case 'purge':
@@ -4842,7 +4884,8 @@ export function createCore(content: Content): Core {
       ascension: state.ascension,
       character: state.character,
       language: state.language ?? content.language,
-      answerPool: answerPool(state).slice(),
+      wordLength,
+      answerPool: answerPool(state, wordLength).slice(),
       simpleWords: state.simpleWords,
       simpleWordsSecret: Boolean(state.simpleWordsSecret),
       journal: state.round
@@ -4935,11 +4978,12 @@ export function createCore(content: Content): Core {
           break;
         }
         const word = normalizeWord(cmd.word);
-        if (word.length !== WORD_LENGTH) {
+        const wordLength = round.wordLength ?? 5;
+        if (word.length !== wordLength) {
           emit(rt, { type: 'guessRejected', word, reason: 'wrongLength' });
           break;
         }
-        if (!acceptedValid(draft).has(word) && !allowsInvalidGuesses(draft)) {
+        if (!acceptedValid(draft, wordLength).has(word) && !allowsInvalidGuesses(draft)) {
           emit(rt, { type: 'guessRejected', word, reason: 'notAWord' });
           break;
         }
@@ -5132,11 +5176,12 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed; bonusGold?: number }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
     const simpleWordsSecret = simpleWords && Boolean(opts.simpleWordsSecret);
+    const sixMode = Boolean(opts.sixMode);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -5163,6 +5208,7 @@ export function createCore(content: Content): Core {
       ascension,
       simpleWords,
       simpleWordsSecret,
+      sixMode,
       story,
       nodes: [],
       nodeIndex: 0,
@@ -5309,6 +5355,7 @@ export function createCore(content: Content): Core {
         : 0;
       state.simpleWords = Boolean(state.simpleWords);
       state.simpleWordsSecret = Boolean(state.simpleWordsSecret) && state.simpleWords;
+      state.sixMode = Boolean(state.sixMode);
       // Version 5 gives every run one more slot than it had before, because
       // rare items now compete with gear for space.
       if (fromVersion < 5) {
@@ -5440,7 +5487,14 @@ export function createCore(content: Content): Core {
       }
       if (state.round) {
         if (!Array.isArray(state.round.journal)) {
-          state.round.journal = buildJournal(state, state.round.answer);
+          state.round.journal = buildJournal(
+            state,
+            state.round.answer,
+            answerPool(state, state.round.answer.length),
+          );
+        }
+        if (typeof state.round.wordLength !== 'number') {
+          state.round.wordLength = state.round.answer?.length ?? 5;
         }
         if (!state.round.hints || typeof state.round.hints !== 'object') {
           state.round.hints = {};

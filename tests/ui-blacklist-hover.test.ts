@@ -1,8 +1,22 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { game } from '../src/game';
 
+const liveIntervals = new Set<number>();
+const realSetInterval = window.setInterval;
+window.setInterval = ((handler: () => void, timeout?: number) => {
+  const id = realSetInterval(handler, timeout);
+  liveIntervals.add(id);
+  return id;
+}) as typeof window.setInterval;
+
+function stopAppIntervals(): void {
+  for (const id of liveIntervals) window.clearInterval(id);
+  liveIntervals.clear();
+}
+
 async function bootBlacklist(words: string[]): Promise<HTMLElement> {
+  stopAppIntervals();
   localStorage.clear();
   const { state } = game.newRun({ seed: `blacklist-hover-${words.length}`, character: 'runner' });
   state.curses.push({ id: 'the-list', stacks: 1 });
@@ -35,4 +49,9 @@ describe('long blacklist hover', () => {
     expect(panel?.classList.contains('collapsed')).toBe(false);
     expect(panel?.textContent).not.toContain('HOVER');
   });
+});
+
+afterAll(() => {
+  stopAppIntervals();
+  window.setInterval = realSetInterval;
 });

@@ -204,7 +204,7 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     pattern: /\ball-(?:grey|absent)\b/gi,
-    tip: 'A guess where none of the five letters is in the answer.',
+    tip: 'A guess where none of the letters is in the answer.',
   },
   {
     pattern: /\brule out\b/gi,

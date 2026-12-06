@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -1072,7 +1072,10 @@ function logGameEvent(event: GameEvent): void {
       );
       break;
     case 'guessRejected':
-      logChronicle('bad', reasonText(event.reason, host.current?.language));
+      logChronicle(
+        'bad',
+        reasonText(event.reason, host.current?.language, host.view()?.wordLength ?? 5),
+      );
       break;
     case 'guessScored': {
       const correct = event.guess.tiles.filter((tile) => tile === 'correct').length;
@@ -1293,7 +1296,10 @@ function processEvents(events: GameEvent[]): void {
       }
     }
     if (event.type === 'guessRejected') {
-      notify(reasonText(event.reason, host.current?.language), 'bad');
+      notify(
+        reasonText(event.reason, host.current?.language, host.view()?.wordLength ?? 5),
+        'bad',
+      );
       sfx.play('error');
     }
     if (event.type === 'shopRejected') {
@@ -1669,7 +1675,7 @@ function startNewRun(preferredCharacter?: string): void {
   const story = storySeedFor(character, intro);
   const bonusGold = consumeNextRunGold();
   host = hosts[metaBeforeStart.language];
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold);
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold, metaBeforeStart.sixMode);
   music.beginRun();
   recordStart();
   if (bonusGold > 0) notify(`Head start: +${bonusGold} gold.`, 'good');
@@ -1804,7 +1810,7 @@ function addLetter(letter: string): void {
   const view = host.view();
   if (!view || view.phase.kind !== 'round' || view.pendingPurge > 0) return;
   if (view.purged.includes(letter.toLowerCase())) return;
-  if (input.length >= 5) return;
+  if (input.length >= view.wordLength) return;
   input += letter.toLowerCase();
   render();
 }
@@ -1818,8 +1824,11 @@ function submitGuess(): void {
     render();
     return;
   }
-  if (input.length !== 5) {
-    notify('Guesses must be five letters.', 'bad');
+  if (input.length !== view.wordLength) {
+    notify(
+      reasonText('wrongLength', host.current?.language, view.wordLength),
+      'bad',
+    );
     render();
     return;
   }
@@ -1987,6 +1996,10 @@ app.addEventListener('click', (event) => {
     case 'simple-words':
       setSimpleWords(target.dataset.value === 'on');
       simpleWords = readMeta().simpleWords;
+      render();
+      break;
+    case 'six-mode':
+      setSixMode(target.dataset.value === 'on');
       render();
       break;
     case 'open-language-picker':
@@ -3583,12 +3596,24 @@ function renderTitle(): string {
       <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
     </div>`
     : '';
-  const titleOptions = ascensionPicker || simpleWordsPicker
-    ? `<div class="title-options ${ascensionPicker && simpleWordsPicker ? '' : 'single'}">
-        ${ascensionPicker}
-        ${simpleWordsPicker}
-      </div>`
-    : '';
+  const sixModePicker = `
+    <div class="six-mode-picker ${meta.sixMode ? 'active' : ''}">
+      <div class="ascension-head">
+        <span class="panel-kicker">6-MODE</span>
+        <span class="ascension-current">${meta.sixMode ? 'ON' : 'OFF'}</span>
+      </div>
+      <div class="ascension-levels simple-words-levels">
+        <button class="ascension-btn ${meta.sixMode ? 'active' : ''}" data-action="six-mode" data-value="on">ON</button>
+        <button class="ascension-btn ${meta.sixMode ? '' : 'active'}" data-action="six-mode" data-value="off">OFF</button>
+      </div>
+      <p class="ascension-note">Every new run uses six-letter puzzles. Hexile also adds 50% six-letter puzzles during normal runs.</p>
+    </div>`;
+  const optionCount = 1 + (ascensionPicker ? 1 : 0) + (simpleWordsPicker ? 1 : 0);
+  const titleOptions = `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
+    ${ascensionPicker}
+    ${simpleWordsPicker}
+    ${sixModePicker}
+  </div>`;
   const simpleWordsBlocked = meta.language === 'en'
     && simpleWords
     && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)
@@ -5058,8 +5083,9 @@ function tileRow(
   letters: string[],
   tiles?: string[],
   extraClass = '',
+  wordLength = 5,
 ): string {
-  const cells = Array.from({ length: 5 }, (_, index) => {
+  const cells = Array.from({ length: wordLength }, (_, index) => {
     const letter = letters[index] ?? '';
     const status = tiles?.[index] ?? '';
     const symbol = status === 'correct' ? '✓' : status === 'present' ? '•' : status === 'hit' ? '~' : status === 'hidden' ? '?' : '';
@@ -5069,7 +5095,7 @@ function tileRow(
       ${symbol ? `<span class="tile-mark">${symbol}</span>` : ''}
     </div>`;
   }).join('');
-  return `<div class="board-row">${cells}</div>`;
+  return `<div class="board-row" style="grid-template-columns:repeat(${wordLength}, minmax(0, 1fr))">${cells}</div>`;
 }
 
 function renderBoard(board: BoardView): string {
@@ -5099,11 +5125,11 @@ function renderBoard(board: BoardView): string {
       const counts = guess.counts
         ? `<div class="counts">${guess.counts.correct} in place · ${guess.counts.present} misplaced</div>`
         : '';
-      rows.push(tileRow(guess.word.split(''), guess.tiles) + counts);
+      rows.push(tileRow(guess.word.split(''), guess.tiles, '', board.wordLength) + counts);
     } else if (index === guesses.length) {
-      rows.push(tileRow(input.split(''), undefined, 'input'));
+      rows.push(tileRow(input.split(''), undefined, 'input', board.wordLength));
     } else {
-      rows.push(tileRow([]));
+      rows.push(tileRow([], undefined, '', board.wordLength));
     }
   }
 
@@ -5828,13 +5854,21 @@ function renderTutorial(): string {
   const step = steps[index];
   const last = index === steps.length - 1;
   const staticMode = tutorial.mode === 'static';
+  const wordLength = host.view()?.wordLength ?? 5;
+  const body = tutorial.kind === 'journal'
+    ? index === 0
+      ? `The Journal shows one full attempt at the current answer. Page 01 is always ${wordLength === 6 ? 'ADIEUX' : 'ADIEU'}, written out in full.`
+      : index === 1 && wordLength === 6
+        ? 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far. For example: in the second row here, the final slot is already narrowed down.'
+        : step.body
+    : step.body;
   return `<div class="tutorial-layer ${tutorial.mode}" data-morph-key="tutorial">
     <div class="tutorial-blocker"></div>
     ${staticMode ? '' : '<div class="tutorial-spotlight" aria-hidden="true"></div>'}
     <div class="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
       <p class="panel-kicker">${escapeHtml(step.kicker)}</p>
       <h2 id="tutorial-title">${escapeHtml(step.title)}</h2>
-      <p>${escapeHtml(step.body)}</p>
+      <p>${escapeHtml(body)}</p>
       ${staticMode ? renderTutorialArt(tutorial.kind, index) : ''}
       <div class="tutorial-actions">
         <button class="btn ghost tiny" data-action="tutorial-skip">SKIP</button>
@@ -6039,7 +6073,7 @@ function renderJournalModal(view: RunView): string {
       }).join('');
       return `<div class="journal-entry" data-tutorial="journal-row">
         <span class="journal-index">${String(index + 1).padStart(2, '0')}</span>
-        <div class="journal-tiles">${tiles}</div>
+        <div class="journal-tiles" style="--journal-tiles:${row.tiles.length}">${tiles}</div>
       </div>`;
     }).join('')
     : `<p class="empty-note">The page is blank until the next fight.</p>`;

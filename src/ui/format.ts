@@ -49,21 +49,27 @@ export function roman(value: number): string {
   return out;
 }
 
-export function reasonText(reason: RejectReason | string, language: LanguageCode = 'en'): string {
+export function reasonText(
+  reason: RejectReason | string,
+  language: LanguageCode = 'en',
+  wordLength = 5,
+): string {
   const spanish = language === 'es';
   const portuguese = language === 'pt';
   const dutch = language === 'nl';
   const german = language === 'de';
   const french = language === 'fr';
   const italian = language === 'it';
+  const six = wordLength === 6;
   switch (reason) {
     case 'wrongLength':
-      if (italian) return 'Le parole devono avere cinque lettere.';
-      if (french) return 'Les mots doivent avoir cinq lettres.';
-      if (german) return 'Wörter müssen fünf Buchstaben haben.';
-      if (dutch) return 'Woorden moeten vijf letters hebben.';
-      if (portuguese) return 'As palavras devem ter cinco letras.';
-      return spanish ? 'Las palabras deben tener cinco letras.' : 'Guesses must be five letters.';
+      if (italian) return `Le parole devono avere ${six ? 'sei' : 'cinque'} lettere.`;
+      if (french) return `Les mots doivent avoir ${six ? 'six' : 'cinq'} lettres.`;
+      if (german) return `Wörter müssen ${six ? 'sechs' : 'fünf'} Buchstaben haben.`;
+      if (dutch) return `Woorden moeten ${six ? 'zes' : 'vijf'} letters hebben.`;
+      if (portuguese) return `As palavras devem ter ${six ? 'seis' : 'cinco'} letras.`;
+      if (spanish) return `Las palabras deben tener ${six ? 'seis' : 'cinco'} letras.`;
+      return `Guesses must be ${six ? 'six' : 'five'} letters.`;
     case 'notAWord':
       if (italian) return 'Questa parola non è nel dizionario.';
       if (french) return 'Ce mot n\'est pas dans le dictionnaire.';

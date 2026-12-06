@@ -212,6 +212,18 @@ export const CURSES: CurseDef[] = [
     damageRampEarlyPerStack: 1,
   }),
 
+  defineCurse({
+    id: 'hexile',
+    name: 'Hexile',
+    description: 'Puzzles have a 50% chance to use six-letter words.',
+    rules: [
+      'Each new puzzle has a 50% chance to be six letters instead of five.',
+      'The chance is rolled separately for every word in a gauntlet.',
+    ],
+    art: 'editor',
+    tags: ['rule'],
+    maxStacks: 1,
+  }),
   // ── clock / list ────────────────────────────────────────────────────────
   defineCurse({
     id: 'clock',

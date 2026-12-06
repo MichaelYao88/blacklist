@@ -16,8 +16,6 @@ export interface ParrotKnowledge {
   excluded: readonly string[];
 }
 
-const WORD_LENGTH = 5;
-
 /**
  * Filter the answer list using only information the player can see.
  *
@@ -33,8 +31,13 @@ export function possibleWords(
   answers: readonly string[],
   knowledge: ParrotKnowledge,
 ): string[] {
-  const fixed: Array<string | null> = Array.from({ length: WORD_LENGTH }, () => null);
-  const notAt: Array<Set<string>> = Array.from({ length: WORD_LENGTH }, () => new Set());
+  // The clue tiles are the most reliable length source; fall back to the answer
+  // pool so five- and six-letter puzzles can share this solver.
+  const wordLength = knowledge.clues[0]?.tiles.length
+    ?? answers[0]?.length
+    ?? 5;
+  const fixed: Array<string | null> = Array.from({ length: wordLength }, () => null);
+  const notAt: Array<Set<string>> = Array.from({ length: wordLength }, () => new Set());
   const min: Record<string, number> = {};
   const max: Record<string, number> = {};
 
@@ -72,7 +75,7 @@ export function possibleWords(
         min[letter] = Math.max(min[letter] ?? 0, colored);
       }
       if ((absent.get(letter) ?? 0) > 0 && (hidden.get(letter) ?? 0) === 0) {
-        max[letter] = Math.min(max[letter] ?? WORD_LENGTH, colored);
+        max[letter] = Math.min(max[letter] ?? wordLength, colored);
       }
     }
   }
@@ -89,11 +92,11 @@ export function possibleWords(
 
   const excluded = new Set(knowledge.excluded);
   return answers.filter((word) => {
-    if (word.length !== WORD_LENGTH || excluded.has(word)) return false;
+    if (word.length !== wordLength || excluded.has(word)) return false;
     for (const letter of knowledge.purged) {
       if (word.includes(letter)) return false;
     }
-    for (let index = 0; index < WORD_LENGTH; index++) {
+    for (let index = 0; index < wordLength; index++) {
       const letter = word[index];
       if (fixed[index] && letter !== fixed[index]) return false;
       // A later green overrides an earlier yellow in the same column.

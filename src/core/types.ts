@@ -175,6 +175,8 @@ export interface ScoredGuess {
 
 export interface RoundState {
   answer: string;
+  /** Number of letters in this puzzle (5, or 6 while Hexile/6-mode is active). */
+  wordLength: number;
   boss?: BossId;
   guesses: ScoredGuess[];
   journal: JournalRow[];
@@ -762,12 +764,20 @@ export interface Content {
   nonnative: readonly string[];
   /** Answer-only exclusions used by Simple Words mode. Guesses still accept them. */
   simpleExcluded: ReadonlySet<string>;
+  /** Six-letter answer pool for Hexile and 6-mode. */
+  answers6: readonly string[];
+  valid6: ReadonlySet<string>;
+  hardAnswers6: readonly string[];
+  nonnative6: readonly string[];
+  simpleExcluded6: ReadonlySet<string>;
   /** Every language that can be a run language or a Bilingualism partner. */
   readonly languages: readonly LanguageCode[];
   /** Answer pool contributed when this language is a foreign partner. */
   partnerAnswers: Record<LanguageCode, readonly string[]>;
   /** Accepted guesses for each partner language's full dictionary. */
   partnerValid: Record<LanguageCode, ReadonlySet<string>>;
+  partnerAnswers6: Record<LanguageCode, readonly string[]>;
+  partnerValid6: Record<LanguageCode, ReadonlySet<string>>;
   friendWords: readonly string[];
   /** Curated one-, two- or three-word catchphrases the Phone a Friend guy can deliver. */
   friendPhrases: readonly (readonly string[])[];
@@ -785,6 +795,8 @@ export interface RunState {
   simpleWords: boolean;
   /** Simple Words was enabled without telling the player, for their first run. */
   simpleWordsSecret?: boolean;
+  /** 6-mode: every puzzle uses the six-letter packs. */
+  sixMode?: boolean;
   nodes: RunNode[];
   nodeIndex: number;
   level: number;
@@ -922,6 +934,8 @@ export interface DamageLine {
 }
 
 export interface BoardView {
+  /** Number of letters in the current puzzle. */
+  wordLength: number;
   guesses: PresentedGuess[];
   freeGuessesLeft: number;
   nextGuessDamage: number;
@@ -1008,6 +1022,8 @@ export type PhaseView =
 export interface RunView {
   phase: PhaseView;
   language: LanguageCode;
+  /** Current puzzle length (5, or 6 while Hexile/6-mode is active). */
+  wordLength: number;
   /** Run-language answers plus any Bilingualism partner answer pools. */
   answerPool: readonly string[];
   nodes: RunNode[];
@@ -1213,7 +1229,7 @@ export interface StepResult {
 }
 
 export interface Core {
-  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; story?: StorySeed; bonusGold?: number }): StepResult;
+  newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number }): StepResult;
   step(state: RunState, cmd: Command): StepResult;
   view(state: RunState): RunView;
   serialize(state: RunState): string;

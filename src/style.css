@@ -2599,7 +2599,8 @@ button {
 }
 
 .ascension-picker,
-.simple-words-picker {
+.simple-words-picker,
+.six-mode-picker {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line-2);
@@ -2607,7 +2608,8 @@ button {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.simple-words-picker.active {
+.simple-words-picker.active,
+.six-mode-picker.active {
   border-color: rgba(231, 184, 90, 0.45);
   background: rgba(231, 184, 90, 0.06);
 }
@@ -6597,7 +6599,7 @@ button {
 
 .journal-tiles {
   display: grid;
-  grid-template-columns: repeat(5, 30px);
+  grid-template-columns: repeat(var(--journal-tiles, 5), 30px);
   gap: 4px;
 }
 
@@ -6645,7 +6647,7 @@ button {
 
 @media (max-width: 620px) {
   .journal-tiles {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--journal-tiles, 5), minmax(0, 1fr));
     width: 100%;
   }
 

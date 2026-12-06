@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setLanguage, setSelectedAscension, setSimpleWords, unlockCharacter } from '../src/ui/store';
+import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, unlockCharacter } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -242,6 +242,14 @@ describe('run history store', () => {
     expect(readMeta().simpleWords).toBe(true);
     setSimpleWords(false);
     expect(readMeta().simpleWords).toBe(false);
+  });
+
+  it('remembers the 6-MODE setting', () => {
+    expect(readMeta().sixMode).toBe(false);
+    setSixMode(true);
+    expect(readMeta().sixMode).toBe(true);
+    setSixMode(false);
+    expect(readMeta().sixMode).toBe(false);
   });
 
   it('unlocks the Simple Words selector only when the defeat prompt runs', () => {

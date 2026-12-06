@@ -42,6 +42,8 @@ export interface Meta {
   ascensionPicked: boolean;
   /** Simple Words mode: answer pools skip the ESL exclusion list. */
   simpleWords: boolean;
+  /** 6-mode: every new run uses six-letter puzzles. */
+  sixMode: boolean;
   /** Word language used for new runs. */
   language: LanguageCode;
   /** True once the player has seen the Simple Words option. */
@@ -99,6 +101,7 @@ const DEFAULT_META: Meta = {
   selectedAscension: 0,
   ascensionPicked: false,
   simpleWords: false,
+  sixMode: false,
   language: 'en',
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
@@ -199,6 +202,7 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
+      sixMode: Boolean(parsed.sixMode),
       language: asLanguageCode(parsed.language, 'en'),
       simpleWordsUnlocked,
       simpleWordsAskedRun,
@@ -361,6 +365,13 @@ export function setSelectedAscension(level: number): void {
 export function setSimpleWords(enabled: boolean): void {
   const meta = readMeta();
   meta.simpleWords = Boolean(enabled);
+  writeMeta(meta);
+}
+
+/** Remember whether 6-mode is enabled for new runs. */
+export function setSixMode(enabled: boolean): void {
+  const meta = readMeta();
+  meta.sixMode = Boolean(enabled);
   writeMeta(meta);
 }
 

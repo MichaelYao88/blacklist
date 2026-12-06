@@ -892,7 +892,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'loose-tongue',
     name: 'Loose Tongue',
-    description: 'Any five letters are a valid guess. Nonsense still scores, and this is the only way to guess an invalid word.',
+    description: 'Any letters of the right length are a valid guess. Nonsense still scores, and this is the only way to guess an invalid word.',
     price: 12,
     kind: 'gear',
     rarity: 'uncommon',

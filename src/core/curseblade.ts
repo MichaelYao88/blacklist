@@ -11,8 +11,7 @@ export interface CursebladeOptions {
   order?: (items: Iterable<string>) => readonly string[];
 }
 
-const WORD_LENGTH = 5;
-const POWERS = [1, 3, 9, 27, 81] as const;
+const POWERS = [1, 3, 9, 27, 81, 243] as const;
 /** Green = 2 points, yellow = 1 point. */
 const ACCEPTABLE_SCORE = 2;
 /** Relaxation thresholds after the preferred score. */
@@ -53,7 +52,8 @@ function hashAnswer(answer: string): number {
 function feedbackCode(answer: string, guess: string): number {
   remaining.fill(0);
   let code = 0;
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  const length = answer.length;
+  for (let i = 0; i < length; i++) {
     const a = answer.charCodeAt(i) - 97;
     const g = guess.charCodeAt(i) - 97;
     if (a === g) {
@@ -62,7 +62,7 @@ function feedbackCode(answer: string, guess: string): number {
       remaining[a]++;
     }
   }
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  for (let i = 0; i < length; i++) {
     const a = answer.charCodeAt(i) - 97;
     const g = guess.charCodeAt(i) - 97;
     if (a === g) continue;
@@ -77,12 +77,13 @@ function feedbackCode(answer: string, guess: string): number {
 /** How many letters the guess shares with the answer, and how many are green. */
 function distanceInfo(answer: string, guess: string): { shared: number; greens: number } {
   counts.fill(0);
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  const length = answer.length;
+  for (let i = 0; i < length; i++) {
     counts[answer.charCodeAt(i) - 97]++;
   }
   let shared = 0;
   let greens = 0;
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  for (let i = 0; i < length; i++) {
     const g = guess.charCodeAt(i) - 97;
     if (guess.charCodeAt(i) === answer.charCodeAt(i)) {
       greens++;
@@ -90,7 +91,7 @@ function distanceInfo(answer: string, guess: string): { shared: number; greens: 
       counts[g]--;
     }
   }
-  for (let i = 0; i < WORD_LENGTH; i++) {
+  for (let i = 0; i < length; i++) {
     if (guess.charCodeAt(i) === answer.charCodeAt(i)) continue;
     const g = guess.charCodeAt(i) - 97;
     if (counts[g] > 0) {
