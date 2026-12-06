@@ -116,6 +116,22 @@ Italian beta data:
   code and the rest of the game data remain under their own licenses; this
   does not make the whole game CC BY-SA.
 
+Six-letter data:
+- Ranking uses FrequencyWords 2018 50k lists by Hermit Dave, derived from
+  OpenSubtitles. Data license: CC BY-SA 4.0.
+  https://github.com/hermitdave/FrequencyWords
+- Proper-name screening uses the MIT random-name list:
+  https://github.com/dominictarr/random-name
+- English common-word screening uses Princeton WordNet 3.0:
+  https://wordnet.princeton.edu/
+  WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+- The other language allowlists reuse the Spanish, Portuguese, Dutch, German,
+  French and Italian dictionaries credited above.
+- The derived `src/data/*/answers6.json` and `valid6.json` rankings carry
+  CC BY-SA 4.0 obligations and the FrequencyWords/OpenSubtitles attribution
+  above. The game code and the rest of the game data remain under their own
+  licenses; this does not make the whole game CC BY-SA.
+
 The Phone a Friend vocabulary is original joke content and is covered by the
 same code license as the rest of the project.
 
