@@ -66,7 +66,7 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   onion: ['guess'],
   beets: ['guess'],
   chard: ['guess'],
-  'growth-chart': ['time'],
+  'growth-chart': ['spell'],
   'stopped-clock': ['time'],
   'time-lattice': ['time', 'spell'],
   'frozen-durian': ['food', 'time', 'guess'],
@@ -1261,7 +1261,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'growth-chart',
     name: 'Growth Chart',
-    description: 'Every 3 max HP gained: +1 Time Freeze. Once per max HP gain.',
+    description: 'Every 4 max HP gained: +1 random spell. A single gain can trigger more than once.',
     price: 8,
     kind: 'gear',
     initial: { grown: 0 },
@@ -1269,10 +1269,13 @@ export const ITEMS: ItemDef[] = [
       onMaxHpChanged: (ctx, p) => {
         if (p.delta <= 0) return [];
         const total = (ctx.self.data.grown ?? 0) + p.delta;
-        const proc = total >= 3;
+        const procs = Math.floor(total / 4);
         return [
-          { type: 'setItemData', stat: 'grown', value: total % 3 },
-          ...(proc ? [{ type: 'giveSpell' as const, spell: 'time-freeze' as const }] : []),
+          { type: 'setItemData', stat: 'grown', value: total % 4 },
+          ...Array.from({ length: procs }, () => ({
+            type: 'giveSpell' as const,
+            spell: 'random' as const,
+          })),
         ];
       },
     },

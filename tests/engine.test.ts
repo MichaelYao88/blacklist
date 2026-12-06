@@ -3425,7 +3425,7 @@ describe('latest balance pass', () => {
     expect(plated.state.maxArmor).toBe(8);
   });
 
-  it('Growth Chart grants a Time Freeze every 3 max HP gained', () => {
+  it('Growth Chart grants a random spell every 4 max HP gained', () => {
     const { state } = start('growth-chart-threshold');
     state.items.push({ instance: 'i-chart', id: 'growth-chart', data: {}, equipped: true });
     state.spells = [];
@@ -3435,22 +3435,23 @@ describe('latest balance pass', () => {
       { id: 'o0', kind: 'eat', def: 'potato-chips', price: 1 },
       { id: 'o1', kind: 'eat', def: 'potato-chips', price: 1 },
       { id: 'o2', kind: 'eat', def: 'potato-chips', price: 1 },
+      { id: 'o3', kind: 'eat', def: 'potato-chips', price: 1 },
     ]);
     const chart = (s: RunState) => s.items.find((item) => item.id === 'growth-chart');
-    const freezes = (s: RunState) =>
-      s.spells.filter((spell) => spell.id === 'time-freeze').length;
+    const spells = (s: RunState) => s.spells.length;
 
     let current = act(state, { type: 'buy', offerId: 'o0' }).state;
     current = act(current, { type: 'buy', offerId: 'o1' }).state;
-    expect(chart(current)?.data.grown).toBe(2);
-    expect(freezes(current)).toBe(0);
-
     current = act(current, { type: 'buy', offerId: 'o2' }).state;
+    expect(chart(current)?.data.grown).toBe(3);
+    expect(spells(current)).toBe(0);
+
+    current = act(current, { type: 'buy', offerId: 'o3' }).state;
     expect(chart(current)?.data.grown).toBe(0);
-    expect(freezes(current)).toBe(1);
+    expect(spells(current)).toBe(1);
   });
 
-  it('Growth Chart triggers once for a single large max HP gain', () => {
+  it('Growth Chart can trigger multiple times from a single large max HP gain', () => {
     const { state } = start('growth-chart-instance');
     state.items.push({ instance: 'i-chart', id: 'growth-chart', data: {}, equipped: true });
     state.spells = [];
@@ -3458,13 +3459,13 @@ describe('latest balance pass', () => {
     state.gold = 20;
     state.shop = shopState([{ id: 'o0', kind: 'eat', def: 'vitality', price: 8 }]);
     const chart = (s: RunState) => s.items.find((item) => item.id === 'growth-chart');
-    const freezes = (s: RunState) =>
-      s.spells.filter((spell) => spell.id === 'time-freeze').length;
+    const spells = (s: RunState) => s.spells.length;
 
     const bought = act(state, { type: 'buy', offerId: 'o0' }).state;
-    expect(chart(bought)?.data.grown).toBe(2);
-    expect(freezes(bought)).toBe(1);
-    expect(ITEM_BY_ID.get('growth-chart')?.description).toContain('Once per max HP gain');
+    expect(chart(bought)?.data.grown).toBe(0);
+    expect(spells(bought)).toBe(2);
+    expect(ITEM_BY_ID.get('growth-chart')?.description).toContain('Every 4 max HP gained');
+    expect(ITEM_BY_ID.get('growth-chart')?.description).toContain('more than once');
   });
 
   it('removes the retired item batch', () => {
