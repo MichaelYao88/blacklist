@@ -5890,7 +5890,7 @@ function renderJournalSample(wordLength: number): string {
   const six = wordLength === 6;
   const samples = six
     ? [
-      { word: 'ADIEUX', marks: 'Y--Y--' },
+      { word: 'ADIEUS', marks: 'Y--Y--' },
       { word: 'BANGLE', marks: '-YY-YY' },
       { word: 'CLARET', marks: '-GG-GG' },
     ]
@@ -5967,7 +5967,7 @@ function renderTutorial(): string {
   const staticMode = tutorial.mode === 'static';
   const wordLength = host.view()?.wordLength ?? 5;
   const body = tutorial.kind === 'journal' && index === 0
-    ? `The Journal shows one full attempt at the current answer. Page 01 is always ${wordLength === 6 ? 'ADIEUX' : 'ADIEU'}, written out in full.`
+    ? `The Journal shows one full attempt at the current answer. Page 01 is always ${wordLength === 6 ? 'ADIEUS' : 'ADIEU'}, written out in full.`
     : step.body;
   const showArt = staticMode || (tutorial.kind === 'journal' && index === 1);
   return `<div class="tutorial-layer ${tutorial.mode}" data-morph-key="tutorial">

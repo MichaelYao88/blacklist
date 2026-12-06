@@ -2213,7 +2213,7 @@ export function createCore(content: Content): Core {
   ): JournalRow[] {
     const rng = { rng: hashSeed(`journal:${state.seed}:${state.level}:${answer}`) };
     const rows: JournalRow[] = [];
-    let guess = answer.length === 6 ? 'adieux' : 'adieu';
+    let guess = answer.length === 6 ? 'adieus' : 'adieu';
     for (let attempt = 0; attempt < 6; attempt++) {
       const tiles = scoreGuess(answer, guess);
       const openerVisible = attempt === 1
@@ -2221,7 +2221,7 @@ export function createCore(content: Content): Core {
       rows.push({ word: guess, tiles, visible: attempt === 0 || openerVisible });
       if (guess === answer) break;
       if (attempt === 0 && tiles.every((tile) => tile === 'absent')) {
-        const openers = answer.length === 6 ? ['strong'] : ['stony', 'story'];
+        const openers = answer.length === 6 ? ['growth'] : ['stony', 'story'];
         const choices = openers.filter((word) => word !== answer);
         if (choices.length === 0) break;
         guess = rngPick(rng, choices);

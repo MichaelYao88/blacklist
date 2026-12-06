@@ -122,7 +122,7 @@ async function main() {
       .filter(([word]) => !bad.has(word))
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-    const valid = [...new Set([...ranked.map(([word]) => word), 'adieux'])].sort();
+    const valid = [...new Set([...ranked.map(([word]) => word), 'adieus', 'growth'])].sort();
     const answers = [];
     for (const [word] of ranked) {
       if (soft.has(word)) continue;

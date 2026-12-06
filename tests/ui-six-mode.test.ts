@@ -47,8 +47,10 @@ describe('6-MODE UI', () => {
 
     root.querySelector<HTMLElement>('[data-action="open-journal"]')!.click();
     const modal = root.querySelector<HTMLElement>('.journal-modal');
-    expect(modal?.textContent).toContain('ADIEUX');
+    expect(modal?.textContent).toContain('ADIEUS');
     expect(modal?.querySelector('.journal-entry')?.querySelectorAll('.journal-tile')).toHaveLength(6);
+    expect(root.querySelector('.tutorial-layer')?.textContent)
+      .toContain('Page 01 is always ADIEUS');
 
     root.querySelector<HTMLElement>('[data-action="tutorial-next"]')!.click();
     const sample = root.querySelector<HTMLElement>('.tutorial-sample');

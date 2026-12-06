@@ -50,7 +50,7 @@ describe('6-MODE', () => {
       expect(round.answer).toHaveLength(6);
       expect(CONTENT.answers6).toContain(round.answer);
       expect(CONTENT.answers).not.toContain(round.answer);
-      expect(round.journal[0].word).toBe('adieux');
+      expect(round.journal[0].word).toBe('adieus');
       expect(round.journal.every((row) => row.tiles.length === 6)).toBe(true);
 
       const view = game.view(state);
@@ -149,26 +149,26 @@ describe('Hexile', () => {
       expect([5, 6]).toContain(second.wordLength);
       expect(second.answer).toHaveLength(second.wordLength);
       expect(second.journal.every((row) => row.tiles.length === second.wordLength)).toBe(true);
-      expect(second.journal[0].word).toBe(second.wordLength === 6 ? 'adieux' : 'adieu');
+      expect(second.journal[0].word).toBe(second.wordLength === 6 ? 'adieus' : 'adieu');
     }
   });
 });
 
 describe('The six-letter journal', () => {
-  it('opens with ADIEUX and falls back to STRONG only when everything misses', () => {
+  it('opens with ADIEUS and falls back to GROWTH only when everything misses', () => {
     for (let index = 0; index < 40; index++) {
       const { state } = game.newRun({ seed: `journal-six-${index}`, sixMode: true });
       const round = state.round!;
       const rows = round.journal;
-      expect(rows[0].word).toBe('adieux');
+      expect(rows[0].word).toBe('adieus');
       expect(rows[0].visible).toBe(true);
 
       const missed = rows[0].tiles.every((tile) => tile === 'absent');
       if (rows.length > 1) {
-        expect(rows[1].visible).toBe(missed && rows[1].word === 'strong');
-        if (missed) expect(rows[1].word).toBe('strong');
+        expect(rows[1].visible).toBe(missed && rows[1].word === 'growth');
+        if (missed) expect(rows[1].word).toBe('growth');
       } else {
-        expect(round.answer).toBe('strong');
+        expect(round.answer).toBe('growth');
       }
 
       for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
