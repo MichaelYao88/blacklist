@@ -5874,7 +5874,7 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
     {
       kicker: 'READING THE COLORS',
       title: 'Every guess fits the colors before it.',
-      body: 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far. For example: In the second row here, you know that either A or E is the final letter.',
+      body: 'Green letters stay in the same slot. A yellow letter always moves: in the next guess it becomes green if it lands in the right slot, or yellow again in a different wrong slot. The writer only chooses words that fit every clue so far.',
       target: '[data-tutorial="journal-row"]',
     },
     {
@@ -5886,8 +5886,36 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
   ],
 };
 
-function renderTutorialArt(kind: TutorialKind, step: number): string {
+function renderJournalSample(wordLength: number): string {
+  const six = wordLength === 6;
+  const samples = six
+    ? [
+      { word: 'ADIEUX', marks: 'Y--Y--' },
+      { word: 'BANGLE', marks: '-YY-YY' },
+      { word: 'CLARET', marks: '-GG-GG' },
+    ]
+    : [
+      { word: 'ADIEU', marks: 'Y----' },
+      { word: 'MANGO', marks: '-YY--' },
+      { word: 'SLANT', marks: '-GGGG' },
+    ];
+  const tileClass = (mark: string): string => (
+    mark === 'G' ? 'correct' : mark === 'Y' ? 'present' : 'absent'
+  );
+  return `<div class="tutorial-sample" style="--sample-tiles:${six ? 6 : 5}" aria-hidden="true">
+    ${samples.map(({ word, marks }) => `
+      <div class="tutorial-sample-row">
+        ${[...word].map((letter, index) => (
+          `<span class="tutorial-sample-tile ${tileClass(marks[index])}">${letter.toUpperCase()}</span>`
+        )).join('')}
+      </div>`).join('')}
+    <p class="tutorial-sample-caption">Sample answer: ${six ? 'PLANET' : 'PLANT'}</p>
+  </div>`;
+}
+
+function renderTutorialArt(kind: TutorialKind, step: number, wordLength = 5): string {
   if (kind === 'journal') {
+    if (step === 1) return renderJournalSample(wordLength);
     const chips = [
       ['🟩', 'STAYS'],
       ['🟨', 'MOVES'],
@@ -5938,13 +5966,10 @@ function renderTutorial(): string {
   const last = index === steps.length - 1;
   const staticMode = tutorial.mode === 'static';
   const wordLength = host.view()?.wordLength ?? 5;
-  const body = tutorial.kind === 'journal'
-    ? index === 0
-      ? `The Journal shows one full attempt at the current answer. Page 01 is always ${wordLength === 6 ? 'ADIEUX' : 'ADIEU'}, written out in full.`
-      : index === 1 && wordLength === 6
-        ? 'Green letters stay in the same slot. Yellow letters move somewhere else. The writer only chooses words that still fit every clue so far. For example: in the second row here, the final slot is already narrowed down.'
-        : step.body
+  const body = tutorial.kind === 'journal' && index === 0
+    ? `The Journal shows one full attempt at the current answer. Page 01 is always ${wordLength === 6 ? 'ADIEUX' : 'ADIEU'}, written out in full.`
     : step.body;
+  const showArt = staticMode || (tutorial.kind === 'journal' && index === 1);
   return `<div class="tutorial-layer ${tutorial.mode}" data-morph-key="tutorial">
     <div class="tutorial-blocker"></div>
     ${staticMode ? '' : '<div class="tutorial-spotlight" aria-hidden="true"></div>'}
@@ -5952,7 +5977,7 @@ function renderTutorial(): string {
       <p class="panel-kicker">${escapeHtml(step.kicker)}</p>
       <h2 id="tutorial-title">${escapeHtml(step.title)}</h2>
       <p>${escapeHtml(body)}</p>
-      ${staticMode ? renderTutorialArt(tutorial.kind, index) : ''}
+      ${showArt ? renderTutorialArt(tutorial.kind, index, wordLength) : ''}
       <div class="tutorial-actions">
         <button class="btn ghost tiny" data-action="tutorial-skip">SKIP</button>
         <div class="tutorial-nav">

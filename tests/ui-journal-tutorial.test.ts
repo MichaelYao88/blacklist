@@ -32,7 +32,15 @@ describe('The Journal tutorial', () => {
     expect(root.querySelector('.tutorial-layer')?.textContent)
       .toContain('Green letters stay in the same slot.');
     expect(root.querySelector('.tutorial-layer')?.textContent)
-      .toContain('either A or E is the final letter');
+      .toContain('A yellow letter always moves');
+    expect(root.querySelector('.tutorial-layer')?.textContent)
+      .toContain('yellow again in a different wrong slot');
+    const sample = root.querySelector<HTMLElement>('.tutorial-sample');
+    expect(sample).not.toBeNull();
+    expect(sample?.querySelectorAll('.tutorial-sample-row')).toHaveLength(3);
+    expect(sample?.querySelectorAll('.tutorial-sample-tile')).toHaveLength(15);
+    expect(sample?.querySelectorAll('.tutorial-sample-tile.present').length).toBeGreaterThan(0);
+    expect(sample?.querySelectorAll('.tutorial-sample-tile.correct').length).toBeGreaterThan(0);
 
     next();
     expect(root.querySelector('.tutorial-layer')?.textContent)

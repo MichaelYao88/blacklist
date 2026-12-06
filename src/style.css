@@ -4584,6 +4584,48 @@ button {
   margin: 14px 0 4px;
 }
 
+.tutorial-sample {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0 6px;
+}
+
+.tutorial-sample-row {
+  display: grid;
+  grid-template-columns: repeat(var(--sample-tiles, 5), 26px);
+  gap: 4px;
+}
+
+.tutorial-sample-tile {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  background: var(--absent);
+  color: var(--ink);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.tutorial-sample-tile.correct {
+  background: var(--correct);
+}
+
+.tutorial-sample-tile.present {
+  background: var(--present);
+}
+
+.tutorial-sample-caption {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
 .tutorial-art-chip,
 .tutorial-art-card {
   display: flex;
