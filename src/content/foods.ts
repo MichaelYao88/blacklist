@@ -244,16 +244,16 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'overhealers-delight',
     name: "Overhealer's Delight",
-    description: 'Heal 8 HP. Excess healing becomes max HP. No slot.',
+    description: 'Heal 7 HP. Excess healing becomes max HP. No slot.',
     price: 3,
-    effects: [{ type: 'healOverflowMaxHp', amount: 8 }],
+    effects: [{ type: 'healOverflowMaxHp', amount: 7 }],
   }),
   defineFood({
     id: 'overhealers-delicacy',
     name: "Overhealer's Delicacy",
-    description: 'Heal 12 HP. Excess healing becomes max HP. No slot.',
+    description: 'Heal 11 HP. Excess healing becomes max HP. No slot.',
     price: 5,
-    effects: [{ type: 'healOverflowMaxHp', amount: 12 }],
+    effects: [{ type: 'healOverflowMaxHp', amount: 11 }],
   }),
   defineFood({
     id: 'rusty-plate',

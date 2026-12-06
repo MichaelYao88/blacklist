@@ -3007,10 +3007,10 @@ describe('latest balance pass', () => {
       .toContainEqual({ type: 'healDiceGold', min: 1, max: 6 });
     expect(FOOD_BY_ID.get('overhealers-delight')?.price).toBe(3);
     expect(FOOD_BY_ID.get('overhealers-delight')?.effects)
-      .toContainEqual({ type: 'healOverflowMaxHp', amount: 8 });
+      .toContainEqual({ type: 'healOverflowMaxHp', amount: 7 });
     expect(FOOD_BY_ID.get('overhealers-delicacy')?.price).toBe(5);
     expect(FOOD_BY_ID.get('overhealers-delicacy')?.effects)
-      .toContainEqual({ type: 'healOverflowMaxHp', amount: 12 });
+      .toContainEqual({ type: 'healOverflowMaxHp', amount: 11 });
     expect(FOOD_BY_ID.get('rusty-plate')?.price).toBe(2);
     expect(FOOD_BY_ID.get('spring-tonic')).toBeUndefined();
     expect(FOOD_BY_ID.get('packed-lunch')).toBeUndefined();
@@ -3041,8 +3041,8 @@ describe('latest balance pass', () => {
       { id: 'o0', kind: 'eat', def: 'overhealers-delight', price: 6 },
     ]);
     const eaten = act(delight.state, { type: 'buy', offerId: 'o0' });
-    expect(eaten.state.maxHp).toBe(26);
-    expect(eaten.state.hp).toBe(26);
+    expect(eaten.state.maxHp).toBe(25);
+    expect(eaten.state.hp).toBe(25);
 
     const delicacy = start('overhealers-delicacy');
     delicacy.state.phase = 'shop';
@@ -3051,8 +3051,8 @@ describe('latest balance pass', () => {
       { id: 'o0', kind: 'eat', def: 'overhealers-delicacy', price: 12 },
     ]);
     const feasted = act(delicacy.state, { type: 'buy', offerId: 'o0' });
-    expect(feasted.state.maxHp).toBe(30);
-    expect(feasted.state.hp).toBe(30);
+    expect(feasted.state.maxHp).toBe(29);
+    expect(feasted.state.hp).toBe(29);
   });
 
   it('sells the newest meal batch', () => {
