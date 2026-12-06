@@ -4405,6 +4405,10 @@ button {
   max-width: 460px;
 }
 
+.confirm-modal .modal-card {
+  max-width: 420px;
+}
+
 .damage-tutorial .muted {
   margin: 0 0 10px;
 }

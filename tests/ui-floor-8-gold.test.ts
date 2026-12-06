@@ -73,8 +73,8 @@ describe('eighth-floor gold bonus', () => {
 
   it('does not grant the bonus when the run is abandoned', async () => {
     const root = await bootAtLevel('floor-eight-abandon', 8);
-    window.confirm = () => true;
     root.querySelector<HTMLElement>('[data-action="abandon"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="confirm-accept"]')!.click();
     expect(readMeta().nextRunGold).toBe(0);
   });
 });

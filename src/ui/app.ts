@@ -726,6 +726,35 @@ let characterUnlock: string | null = null;
 let characterUnlockQueue: string[] = [];
 let keyboardLayoutNoticeShown = false;
 
+interface ConfirmPrompt {
+  title: string;
+  body: string;
+  confirmLabel: string;
+  cancelLabel: string;
+  danger?: boolean;
+  onConfirm: () => void;
+}
+let confirmPrompt: ConfirmPrompt | null = null;
+let confirmPromptFocused = false;
+
+function requestConfirm(prompt: ConfirmPrompt): void {
+  confirmPrompt = prompt;
+  confirmPromptFocused = false;
+  render();
+}
+
+function resolveConfirm(confirmed: boolean): void {
+  const prompt = confirmPrompt;
+  if (!prompt) return;
+  confirmPrompt = null;
+  confirmPromptFocused = false;
+  if (confirmed) {
+    prompt.onConfirm();
+    return;
+  }
+  render();
+}
+
 function queueCharacterUnlock(id: string): void {
   if (characterUnlock === id || characterUnlockQueue.includes(id)) return;
   characterUnlockQueue.push(id);
@@ -1626,7 +1655,40 @@ function dispatchCommand(command: Command): GameEvent[] {
   return events;
 }
 
-function startNewRun(preferredCharacter?: string): void {
+function abandonRun(): void {
+  const view = host.view();
+  trackRunAbandoned({
+    runNumber: readMeta().runs,
+    reason: 'abandon',
+    level: view?.level ?? 0,
+    character: view?.character ?? 'runner',
+    ascension: view?.ascension ?? 0,
+  });
+  host.discard();
+  characterTip = null;
+  characterTipMute = false;
+  screen = 'title';
+  selectedAscension = readMeta().selectedAscension;
+  simpleWords = readMeta().simpleWords;
+  input = '';
+  damageFx = null;
+  if (damageTimer) window.clearTimeout(damageTimer);
+  damageTimer = undefined;
+  render();
+}
+
+function startNewRun(preferredCharacter?: string, replaceConfirmed = false): void {
+  if (!replaceConfirmed && hasSave() && !host.current?.over) {
+    requestConfirm({
+      title: 'Start a new run?',
+      body: 'Your active run will be lost.',
+      confirmLabel: 'START NEW RUN',
+      cancelLabel: 'KEEP RUNNING',
+      danger: true,
+      onConfirm: () => startNewRun(preferredCharacter, true),
+    });
+    return;
+  }
   characterTip = null;
   characterTipMute = false;
   const metaBeforeStart = readMeta();
@@ -1657,8 +1719,6 @@ function startNewRun(preferredCharacter?: string): void {
     return;
   }
   if (hasSave() && !host.current?.over) {
-    const ok = window.confirm('Start a new run? Your active run will be lost.');
-    if (!ok) return;
     const view = host.view();
     trackRunAbandoned({
       runNumber: readMeta().runs,
@@ -1956,6 +2016,12 @@ app.addEventListener('click', (event) => {
     clearArmedAction();
   }
   switch (action) {
+    case 'confirm-accept':
+      resolveConfirm(true);
+      break;
+    case 'confirm-cancel':
+      resolveConfirm(false);
+      break;
     case 'pause':
       paused = true;
       lastTick = performance.now();
@@ -2118,29 +2184,16 @@ app.addEventListener('click', (event) => {
       lastTick = performance.now();
       render();
       break;
-    case 'abandon': {
-      if (!window.confirm('Abandon this run? The save will be wiped.')) return;
-      const view = host.view();
-      trackRunAbandoned({
-        runNumber: readMeta().runs,
-        reason: 'abandon',
-        level: view?.level ?? 0,
-        character: view?.character ?? 'runner',
-        ascension: view?.ascension ?? 0,
+    case 'abandon':
+      requestConfirm({
+        title: 'Abandon this run?',
+        body: 'The save will be wiped.',
+        confirmLabel: 'ABANDON RUN',
+        cancelLabel: 'KEEP RUNNING',
+        danger: true,
+        onConfirm: abandonRun,
       });
-      host.discard();
-      characterTip = null;
-      characterTipMute = false;
-      screen = 'title';
-      selectedAscension = readMeta().selectedAscension;
-      simpleWords = readMeta().simpleWords;
-      input = '';
-      damageFx = null;
-      if (damageTimer) window.clearTimeout(damageTimer);
-      damageTimer = undefined;
-      render();
       break;
-    }
     case 'toggle-phone-items': {
       const next = !phoneItemsOpen;
       closePhoneMenus();
@@ -2400,6 +2453,23 @@ app.addEventListener('drop', (event) => {
 window.addEventListener('keydown', (event) => {
   sfx.unlock();
   music.unlock();
+  if (confirmPrompt) {
+    if (event.key === 'Escape' || event.code === 'Escape') {
+      event.preventDefault();
+      resolveConfirm(false);
+      return;
+    }
+    if (
+      event.key === 'Enter'
+      || event.code === 'Enter'
+      || event.code === 'NumpadEnter'
+    ) {
+      event.preventDefault();
+      resolveConfirm(true);
+      return;
+    }
+    return;
+  }
   if (screen !== 'run') return;
   const altGraph = (event.getModifierState?.('AltGraph') ?? false)
     || (event.ctrlKey && event.altKey);
@@ -2832,7 +2902,14 @@ function render(): void {
   html += noticeHtml();
   if (characterUnlock) html += renderCharacterUnlock();
   if (tutorial) html += renderTutorial();
+  html += renderConfirmDialog();
   morphApp(html);
+  if (confirmPrompt && !confirmPromptFocused) {
+    confirmPromptFocused = true;
+    app?.querySelector<HTMLElement>('[data-action="confirm-cancel"]')?.focus();
+  } else if (!confirmPrompt) {
+    confirmPromptFocused = false;
+  }
   if (screen === 'title') restoreCharacterCarousel();
   if (screen === 'run') {
     if (view?.partnerPick) {
@@ -6094,6 +6171,23 @@ function renderJournalModal(view: RunView): string {
       <div class="choice-confirm">
         <button class="btn ghost" data-action="replay-tutorial" data-kind="journal">HOW IT WORKS</button>
         <button class="btn primary" data-action="dismiss-journal">CLOSE</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderConfirmDialog(): string {
+  if (!confirmPrompt) return '';
+  const prompt = confirmPrompt;
+  return `
+  <div class="modal confirm-modal" data-morph-key="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <p class="panel-kicker">CONFIRM</p>
+      <h2 id="confirm-title">${escapeHtml(prompt.title)}</h2>
+      <p class="muted">${escapeHtml(prompt.body)}</p>
+      <div class="choice-confirm">
+        <button class="btn ghost" data-action="confirm-cancel">${escapeHtml(prompt.cancelLabel)}</button>
+        <button class="btn ${prompt.danger ? 'danger' : 'primary'}" data-action="confirm-accept">${escapeHtml(prompt.confirmLabel)}</button>
       </div>
     </div>
   </div>`;

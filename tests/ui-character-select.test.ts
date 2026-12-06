@@ -210,10 +210,8 @@ describe('character select', () => {
   });
 
   it('starts as the last selected unlocked character after parking on a locked slide', () => {
-    const originalConfirm = window.confirm;
-    window.confirm = () => true;
     action('abandon').click();
-    window.confirm = originalConfirm;
+    root.querySelector<HTMLElement>('[data-action="confirm-accept"]')!.click();
 
     thumb('runner').click();
     expect(activeId()).toBe('runner');
