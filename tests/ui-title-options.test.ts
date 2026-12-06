@@ -18,13 +18,15 @@ describe('title option row', () => {
     root = document.getElementById('app') as HTMLElement;
   });
 
-  it('puts Ascension and Simple Words in the same row', () => {
+  it('puts Ascension and the run-options selector in the same row', () => {
     const row = root.querySelector<HTMLElement>('.title-options');
     expect(row).not.toBeNull();
     expect(row?.classList.contains('single')).toBe(false);
     expect(row?.querySelector('.ascension-picker')).not.toBeNull();
-    expect(row?.querySelector('.simple-words-picker')).not.toBeNull();
+    expect(row?.querySelector('.mode-picker')).not.toBeNull();
+    expect(row?.querySelector('.mode-picker [data-mode="simple-words"]')).not.toBeNull();
     expect(row?.querySelectorAll('[data-action="simple-words"]')).toHaveLength(2);
+    expect(row?.querySelectorAll('[data-action="six-mode"]')).toHaveLength(2);
   });
 
   it('removes the old splash stat strip', () => {

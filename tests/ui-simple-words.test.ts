@@ -25,7 +25,7 @@ describe('Simple Words title toggle', () => {
     await import('../src/ui/app');
     const root = document.getElementById('app') as HTMLElement;
 
-    const picker = root.querySelector<HTMLElement>('.simple-words-picker')!;
+    const picker = root.querySelector<HTMLElement>('[data-mode="simple-words"]')!;
     expect(picker.textContent).toContain('OFF');
     const buttons = [...picker.querySelectorAll<HTMLElement>('[data-action="simple-words"]')];
     expect(buttons.map((button) => button.textContent?.trim())).toEqual(['ON', 'OFF']);
@@ -33,7 +33,7 @@ describe('Simple Words title toggle', () => {
 
     buttons[0].click();
     expect(readMeta().simpleWords).toBe(true);
-    const updated = [...root.querySelectorAll<HTMLElement>('.simple-words-picker [data-action="simple-words"]')];
+    const updated = [...root.querySelectorAll<HTMLElement>('[data-mode="simple-words"] [data-action="simple-words"]')];
     expect(updated[0].classList.contains('active')).toBe(true);
     expect(updated[1].classList.contains('active')).toBe(false);
 

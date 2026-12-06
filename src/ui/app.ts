@@ -3582,37 +3582,43 @@ function renderTitle(): string {
       </div>`
     : '';
   const characterPicker = renderCharacterPicker(meta);
-  const simpleWordsPicker = meta.simpleWordsUnlocked && meta.language === 'en'
-    ? `
-    <div class="simple-words-picker ${simpleWords ? 'active' : ''}">
-      <div class="ascension-head">
-        <span class="panel-kicker">SIMPLE WORDS</span>
-        <span class="ascension-current">${simpleWords ? 'ON' : 'OFF'}</span>
-      </div>
-      <div class="ascension-levels simple-words-levels">
-        <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words" data-value="on">ON</button>
-        <button class="ascension-btn ${simpleWords ? '' : 'active'}" data-action="simple-words" data-value="off">OFF</button>
-      </div>
-      <p class="ascension-note">Answer words skip ${simpleWords ? '627' : '600+'} rare, irregular and loanword entries. Every word can still be guessed.</p>
-    </div>`
+  const simpleWordsAvailable = meta.simpleWordsUnlocked && meta.language === 'en';
+  const simpleWordsRow = simpleWordsAvailable
+    ? `<div class="mode-row" data-mode="simple-words">
+        <div class="mode-copy">
+          <span class="mode-name">SIMPLE WORDS</span>
+          <span class="mode-state">${simpleWords ? 'ON' : 'OFF'}</span>
+        </div>
+        <div class="ascension-levels mode-levels">
+          <button class="ascension-btn ${simpleWords ? 'active' : ''}" data-action="simple-words" data-value="on">ON</button>
+          <button class="ascension-btn ${simpleWords ? '' : 'active'}" data-action="simple-words" data-value="off">OFF</button>
+        </div>
+      </div>`
     : '';
-  const sixModePicker = `
-    <div class="six-mode-picker ${meta.sixMode ? 'active' : ''}">
+  const modePicker = `
+    <div class="mode-picker ${simpleWords || meta.sixMode ? 'active' : ''}">
       <div class="ascension-head">
-        <span class="panel-kicker">6-MODE</span>
-        <span class="ascension-current">${meta.sixMode ? 'ON' : 'OFF'}</span>
+        <span class="panel-kicker">RUN OPTIONS</span>
       </div>
-      <div class="ascension-levels simple-words-levels">
-        <button class="ascension-btn ${meta.sixMode ? 'active' : ''}" data-action="six-mode" data-value="on">ON</button>
-        <button class="ascension-btn ${meta.sixMode ? '' : 'active'}" data-action="six-mode" data-value="off">OFF</button>
+      ${simpleWordsRow}
+      <div class="mode-row" data-mode="six-mode">
+        <div class="mode-copy">
+          <span class="mode-name">6-MODE</span>
+          <span class="mode-state">${meta.sixMode ? 'ON' : 'OFF'}</span>
+        </div>
+        <div class="ascension-levels mode-levels">
+          <button class="ascension-btn ${meta.sixMode ? 'active' : ''}" data-action="six-mode" data-value="on">ON</button>
+          <button class="ascension-btn ${meta.sixMode ? '' : 'active'}" data-action="six-mode" data-value="off">OFF</button>
+        </div>
       </div>
-      <p class="ascension-note">Every new run uses six-letter puzzles. Hexile also adds 50% six-letter puzzles during normal runs.</p>
+      <p class="ascension-note">${simpleWordsAvailable
+        ? `Simple Words skips ${simpleWords ? '627' : '600+'} rare, irregular and loanword answers. 6-MODE makes every new run use six-letter puzzles.`
+        : 'Every new run uses six-letter puzzles. Hexile also adds 50% six-letter puzzles during normal runs.'}</p>
     </div>`;
-  const optionCount = 1 + (ascensionPicker ? 1 : 0) + (simpleWordsPicker ? 1 : 0);
+  const optionCount = 1 + (ascensionPicker ? 1 : 0);
   const titleOptions = `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
     ${ascensionPicker}
-    ${simpleWordsPicker}
-    ${sixModePicker}
+    ${modePicker}
   </div>`;
   const simpleWordsBlocked = meta.language === 'en'
     && simpleWords

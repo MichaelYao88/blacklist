@@ -294,30 +294,30 @@ describe('title language button', () => {
 
   it('hides Simple Words for non-English languages', async () => {
     const root = await boot({ language: 'pt', simpleWordsUnlocked: true });
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
     openPicker(root);
     languageOption(root, 'en').click();
-    expect(root.querySelector('.simple-words-picker')).not.toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).not.toBeNull();
   });
 
   it('hides Simple Words for Dutch', async () => {
     const root = await boot({ language: 'nl', simpleWordsUnlocked: true });
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
   });
 
   it('hides Simple Words for German', async () => {
     const root = await boot({ language: 'de', simpleWordsUnlocked: true });
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
   });
 
   it('hides Simple Words for French', async () => {
     const root = await boot({ language: 'fr', simpleWordsUnlocked: true });
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
   });
 
   it('hides Simple Words for Italian', async () => {
     const root = await boot({ language: 'it', simpleWordsUnlocked: true });
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
   });
 });
 

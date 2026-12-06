@@ -2599,8 +2599,7 @@ button {
 }
 
 .ascension-picker,
-.simple-words-picker,
-.six-mode-picker {
+.mode-picker {
   width: 100%;
   padding: 12px 14px;
   border: 1px solid var(--line-2);
@@ -2608,10 +2607,46 @@ button {
   background: rgba(255, 255, 255, 0.025);
 }
 
-.simple-words-picker.active,
-.six-mode-picker.active {
+.mode-picker.active {
   border-color: rgba(231, 184, 90, 0.45);
   background: rgba(231, 184, 90, 0.06);
+}
+
+.mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.mode-row + .mode-row {
+  border-top: 1px solid var(--line-2);
+}
+
+.mode-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mode-name {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.mode-state {
+  color: var(--gold, #e7b85a);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.mode-levels {
+  flex: 0 0 auto;
+  margin-top: 0;
 }
 
 .character-picker {
@@ -5981,7 +6016,25 @@ button {
   }
 
   .title-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .title-options.single {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .title-options .ascension-picker,
+  .title-options .mode-picker {
+    padding: 10px;
+  }
+
+  .mode-row {
+    gap: 8px;
+  }
+
+  .mode-name {
+    font-size: 0.64rem;
   }
 
   .title-screen {

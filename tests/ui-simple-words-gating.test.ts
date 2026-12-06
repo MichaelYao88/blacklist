@@ -56,7 +56,7 @@ describe('Simple Words gating', () => {
     vi.resetModules();
     await import('../src/ui/app');
     const root = document.getElementById('app') as HTMLElement;
-    expect(root.querySelector('.simple-words-picker')).toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).toBeNull();
   });
 
   it('shows the title selector once it is unlocked', async () => {
@@ -67,7 +67,7 @@ describe('Simple Words gating', () => {
     vi.resetModules();
     await import('../src/ui/app');
     const root = document.getElementById('app') as HTMLElement;
-    expect(root.querySelector('.simple-words-picker')).not.toBeNull();
+    expect(root.querySelector('[data-mode="simple-words"]')).not.toBeNull();
   });
 
   it('does not ask after a death at level 8 or later', async () => {
