@@ -1471,7 +1471,14 @@ export function createCore(content: Content): Core {
           ]),
           pick: (items) => rngPick(state, [...items]),
         });
-        if (word) scorePlayerGuess(rt, word, 'friend');
+        if (word) {
+          scorePlayerGuess(rt, word, 'friend');
+        } else {
+          emit(rt, {
+            type: 'message',
+            text: 'The Curseblade finds no clean clue this round.',
+          });
+        }
         break;
       }
       case 'queueRandomGuesses':

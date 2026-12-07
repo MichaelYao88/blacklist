@@ -17,8 +17,7 @@ const ACCEPTABLE_SCORE = 2;
 /** Relaxation thresholds after the preferred score. */
 const RELAXED_SCORES = [3, 4] as const;
 /** Bound the expensive uniqueness checks so a bad answer cannot stall a round. */
-const MAX_CHECKS = 300;
-const MAX_CHECKS_SIX = 3000;
+const MAX_CHECKS = 3000;
 
 const remaining = new Uint8Array(26);
 const counts = new Uint8Array(26);
@@ -144,54 +143,17 @@ function findClue(
   return null;
 }
 
-function fallbackScore(answer: string, guess: string): number {
-  const { shared, greens } = distanceInfo(answer, guess);
-  return shared + greens;
-}
-
-function lowestAboveOne(
-  pool: Iterable<string>,
-  answer: string,
-  excluded: ReadonlySet<string>,
-  pick: (items: readonly string[]) => string,
-): string | null {
-  let bestAbove = Number.POSITIVE_INFINITY;
-  let bestAny = Number.POSITIVE_INFINITY;
-  let above: string[] = [];
-  let any: string[] = [];
-  for (const guess of pool) {
-    if (guess === answer || excluded.has(guess)) continue;
-    const score = fallbackScore(answer, guess);
-    if (score < bestAny) {
-      bestAny = score;
-      any = [guess];
-    } else if (score === bestAny) {
-      any.push(guess);
-    }
-    if (score <= 1) continue;
-    if (score < bestAbove) {
-      bestAbove = score;
-      above = [guess];
-    } else if (score === bestAbove) {
-      above.push(guess);
-    }
-  }
-  const chosen = above.length > 0 ? above : any;
-  return chosen.length > 0 ? pick(chosen) : null;
-}
-
 /**
  * Curseblade: find the first one-word clue that is far enough away, rather
  * than collecting every clue and picking the absolute farthest.
  *
  * A green is worth 2 points and a yellow is worth 1, so the first pass accepts
- * a unique clue worth 2 points or less. If none exists, it relaxes to 3 points,
- * then 4 points. Six-letter puzzles relax to 5 and 6 because their larger answer
- * pool makes a low-score unique clue rarer. If that also fails, it picks the
- * lowest 2/1/0-score word above one.
+ * a unique clue worth 2 points or less. If none exists, it relaxes to 3, 4, 5,
+ * and finally 6 points. If no unique clue exists, the blade stays still: it
+ * never guesses a word that leaves more than one possible answer.
  */
 export function chooseCursebladeWord(options: CursebladeOptions): string | null {
-  const { answers, valid, answer, excluded, pick, order } = options;
+  const { answers, valid, answer, excluded, order } = options;
   const orderPool = order ?? deterministicOrder;
   const answerPool = orderPool(answers);
   const validPool = orderPool(valid);
@@ -199,14 +161,11 @@ export function chooseCursebladeWord(options: CursebladeOptions): string | null 
   const answerOffset = answerPool.length > 0 ? seed % answerPool.length : 0;
   const validOffset = validPool.length > 0 ? seed % validPool.length : 0;
 
-  const thresholds = answer.length === 6
-    ? [ACCEPTABLE_SCORE, ...RELAXED_SCORES, 5, 6]
-    : [ACCEPTABLE_SCORE, ...RELAXED_SCORES];
-  const maxChecks = answer.length === 6 ? MAX_CHECKS_SIX : MAX_CHECKS;
+  const thresholds = [ACCEPTABLE_SCORE, ...RELAXED_SCORES, 5, 6];
   for (const score of thresholds) {
-    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score, maxChecks)
-      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score, maxChecks);
+    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score, MAX_CHECKS)
+      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score, MAX_CHECKS);
     if (clue) return clue;
   }
-  return lowestAboveOne(validPool, answer, excluded, pick);
+  return null;
 }

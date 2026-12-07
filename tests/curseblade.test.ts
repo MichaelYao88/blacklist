@@ -55,9 +55,9 @@ describe('Curseblade', () => {
     expect(chosen).toBe('slate');
   });
 
-  it('falls back to the lowest score above one when no one-word clue exists', () => {
+  it('does not guess when no unique one-word clue exists', () => {
     // Duplicate answers make every legal guess's feedback match more than one
-    // candidate, forcing the fallback path.
+    // candidate. The blade should stay still rather than give a bad clue.
     const answers = ['crane', 'crane', 'slate'];
     const chosen = chooseCursebladeWord({
       answers,
@@ -67,7 +67,26 @@ describe('Curseblade', () => {
       excluded: new Set(),
       pick: (items) => items[0],
     });
-    expect(chosen).toBe('slate');
+    expect(chosen).toBeNull();
+  });
+
+  it('does not use a clue that leaves other answers, such as STANK for ABBOT', () => {
+    const chosen = chooseCursebladeWord({
+      answers: CONTENT.answers,
+      valid: new Set(CONTENT.answers),
+      answer: 'abbot',
+      excluded: new Set(),
+      pick: (items) => items[0],
+    });
+    expect(chosen).not.toBe('stank');
+    if (chosen) {
+      const target = scoreGuess('abbot', chosen);
+      const matches = CONTENT.answers.filter((word) => {
+        const truth = scoreGuess(word, chosen);
+        return truth.every((tile, index) => tile === target[index]);
+      });
+      expect(matches).toEqual(['abbot']);
+    }
   });
 
   it('autoguesses a unique clue at the start of The Curseblade round', () => {
