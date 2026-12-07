@@ -28,7 +28,7 @@ const frequencyDir = process.env.WORD_FREQUENCY_DIR || path.join(cacheRoot, 'fre
 const wordListDir = path.join(cacheRoot, 'wordlists');
 const wordnetDir = path.join(cacheRoot, 'wordnet');
 
-const ANSWER_TARGET = 1600;
+const ANSWER_TARGET = 2304;
 const ANSWER_MIN = 1200;
 
 const LANGUAGES = ['en', 'es', 'pt', 'nl', 'de', 'fr', 'it'];
@@ -94,20 +94,21 @@ const ALLOW_COMMON = {
 // Proper names that dictionary allowlists can still contain. These are always
 // removed, even when a broad language dictionary lists them.
 const HARD_NAMES = `
-  amanda andrew angela apache arthur ashley carlos carrie daniel dennis elliot
-  emilio harold harvey howard isabel jackie javier johnny julian lauren leslie
-  louise maggie marcus martha mickey miguel monica morris nathan nicole norman
-  olivia philip rachel robert sophie stalin sydney tarzan teresa thomas travis
-  walter willie yankee
+  amanda andrew angela apache arthur ashley carlos carrie cassio daniel dennis
+  elliot emilia emilio harold harvey howard isabel jackie javier johnny julian
+  lauren leslie louise maggie marcus martha mateus mickey miguel monica moreau
+  morris nathan nicole norman olivia philip rachel raines robert sophie stalin
+  suarez sydney tarzan teresa thomas travis ulisse walter willie yankee
 `.trim().split(/\s+/);
 
 // Profanity, slurs and accidental contractions that survive the frequency list.
 const BAD = `
-  arsch asshole bastard bitchy blowsjob bullshit cazzo chier connar connard
-  couill encule fickst ficken ficker fottut fucked fucker fuckin george
-  grosse huren kanker kloot klote kutjes merde merdes mierda moffen motherf
-  neuken niggas penis porno putain putas putes salope salopes scheiss scheisse
-  tering teufel titten troia wanker wichser
+  arsch asshole bastard bitchy blowsjob boludo bullshit cazzo chier connar
+  connard couill encule fickst ficken ficker fottut fucked fucker fuckin fulana
+  furzen george gepist gouine grosse guarra huren kanker kloot klote kutjes
+  lafbek mamada merde merdes mierda moffen motherf neuken niggas penis porno
+  putain putas putes salope salopes scheiss scheisse tering teufel titten trique
+  troia wanker wichser
 `.trim().split(/\s+/);
 
 const SOFT = `

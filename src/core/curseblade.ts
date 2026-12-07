@@ -1,5 +1,5 @@
 export interface CursebladeOptions {
-  /** Words that can be the answer. */
+  /** Words that can be the answer and can be guessed as clues. */
   answers: readonly string[];
   /** Every accepted guess. */
   valid: ReadonlySet<string>;
@@ -18,6 +18,7 @@ const ACCEPTABLE_SCORE = 2;
 const RELAXED_SCORES = [3, 4] as const;
 /** Bound the expensive uniqueness checks so a bad answer cannot stall a round. */
 const MAX_CHECKS = 300;
+const MAX_CHECKS_SIX = 3000;
 
 const remaining = new Uint8Array(26);
 const counts = new Uint8Array(26);
@@ -126,6 +127,7 @@ function findClue(
   excluded: ReadonlySet<string>,
   maxShared: number,
   maxScore: number,
+  maxChecks: number,
 ): string | null {
   if (pool.length === 0) return null;
   let checks = 0;
@@ -137,7 +139,7 @@ function findClue(
     if (shared + greens > maxScore) continue;
     checks++;
     if (isUniqueClue(answer, guess, answers)) return guess;
-    if (checks >= MAX_CHECKS) break;
+    if (checks >= maxChecks) break;
   }
   return null;
 }
@@ -184,8 +186,9 @@ function lowestAboveOne(
  *
  * A green is worth 2 points and a yellow is worth 1, so the first pass accepts
  * a unique clue worth 2 points or less. If none exists, it relaxes to 3 points,
- * then 4 points. If that also fails, it picks the lowest 2/1/0-score word above
- * one.
+ * then 4 points. Six-letter puzzles relax to 5 and 6 because their larger answer
+ * pool makes a low-score unique clue rarer. If that also fails, it picks the
+ * lowest 2/1/0-score word above one.
  */
 export function chooseCursebladeWord(options: CursebladeOptions): string | null {
   const { answers, valid, answer, excluded, pick, order } = options;
@@ -196,9 +199,13 @@ export function chooseCursebladeWord(options: CursebladeOptions): string | null 
   const answerOffset = answerPool.length > 0 ? seed % answerPool.length : 0;
   const validOffset = validPool.length > 0 ? seed % validPool.length : 0;
 
-  for (const score of [ACCEPTABLE_SCORE, ...RELAXED_SCORES]) {
-    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score)
-      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score);
+  const thresholds = answer.length === 6
+    ? [ACCEPTABLE_SCORE, ...RELAXED_SCORES, 5, 6]
+    : [ACCEPTABLE_SCORE, ...RELAXED_SCORES];
+  const maxChecks = answer.length === 6 ? MAX_CHECKS_SIX : MAX_CHECKS;
+  for (const score of thresholds) {
+    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score, maxChecks)
+      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score, maxChecks);
     if (clue) return clue;
   }
   return lowestAboveOne(validPool, answer, excluded, pick);

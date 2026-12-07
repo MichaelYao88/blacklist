@@ -234,6 +234,7 @@ describe('Six-letter Curseblade', () => {
     expect(guess?.by).toBe('friend');
     expect(guess?.word).toHaveLength(6);
     expect(guess?.word).not.toBe(round.answer);
+    expect(CONTENT.answers6).toContain(guess.word);
 
     const matches = CONTENT.answers6.filter((candidate) => {
       const target = round.guesses[0].truth;
