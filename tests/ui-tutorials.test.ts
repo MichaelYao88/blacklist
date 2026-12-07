@@ -76,6 +76,20 @@ function silverState(seed: string): string {
   return game.serialize(state);
 }
 
+function silverListState(seed: string): string {
+  const { state } = game.newRun({ seed, character: 'runner' });
+  state.items.push({ instance: 'i-list', id: 'the-list-glossary', data: {}, equipped: true });
+  state.curses.push({ id: 'vowel-fog', stacks: 1 });
+  state.round!.guesses.push({
+    word: 'crane',
+    truth: ['absent', 'absent', 'correct', 'absent', 'absent'],
+    index: 0,
+    free: true,
+    by: 'player',
+  });
+  return game.serialize(state);
+}
+
 async function bootRun(
   save: string,
   mobile = false,
@@ -151,6 +165,25 @@ describe('first-run tutorials', () => {
       readMeta().tutorialsSeen,
     );
     expect(again.querySelector('.tutorial-layer')).toBeNull();
+  });
+
+  it('waits for the list modal to close before showing the silver tutorial', async () => {
+    const root = await bootRun(silverListState('tutorial-silver-list'), false, ['silver']);
+    expect(root.querySelector('.tutorial-layer')).toBeNull();
+
+    root.querySelector<HTMLElement>('[data-action="open-list"]')!.click();
+    expect(root.querySelector('.list-modal')).not.toBeNull();
+
+    const meta = JSON.parse(localStorage.getItem('blacklist.meta.v1')!);
+    meta.tutorialsSeen = meta.tutorialsSeen.filter((kind: string) => kind !== 'silver');
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify(meta));
+
+    root.querySelector<HTMLElement>('[data-action="list-reset"]')!.click();
+    expect(root.querySelector('.list-modal')).not.toBeNull();
+    expect(root.querySelector('.tutorial-layer')).toBeNull();
+
+    root.querySelector<HTMLElement>('[data-action="dismiss-list"]')!.click();
+    expect(root.querySelector('.tutorial-layer')?.textContent).toContain('SILVER TILES');
   });
 
   it('uses the static illustrated card on mobile', async () => {

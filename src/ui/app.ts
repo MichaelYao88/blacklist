@@ -2923,7 +2923,7 @@ function render(): void {
     }
   }
   if (tutorial?.mode === 'spotlight') requestAnimationFrame(positionTutorial);
-  if (listInputWasFocused) {
+  if (listInputWasFocused && !tutorial) {
     const next = app!.querySelector<HTMLInputElement>('[data-list-input]');
     if (next) {
       if (next.value !== listInputValue) next.value = listInputValue;
@@ -6032,7 +6032,26 @@ function maybeStartTutorial(view: RunView): void {
           ? 'silver'
           : null;
   if (!kind) return;
+  // A silver tip is passive. Wait until every other overlay is gone so it
+  // cannot stack over a modal, a focused input, or the pause menu.
+  if (kind === 'silver' && (
+    journalModalOpen
+    || listModalOpen
+    || paused
+    || confirmPrompt
+    || view.partnerPick
+    || spellsDrawerOpen
+    || parrotDrawerOpen
+    || necroDrawerOpen
+    || listDrawerOpen
+    || journalDrawerOpen
+    || phoneItemsOpen
+    || phoneSpellsOpen
+  )) {
+    return;
+  }
   if (readMeta().tutorialsSeen.includes(kind)) return;
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   tutorial = {
     kind,
     step: 0,
