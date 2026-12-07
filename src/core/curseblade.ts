@@ -17,7 +17,8 @@ const ACCEPTABLE_SCORE = 2;
 /** Relaxation thresholds after the preferred score. */
 const RELAXED_SCORES = [3, 4] as const;
 /** Bound the expensive uniqueness checks so a bad answer cannot stall a round. */
-const MAX_CHECKS = 3000;
+const MAX_CHECKS = 1000;
+const MAX_CHECKS_SIX = 3000;
 
 const remaining = new Uint8Array(26);
 const counts = new Uint8Array(26);
@@ -162,9 +163,10 @@ export function chooseCursebladeWord(options: CursebladeOptions): string | null 
   const validOffset = validPool.length > 0 ? seed % validPool.length : 0;
 
   const thresholds = [ACCEPTABLE_SCORE, ...RELAXED_SCORES, 5, 6];
+  const maxChecks = answer.length === 6 ? MAX_CHECKS_SIX : MAX_CHECKS;
   for (const score of thresholds) {
-    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score, MAX_CHECKS)
-      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score, MAX_CHECKS);
+    const clue = findClue(answerPool, answerOffset, answers, answer, excluded, score, score, maxChecks)
+      ?? findClue(validPool, validOffset, answers, answer, excluded, score, score, maxChecks);
     if (clue) return clue;
   }
   return null;

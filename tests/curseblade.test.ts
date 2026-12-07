@@ -89,6 +89,28 @@ describe('Curseblade', () => {
     }
   });
 
+  it('rerolls to a word with a unique clue across many rounds', () => {
+    let seen = 0;
+    for (let index = 0; index < 40; index++) {
+      const { state } = game.newRun({
+        seed: `curseblade-reroll-${index}`,
+        character: 'shotcaller',
+      });
+      const round = state.round;
+      if (!round) continue;
+      const guess = round.guesses[0];
+      if (!guess) continue;
+      seen++;
+      const target = scoreGuess(round.answer, guess.word);
+      const matches = CONTENT.answers.filter((word) => {
+        const truth = scoreGuess(word, guess.word);
+        return truth.every((tile, i) => tile === target[i]);
+      });
+      expect(matches, `${index}: ${guess.word}`).toEqual([round.answer]);
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
   it('autoguesses a unique clue at the start of The Curseblade round', () => {
     const { state } = game.newRun({ seed: 'shotcaller-curseblade', character: 'shotcaller' });
     const round = state.round;

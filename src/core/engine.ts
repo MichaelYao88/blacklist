@@ -2356,6 +2356,34 @@ export function createCore(content: Content): Core {
     const round = state.round;
     if (!round || state.phase !== 'round') return;
 
+    // Curseblade needs a unique clue. Reroll the answer before any start-of-
+    // round reveals or hooks so every effect sees the final word. Bounded so a
+    // pathological pool cannot stall the round; after the limit the blade simply
+    // stays still.
+    const curseblade = state.items.find((item) => {
+      if (item.id !== 'curseblade') return false;
+      const def = itemById.get(item.id);
+      return def ? isEquipped(item, def) : false;
+    });
+    if (curseblade) {
+      const boss = round.boss ? bossById.get(round.boss) : undefined;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const length = round.wordLength ?? 5;
+        const pool = answerPool(state, length);
+        const clue = chooseCursebladeWord({
+          answers: pool,
+          valid: new Set(pool),
+          answer: round.answer,
+          excluded: new Set(state.blacklist),
+          pick: (items) => rngPick(state, [...items]),
+        });
+        if (clue) break;
+        round.answer = chooseAnswer(rt, boss, length);
+        round.journal = buildJournal(state, round.answer, answerPool(state, length));
+      }
+      if (isOver(state) || state.phase !== 'round') return;
+    }
+
     // Reveal foods are permanent. Legacy queued reveals are folded into the
     // permanent list so an old save keeps its hint too.
     const watched = new Set<string>([
