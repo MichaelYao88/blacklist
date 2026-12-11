@@ -1262,7 +1262,7 @@ export const ITEMS: ItemDef[] = [
     id: 'growth-chart',
     name: 'Growth Chart',
     description: 'Every 4 max HP gained: +1 random spell. A single gain can trigger more than once.',
-    price: 8,
+    price: 12,
     kind: 'gear',
     initial: { grown: 0 },
     on: {

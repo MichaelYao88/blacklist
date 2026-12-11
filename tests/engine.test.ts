@@ -3483,7 +3483,7 @@ describe('latest balance pass', () => {
     expect(ITEM_BY_ID.get('bloom')?.initial).toMatchObject({ hp: 3 });
     expect(ITEM_BY_ID.get('contrapuntal')?.price).toBe(8);
     expect(ITEM_BY_ID.get('contrapuntal')?.description).toContain('gain 1 item slot');
-    expect(ITEM_BY_ID.get('growth-chart')?.price).toBe(8);
+    expect(ITEM_BY_ID.get('growth-chart')?.price).toBe(12);
     expect(ITEM_BY_ID.get('growth-spurt')?.price).toBe(6);
     expect(ITEM_BY_ID.get('growth-spurt')?.description).toContain('+3 max HP');
     expect(ITEM_BY_ID.get('hat-trick')?.initial).toMatchObject({ gold: 1 });
