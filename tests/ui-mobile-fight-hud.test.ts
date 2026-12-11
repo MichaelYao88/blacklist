@@ -235,6 +235,25 @@ describe('phone attack popup', () => {
     expect(root.querySelector('.fight-attack-popup')).toBeNull();
   });
 
+  it('only appears for the first two guesses of each round', async () => {
+    const root = await boot('phone', 'phone-attack-two-guesses');
+    const dismiss = () => root.querySelector<HTMLElement>('.fight-attack-card')!.click();
+
+    typeWord('adieu');
+    pressEnter();
+    expect(root.querySelector('.fight-attack-popup')).not.toBeNull();
+    dismiss();
+
+    typeWord('stony');
+    pressEnter();
+    expect(root.querySelector('.fight-attack-popup')).not.toBeNull();
+    dismiss();
+
+    typeWord('brick');
+    pressEnter();
+    expect(root.querySelector('.fight-attack-popup')).toBeNull();
+  });
+
   it('does not appear with less than 20 seconds left, and at exactly 20 seconds it still shows', async () => {
     const low = await boot('phone', 'phone-attack-suppressed', (state) => {
       state.round!.remainingMs = 19_000;

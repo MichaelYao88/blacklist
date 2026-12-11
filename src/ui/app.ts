@@ -1542,13 +1542,22 @@ function processEvents(events: GameEvent[]): void {
     }
   }
 
-  // Phones get a short attack popup after every scored player word. It is
-  // suppressed under 20s on the clock so it never hides the endgame.
+  // Phones get a short attack popup after the first two scored words of each
+  // round. It is suppressed under 20s on the clock so it never hides the
+  // endgame.
   if (playerGuessed && !playerDied && isPhoneLayout()) {
     const popupView = host.view();
-    const popupBoard = popupView?.phase.kind === 'round' ? popupView.phase.board : null;
+    const popupPhase = popupView?.phase;
+    const popupBoard = popupPhase?.kind === 'round' ? popupPhase.board : null;
+    const popupGuessCount = popupPhase?.kind === 'summary'
+      ? popupPhase.guesses
+      : popupBoard?.guesses.length ?? null;
     const remaining = popupBoard?.remainingMs ?? null;
-    if (remaining === null || remaining >= 20_000) {
+    if (
+      popupGuessCount !== null
+      && popupGuessCount <= 2
+      && (remaining === null || remaining >= 20_000)
+    ) {
       showAttackPopup();
     }
   }
@@ -4765,6 +4774,8 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
   const phase = view.phase;
   if (phase.kind !== 'round' && phase.kind !== 'summary') return '';
   const enemy = arenaEnemy(view, bossId);
+  const board = phase.kind === 'round' ? phase.board : null;
+  const stateEntries = board ? Object.entries(board.bossState) : [];
   const enemyIsOrc = view.act === 0 && !bossId;
   const enemyStill = enemyStillFor(view, bossId);
   const playerSprite = characterSprite(view.character);
@@ -4773,34 +4784,50 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
   const now = performance.now();
   const walkDelay = -((now - spritesStartedAt) % WALK_MS);
   const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
-  const attacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS);
-  const enemyAttacking = Boolean(attacking && arenaAttack?.who === 'enemy');
-  const playerAttacking = Boolean(attacking && arenaAttack?.who === 'player');
-  const enemyFigure = enemyIsOrc
-    ? `<i
-        class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
-        role="img"
-        aria-label="The Orc"
-        style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-      ></i>`
-    : enemyStill
-      ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
-      : enemySprite(bossId);
+  const playerAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'player');
+  const enemyAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'enemy' && !enemyIsOrc);
   return `<div class="fight-attack-popup" data-action="dismiss-attack-popup" role="dialog" aria-label="Attack">
     <div class="fight-attack-card">
-      <span class="panel-kicker">${enemyAttacking ? 'HIT' : 'ATTACK'}</span>
-      <div class="fight-attack-figure ${enemyAttacking ? 'is-enemy' : 'is-player'} ${attacking ? 'attacking' : ''}" style="--enemy:${enemy.color}">
-        <div class="sprite">
-          ${enemyAttacking
-            ? enemyFigure
-            : `<i
+      <span class="panel-kicker">${playerAttacking ? 'ATTACK' : 'HIT'}</span>
+      <div class="mini-arena fight-attack-arena" style="--enemy:${enemy.color}">
+        <div class="mini-sky" aria-hidden="true"></div>
+        <div class="mini-head">
+          <span class="fighter-name">${escapeHtml(enemy.name)}</span>
+          <span class="threat-tag">${enemy.boss ? 'BOSS' : 'HOSTILE'}</span>
+        </div>
+        ${bossStateChips(stateEntries)}
+        <div class="mini-stage">
+          <div class="mini-side player-side">
+            <div class="sprite player-sprite">
+              <i
                 class="character-sprite ${characterPortraitClass(view.character)} ${playerAttacking ? 'attacking' : ''}"
                 role="img"
                 aria-label="${escapeHtml(playerLabel)}"
                 style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-              ></i>`}
+              ></i>
+            </div>
+            <span class="mini-label">YOU</span>
+          </div>
+          <div class="mini-center">
+            <span class="mini-phase">${phaseLabel(view)}</span>
+            <div class="mini-vs"><span>VS</span></div>
+          </div>
+          <div class="mini-side enemy-side ${(enemyAttacking) ? 'attacking' : ''}">
+            <div class="sprite enemy-sprite">
+              ${enemyIsOrc
+                ? `<i
+                    class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
+                    role="img"
+                    aria-label="The Orc"
+                    style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
+                  ></i>`
+                : enemyStill
+                  ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
+                  : enemySprite(bossId)}
+            </div>
+            <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
+          </div>
         </div>
-        <span class="fight-attack-name">${enemyAttacking ? escapeHtml(enemy.name) : 'YOU'}</span>
       </div>
       <p class="fight-attack-hint">Tap to dismiss</p>
     </div>

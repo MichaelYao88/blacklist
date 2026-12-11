@@ -7798,58 +7798,34 @@ img.mysterious-sprite {
   }
 
   .fight-attack-card {
-    width: min(200px, 62vw);
-    padding: 2px 0 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
+    width: min(300px, 100%);
+    padding: 10px 12px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(29, 23, 41, 0.985), rgba(13, 10, 20, 0.985));
+    box-shadow: 0 30px 80px -30px #000;
     text-align: center;
     pointer-events: auto;
   }
 
   .fight-attack-card .panel-kicker {
-    font-size: 0.5rem;
+    font-size: 0.56rem;
     letter-spacing: 0.14em;
-    opacity: 0.85;
   }
 
-  .fight-attack-figure {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    margin-top: 2px;
+  .fight-attack-arena {
+    margin-top: 6px;
   }
 
-  .fight-attack-figure .sprite {
-    width: 92px;
-  }
-
-  .fight-attack-figure.is-enemy .sprite {
-    width: 104px;
-  }
-
-  .fight-attack-figure .enemy-still {
-    height: 96px;
-  }
-
-  .fight-attack-figure.attacking .sprite-svg {
-    animation: enemy-lunge 460ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  }
-
-  .fight-attack-name {
-    color: var(--muted);
-    font-size: 0.5rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+  .fight-attack-arena .mini-stage {
+    max-width: 250px;
+    margin: 0 auto;
   }
 
   .fight-attack-hint {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     color: var(--faint);
-    font-size: 0.46rem;
+    font-size: 0.52rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
