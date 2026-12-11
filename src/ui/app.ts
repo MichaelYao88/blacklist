@@ -4765,8 +4765,6 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
   const phase = view.phase;
   if (phase.kind !== 'round' && phase.kind !== 'summary') return '';
   const enemy = arenaEnemy(view, bossId);
-  const board = phase.kind === 'round' ? phase.board : null;
-  const stateEntries = board ? Object.entries(board.bossState) : [];
   const enemyIsOrc = view.act === 0 && !bossId;
   const enemyStill = enemyStillFor(view, bossId);
   const playerSprite = characterSprite(view.character);
@@ -4775,50 +4773,34 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
   const now = performance.now();
   const walkDelay = -((now - spritesStartedAt) % WALK_MS);
   const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
-  const playerAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'player');
-  const enemyAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'enemy' && !enemyIsOrc);
+  const attacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS);
+  const enemyAttacking = Boolean(attacking && arenaAttack?.who === 'enemy');
+  const playerAttacking = Boolean(attacking && arenaAttack?.who === 'player');
+  const enemyFigure = enemyIsOrc
+    ? `<i
+        class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
+        role="img"
+        aria-label="The Orc"
+        style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
+      ></i>`
+    : enemyStill
+      ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
+      : enemySprite(bossId);
   return `<div class="fight-attack-popup" data-action="dismiss-attack-popup" role="dialog" aria-label="Attack">
     <div class="fight-attack-card">
-      <span class="panel-kicker">${playerAttacking ? 'ATTACK' : 'HIT'}</span>
-      <div class="mini-arena fight-attack-arena" style="--enemy:${enemy.color}">
-        <div class="mini-sky" aria-hidden="true"></div>
-        <div class="mini-head">
-          <span class="fighter-name">${escapeHtml(enemy.name)}</span>
-          <span class="threat-tag">${enemy.boss ? 'BOSS' : 'HOSTILE'}</span>
-        </div>
-        ${bossStateChips(stateEntries)}
-        <div class="mini-stage">
-          <div class="mini-side player-side">
-            <div class="sprite player-sprite">
-              <i
+      <span class="panel-kicker">${enemyAttacking ? 'HIT' : 'ATTACK'}</span>
+      <div class="fight-attack-figure ${enemyAttacking ? 'is-enemy' : 'is-player'} ${attacking ? 'attacking' : ''}" style="--enemy:${enemy.color}">
+        <div class="sprite">
+          ${enemyAttacking
+            ? enemyFigure
+            : `<i
                 class="character-sprite ${characterPortraitClass(view.character)} ${playerAttacking ? 'attacking' : ''}"
                 role="img"
                 aria-label="${escapeHtml(playerLabel)}"
                 style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-              ></i>
-            </div>
-            <span class="mini-label">YOU</span>
-          </div>
-          <div class="mini-center">
-            <span class="mini-phase">${phaseLabel(view)}</span>
-            <div class="mini-vs"><span>VS</span></div>
-          </div>
-          <div class="mini-side enemy-side ${(enemyAttacking) ? 'attacking' : ''}">
-            <div class="sprite enemy-sprite">
-              ${enemyIsOrc
-                ? `<i
-                    class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
-                    role="img"
-                    aria-label="The Orc"
-                    style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-                  ></i>`
-                : enemyStill
-                  ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
-                  : enemySprite(bossId)}
-            </div>
-            <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
-          </div>
+              ></i>`}
         </div>
+        <span class="fight-attack-name">${enemyAttacking ? escapeHtml(enemy.name) : 'YOU'}</span>
       </div>
       <p class="fight-attack-hint">Tap to dismiss</p>
     </div>
@@ -4968,15 +4950,19 @@ function renderSidePanel(view: RunView): string {
   </aside>`;
 }
 
-function renderLetterLedger(view: RunView): string {
-  if (!view.collectedReveals.length && !view.purged.length) return '';
+function renderLetterLists(view: RunView): string {
   return `
-  <section class="panel letter-ledger">
     ${view.collectedReveals.length ? `<div class="revealed collected">
       <span class="panel-kicker">COLLECTED LETTERS</span>
       <div>${view.collectedReveals.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="Permanently revealed for the rest of the run">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div>
     </div>` : ''}
-    ${view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : ''}
+    ${view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : ''}`;
+}
+
+function renderLetterLedger(view: RunView): string {
+  if (!view.collectedReveals.length && !view.purged.length) return '';
+  return `
+  <section class="panel letter-ledger">${renderLetterLists(view)}
   </section>`;
 }
 
@@ -6272,6 +6258,24 @@ function renderPauseOverlay(view: RunView): string {
   const body = clocked
     ? 'Take your time. Nothing moves until you come back.'
     : 'Take a breath. The list can wait.';
+  const letterCount = view.collectedReveals.length + view.purged.length;
+  const infoBlock = isPhoneLayout()
+    ? `<div class="pause-letters">
+        <div class="panel-head">
+          <span class="panel-kicker">COLLECTED &amp; PURGED</span>
+          <span class="count">${letterCount}</span>
+        </div>
+        ${letterCount
+          ? `<div class="letter-ledger">${renderLetterLists(view)}</div>`
+          : `<p class="hint">No collected or purged letters yet.</p>`}
+      </div>`
+    : `<div class="pause-chronicle">
+        <div class="panel-head">
+          <span class="panel-kicker">CHRONICLE</span>
+          <span class="count">${chronicleEntries.length}</span>
+        </div>
+        ${renderChronicle()}
+      </div>`;
   return `
   <div class="pause-overlay" data-morph-key="pause-overlay">
     <div class="pause-card" data-scroll-key="pause">
@@ -6283,13 +6287,7 @@ function renderPauseOverlay(view: RunView): string {
         <button class="btn primary big" data-action="unpause">RESUME</button>
         <button class="btn ghost" data-action="help">RULES</button>
       </div>
-      <div class="pause-chronicle">
-        <div class="panel-head">
-          <span class="panel-kicker">CHRONICLE</span>
-          <span class="count">${chronicleEntries.length}</span>
-        </div>
-        ${renderChronicle()}
-      </div>
+      ${infoBlock}
       <p class="hint">Space or Esc also resumes.</p>
     </div>
   </div>`;

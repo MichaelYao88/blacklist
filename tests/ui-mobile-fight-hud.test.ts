@@ -259,6 +259,24 @@ describe('phone attack popup', () => {
   });
 });
 
+describe('phone pause menu letters', () => {
+  it('shows collected and purged letters instead of the chronicle', async () => {
+    const root = await boot('phone', 'phone-pause-letters', (state) => {
+      state.purged = ['e'];
+      state.permanentReveals = ['a'];
+    });
+    root.querySelector<HTMLElement>('[data-action="pause"]')!.click();
+    const card = root.querySelector('.pause-card')!;
+    expect(card.querySelector('.chronicle')).toBeNull();
+    const letters = card.querySelector('.pause-letters');
+    expect(letters).not.toBeNull();
+    expect(letters?.textContent).toContain('COLLECTED & PURGED');
+    expect(letters?.textContent).toContain('A');
+    expect(letters?.textContent).toContain('E');
+    root.querySelector<HTMLElement>('[data-action="unpause"]')!.click();
+  });
+});
+
 describe('desktop stays free of the phone fight HUD', () => {
   it('does not render the phone HUD, bottom bar, or attack popup', async () => {
     const root = await boot('desktop', 'phone-desktop', (state) => {
