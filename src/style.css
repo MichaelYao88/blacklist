@@ -7776,46 +7776,80 @@ img.mysterious-sprite {
     display: flex;
     align-items: flex-start;
     justify-content: center;
-    padding: max(64px, 24vh) 12px 150px;
+    padding: max(46px, 7vh) 12px 150px;
     pointer-events: none;
   }
 
   .fight-attack-card {
-    width: min(300px, 100%);
-    padding: 10px 12px 12px;
-    border: 1px solid var(--line-2);
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(29, 23, 41, 0.985), rgba(13, 10, 20, 0.985));
-    box-shadow: 0 30px 80px -30px #000;
+    width: min(200px, 62vw);
+    padding: 2px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     text-align: center;
     pointer-events: auto;
   }
 
   .fight-attack-card .panel-kicker {
-    font-size: 0.56rem;
+    font-size: 0.5rem;
     letter-spacing: 0.14em;
+    opacity: 0.85;
   }
 
   .fight-attack-arena {
-    margin-top: 6px;
+    margin-top: 2px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .fight-attack-arena .mini-sky {
+    display: none;
   }
 
   .fight-attack-arena .mini-stage {
-    max-width: 250px;
+    max-width: 180px;
     margin: 0 auto;
   }
 
+  .fight-attack-card .sprite {
+    width: 82px;
+  }
+
+  .fight-attack-card .mini-vs {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fight-attack-card .mini-vs span {
+    font-size: 0.5rem;
+  }
+
+  .fight-attack-card .mini-label {
+    font-size: 0.46rem;
+  }
+
+  .fight-attack-card .mini-phase {
+    font-size: 0.48rem;
+  }
+
+  .fight-attack-card .mini-head .fighter-name {
+    font-size: 0.62rem;
+  }
+
   .fight-attack-hint {
-    margin: 6px 0 0;
+    margin: 4px 0 0;
     color: var(--faint);
-    font-size: 0.52rem;
+    font-size: 0.46rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 }
 
-/* ── phone shop / event / curse visit layout ──────────────────────────────
+/* ── phone shop / event / curse / summary visit layout ────────────────────
    Reuses the #30 phone HUD rows (map + gold, items | vitals | spells) but
    drops the fight timer, incoming-damage row, bottom usable-item bar, edge
    tabs, and in-flow rails. Scoped to .is-phone-visit so the fight HUD and
@@ -8138,6 +8172,49 @@ img.mysterious-sprite {
   .layout.is-phone-visit .reward-card .card-select {
     font-size: 0.54rem;
     letter-spacing: 0.05em;
+  }
+
+  /* Post-fight summary: the result card owns the whole screen, so keep it
+     tight enough to finish without scrolling past the rails that no longer
+     exist here. */
+  .layout.is-phone-visit .phase-card.summary {
+    padding: 12px 10px 14px;
+  }
+
+  .layout.is-phone-visit .phase-card.summary h2 {
+    margin: 2px 0 6px;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .answer-reveal {
+    margin: 2px 0 10px;
+    font-size: clamp(1.6rem, 9vw, 2.2rem);
+  }
+
+  .layout.is-phone-visit .phase-card.summary .answer-list {
+    margin: 0 0 8px;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .summary-facts {
+    gap: 6px;
+    margin: 10px auto 8px;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .summary-facts div {
+    padding: 7px 4px;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .summary-facts b {
+    font-size: 1.15rem;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .summary-facts span {
+    font-size: 0.52rem;
+    letter-spacing: 0.06em;
+  }
+
+  .layout.is-phone-visit .phase-card.summary .btn.big {
+    width: 100%;
+    min-height: 40px;
   }
 
   /* Shop or rest: two side-by-side choices with the same visit borders. */

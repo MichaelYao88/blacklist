@@ -4695,11 +4695,12 @@ function isPhoneVisitPhase(phase: RunView['phase']): boolean {
     || phase.kind === 'happening'
     || phase.kind === 'curse'
     || phase.kind === 'reward'
-    || phase.kind === 'shopChoice';
+    || phase.kind === 'shopChoice'
+    || phase.kind === 'summary';
 }
 
-// Shop, events, and curse drafts reuse the fight HUD rows, but without the
-// timer/incoming row or the reserved bottom usable-item bar.
+// Shop, events, curse drafts, and the post-fight summary reuse the fight HUD
+// rows, but without the timer/incoming row or the reserved bottom usable-item bar.
 function renderPhoneVisitHud(view: RunView): string {
   if (!isPhoneLayout() || !isPhoneVisitPhase(view.phase)) return '';
   const spellsCount = view.spells.length;

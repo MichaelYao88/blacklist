@@ -189,6 +189,32 @@ describe('phone visit layout', () => {
     expect(root.querySelector('.reward .choice-confirm')).not.toBeNull();
   });
 
+  it('shows the shared visit HUD on the post-fight summary with no side cards', async () => {
+    const { state } = game.newRun({ seed: 'phone-visit-summary', character: 'runner' });
+    state.phase = 'summary';
+    state.summary = {
+      outcome: 'solved',
+      answer: 'crane',
+      guesses: 3,
+      elapsedMs: 42_000,
+      rewardPending: true,
+      gold: 7,
+    };
+    const root = await boot('phone', state);
+
+    expectVisitHud(root);
+    expect(root.querySelector('.battle-rail')).toBeNull();
+    expect(root.querySelector('.side-panel')).toBeNull();
+    expect(root.querySelector('.items-panel')).toBeNull();
+    expect(root.querySelector('.letter-ledger')).toBeNull();
+
+    const card = root.querySelector<HTMLElement>('.phase-card.summary');
+    expect(card).not.toBeNull();
+    expect(card?.querySelector('.answer-reveal')?.textContent).toContain('CRANE');
+    expect(card?.querySelector('.summary-facts')?.textContent).toContain('7');
+    expect(card?.querySelector('[data-action="continue"]')?.textContent).toContain('CLAIM REWARD');
+  });
+
   it('shows the shared visit HUD on the shop-or-rest choice', async () => {
     const { state } = game.newRun({ seed: 'phone-visit-shop-choice', character: 'runner' });
     state.phase = 'shopChoice';
