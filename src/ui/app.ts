@@ -648,7 +648,7 @@ const TITLE_FADE_TO_MENU_MS = 2400;
 let damageTutorialOpen = false;
 let damageTutorialSeen = false;
 let damageTutorialMute = false;
-type TutorialKind = 'shop' | 'curse' | 'silver' | 'journal';
+type TutorialKind = 'shop' | 'curse' | 'silver' | 'journal' | 'menus';
 interface TutorialState {
   kind: TutorialKind;
   step: number;
@@ -2157,7 +2157,9 @@ app.addEventListener('click', (event) => {
         ? 'curse'
         : target.dataset.kind === 'silver'
           ? 'silver'
-          : target.dataset.kind === 'journal' ? 'journal' : 'shop';
+          : target.dataset.kind === 'journal'
+            ? 'journal'
+            : target.dataset.kind === 'menus' ? 'menus' : 'shop';
       tutorial = { kind, step: 0, mode: 'static', replay: true };
       render();
       break;
@@ -3814,6 +3816,7 @@ function renderHelp(): string {
         <button class="btn" data-action="replay-tutorial" data-kind="curse">CURSE DRAFTING</button>
         <button class="btn" data-action="replay-tutorial" data-kind="silver">SILVER TILES</button>
         <button class="btn" data-action="replay-tutorial" data-kind="journal">THE JOURNAL</button>
+        ${isPhoneLayout() ? '<button class="btn" data-action="replay-tutorial" data-kind="menus">ITEMS &amp; SPELLS</button>' : ''}
       </div>
     </div>
     <div class="help-actions">
@@ -4690,9 +4693,9 @@ function renderPhoneFightHud(view: RunView): string {
       ${phoneDamageHtml(board)}
     </div>
     <div class="phone-hud-row phone-hud-controls">
-      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
+      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" data-tutorial="phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
       <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
-      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
+      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" data-tutorial="phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
     </div>
     ${phoneItemsOpen ? renderPhoneItemsMenu(view) : ''}
     ${phoneSpellsOpen ? renderPhoneSpellsMenu(view) : ''}
@@ -4705,6 +4708,7 @@ function isPhoneVisitPhase(phase: RunView['phase']): boolean {
     || phase.kind === 'curse'
     || phase.kind === 'reward'
     || phase.kind === 'shopChoice'
+    || phase.kind === 'bossIntro'
     || phase.kind === 'summary';
 }
 
@@ -4719,9 +4723,9 @@ function renderPhoneVisitHud(view: RunView): string {
       <div class="phone-hud-gold" aria-label="Gold: ${view.gold}"><span aria-hidden="true">🪙</span><b>${view.gold}</b></div>
     </div>
     <div class="phone-hud-row phone-hud-controls">
-      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
+      <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" data-tutorial="phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
       <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
-      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
+      <button class="phone-menu-toggle phone-hud-spells-toggle" data-action="toggle-phone-spells" data-tutorial="phone-spells" aria-haspopup="true" aria-expanded="${phoneSpellsOpen}">SPELLS${spellsCount ? ` <b>${spellsCount}</b>` : ''}</button>
     </div>
     ${phoneItemsOpen ? renderPhoneItemsMenu(view) : ''}
     ${phoneSpellsOpen ? renderPhoneSpellsMenu(view) : ''}
@@ -5898,6 +5902,20 @@ const TUTORIALS: Record<TutorialKind, TutorialStep[]> = {
       target: '[data-tutorial="journal-legend"]',
     },
   ],
+  menus: [
+    {
+      kicker: 'ITEMS',
+      title: 'Your gear is in the top row.',
+      body: 'Tap ITEMS at the top of the fight to open your gear. Equipped items are active; tap one to use or swap it. Tap ITEMS again or anywhere outside to close the menu.',
+      target: '[data-tutorial="phone-items"]',
+    },
+    {
+      kicker: 'SPELLS',
+      title: 'Spells are your actions.',
+      body: 'Tap SPELLS next to ITEMS to see every spell you own and cast one. You can hold as many as you find, and casting does not use an item slot.',
+      target: '[data-tutorial="phone-spells"]',
+    },
+  ],
 };
 
 function renderJournalSample(wordLength: number): string {
@@ -5955,6 +5973,17 @@ function renderTutorialArt(kind: TutorialKind, step: number, wordLength = 5): st
       <span class="tutorial-art-card${cardActive}">☠<b>CURSE</b></span>
       <span class="tutorial-art-card${cardActive}">☠<b>CURSE</b></span>
       <span class="tutorial-art-chip${confirmActive}">CONFIRM</span>
+    </div>`;
+  }
+  if (kind === 'menus') {
+    const chips = [
+      ['🎒', 'ITEMS'],
+      ['✨', 'SPELLS'],
+    ] as const;
+    return `<div class="tutorial-art shop" aria-hidden="true">
+      ${chips.map(([icon, label], index) => (
+        `<span class="tutorial-art-chip${index === step ? ' active' : ''}">${icon}<b>${label}</b></span>`
+      )).join('')}
     </div>`;
   }
   const chips = [
@@ -6036,19 +6065,26 @@ function maybeStartTutorial(view: RunView): void {
   if (tutorial || damageTutorialOpen || characterUnlock || characterTip) return;
   const silverVisible = view.phase.kind === 'round'
     && view.phase.board.guesses.some((guess) => guess.tiles.includes('hit'));
+  // Phones only: the item and spell menus hide in the top row, so explain them
+  // on the second fight once the first shop has introduced the concepts.
+  const phoneMenusDue = isPhoneLayout()
+    && view.phase.kind === 'round'
+    && view.stats.rounds === 1;
   const kind: TutorialKind | null = journalModalOpen
     ? 'journal'
     : view.phase.kind === 'shop'
       ? 'shop'
       : view.phase.kind === 'curse'
         ? 'curse'
-        : silverVisible
-          ? 'silver'
-          : null;
+        : phoneMenusDue
+          ? 'menus'
+          : silverVisible
+            ? 'silver'
+            : null;
   if (!kind) return;
-  // A silver tip is passive. Wait until every other overlay is gone so it
-  // cannot stack over a modal, a focused input, or the pause menu.
-  if (kind === 'silver' && (
+  // Passive tips wait until every other overlay is gone so they cannot stack
+  // over a modal, a focused input, or the pause menu.
+  if ((kind === 'silver' || kind === 'menus') && (
     journalModalOpen
     || listModalOpen
     || paused

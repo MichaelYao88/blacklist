@@ -8157,6 +8157,63 @@ img.mysterious-sprite {
     letter-spacing: 0.05em;
   }
 
+  /* Boss and Miniboss intro cards: shrink the art, title, and rule list so
+     the card fits under the visit HUD without a long scroll. */
+  .layout.is-phone-visit .phase-card.boss-intro {
+    padding: 10px 9px 12px;
+  }
+
+  .layout.is-phone-visit .boss-intro-art {
+    width: min(96px, 30vw);
+    margin-top: 2px;
+  }
+
+  .layout.is-phone-visit .boss-intro h1 {
+    margin: 4px 0 0;
+    font-size: clamp(1.35rem, 7vw, 1.8rem);
+  }
+
+  .layout.is-phone-visit .boss-intro-desc {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .layout.is-phone-visit .boss-intro-facts {
+    gap: 5px;
+    margin: 8px 0;
+  }
+
+  .layout.is-phone-visit .boss-intro-facts span {
+    padding: 3px 7px;
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+  }
+
+  .layout.is-phone-visit .boss-rulebox {
+    margin-bottom: 10px;
+    padding: 8px 10px;
+  }
+
+  .layout.is-phone-visit .boss-rulebox h3 {
+    font-size: 0.58rem;
+  }
+
+  .layout.is-phone-visit .boss-rulebox ul {
+    gap: 4px;
+    margin-top: 6px;
+    padding-left: 14px;
+    font-size: 0.64rem;
+    line-height: 1.35;
+  }
+
+  .layout.is-phone-visit .boss-intro .btn.big {
+    width: 100%;
+    min-height: 38px;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 0.66rem;
+  }
+
   /* Post-fight summary: the result card owns the whole screen, so keep it
      tight enough to finish without scrolling past the rails that no longer
      exist here. */

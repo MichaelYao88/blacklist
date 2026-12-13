@@ -249,6 +249,60 @@ describe('phone visit layout', () => {
     expect(confirm?.querySelector('[data-action="confirm-curse"]')).not.toBeNull();
     expect(grid!.compareDocumentPosition(confirm!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it('shows the shared visit HUD on a boss intro card', async () => {
+    const { state } = game.newRun({ seed: 'phone-visit-boss-intro', character: 'runner' });
+    state.phase = 'bossIntro';
+    state.bossIntro = { boss: 'miniboss' };
+    const root = await boot('phone', state, {
+      characters: ['runner', 'tracer', 'bilinguist', 'shotcaller'],
+      tutorialsSeen: ['shop', 'curse', 'silver', 'journal', 'menus'],
+    });
+
+    expectVisitHud(root);
+    expect(root.querySelector('.battle-rail')).toBeNull();
+    expect(root.querySelector('.side-panel')).toBeNull();
+    const card = root.querySelector<HTMLElement>('.phase-card.boss-intro');
+    expect(card).not.toBeNull();
+    expect(card?.querySelector('.boss-intro-art')).not.toBeNull();
+    expect(card?.querySelector('[data-action="continue"]')?.textContent).toContain('FACE IT');
+  });
+});
+
+describe('phone menus tutorial', () => {
+  it('starts on the second fight and explains the item and spell menus', async () => {
+    const { state } = game.newRun({ seed: 'phone-menus-tutorial', character: 'runner' });
+    state.stats.rounds = 1;
+    const root = await boot('phone', state, {
+      characters: ['runner', 'tracer', 'bilinguist', 'shotcaller'],
+      tutorialsSeen: ['shop', 'curse', 'silver', 'journal'],
+    });
+
+    const layer = root.querySelector<HTMLElement>('.tutorial-layer');
+    expect(layer).not.toBeNull();
+    expect(layer?.textContent).toContain('Your gear is in the top row');
+    expect(layer?.textContent).toContain('1 / 2');
+
+    layer?.querySelector<HTMLElement>('[data-action="tutorial-next"]')!.click();
+    expect(root.querySelector('.tutorial-layer')?.textContent).toContain('Spells are your actions');
+  });
+
+  it('stays away on the first fight and on desktop', async () => {
+    const { state: first } = game.newRun({ seed: 'phone-menus-first-fight', character: 'runner' });
+    const phone = await boot('phone', first, {
+      characters: ['runner', 'tracer', 'bilinguist', 'shotcaller'],
+      tutorialsSeen: ['shop', 'curse', 'silver', 'journal'],
+    });
+    expect(phone.querySelector('.tutorial-layer')).toBeNull();
+
+    const { state: second } = game.newRun({ seed: 'desktop-menus-tutorial', character: 'runner' });
+    second.stats.rounds = 1;
+    const desktop = await boot('desktop', second, {
+      characters: ['runner', 'tracer', 'bilinguist', 'shotcaller'],
+      tutorialsSeen: ['shop', 'curse', 'silver', 'journal'],
+    });
+    expect(desktop.querySelector('.tutorial-layer')).toBeNull();
+  });
 });
 
 describe('desktop keeps the existing rails instead of the visit HUD', () => {
