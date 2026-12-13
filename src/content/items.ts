@@ -86,7 +86,6 @@ const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'empty-orb': ['spell', 'vision'],
   'empty-phone': ['spell'],
   'solo-note': ['guess', 'spell'],
-  'off-road': ['guess', 'spell'],
   'detour': ['guess'],
   'dark-echo': ['guess'],
   'black-eye': ['guess', 'armor'],
@@ -1597,25 +1596,6 @@ export const ITEMS: ItemDef[] = [
     },
   }),
 
-  defineItem({
-    id: 'off-road',
-    name: 'Off-Road',
-    description: 'Once per round: a player guess sharing no letters with the previous guess autocasts a free random spell.',
-    price: 9,
-    kind: 'gear',
-    initial: { used: 0 },
-    on: {
-      onRoundStart: () => [{ type: 'setItemData', stat: 'used', value: 0 }],
-      onGuessScored: (ctx, p) => {
-        if (ctx.self.data.used || !p.previous || p.guess.by !== 'player') return [];
-        if (sharedLetters(p.guess.word, p.previous.word) > 0) return [];
-        return [
-          { type: 'castSpell', spell: 'random' },
-          { type: 'setItemData', stat: 'used', value: 1 },
-        ];
-      },
-    },
-  }),
   defineItem({
     id: 'detour',
     name: 'Detour',

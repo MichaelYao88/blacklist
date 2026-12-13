@@ -116,7 +116,6 @@ const ITEM_ICONS: Record<string, string> = {
   'solo-note': '🎵',
   'tally-lens': '🛎️',
   'meal-timer': '🍽️',
-  'off-road': '🚙',
   'clean-slate': '🧼',
   'growth-spurt': '🌱',
   counterweight: '⚖️',
