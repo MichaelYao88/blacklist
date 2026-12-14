@@ -4557,58 +4557,58 @@ function renderMysteriousRail(view: RunView): string {
 
 const FINALE_ROOM_LINES: Record<string, Record<string, string>> = {
   runner: {
-    carve: 'A name is written on the wall in fresh ink. It was not there before.',
-    burn: 'The room smells of ash. Something is missing, and it is not you.',
+    carve: 'A name is written on the wall in fresh ink. It’s new.',
+    burn: 'Smells of ash. Something’s missing—not you.',
   },
   shotcaller: {
-    finish: 'The blade is quiet. The room ticks once, then stops.',
-    break: 'A broken blade rests on the shelf. The clock above it is still.',
+    finish: 'Quiet blade. One tick. Silence.',
+    break: 'Broken blade on shelf. Still clock above.',
   },
   pathfinder: {
-    finish: 'A route is drawn on the floor. It ends at a door that was not there before.',
-    leave: 'The room is full of torn paper. None of it has a destination.',
+    finish: 'A route drawn on the floor ends at a new door.',
+    leave: 'Torn paper. None has a destination.',
   },
   purgamist: {
-    restore: 'The alphabet on the wall has one more letter than it did yesterday.',
-    erase: 'The room is very quiet. Every word feels one letter short.',
+    restore: 'The wall alphabet gains a letter overnight.',
+    erase: 'Every word feels one letter short.',
   },
   necromancer: {
-    feed: 'The book is closed. A name is pressed between the pages.',
-    close: 'The book is cold. The margin is blank.',
+    feed: 'A name is pressed in the shut book.',
+    close: 'Cold book. Blank margin.',
   },
   gourmand: {
-    finish: 'The table is set for one. The plate is warm.',
-    leave: 'The table is empty. The smell stays.',
+    finish: 'One setting, one warm plate.',
+    leave: 'The empty table smells.',
   },
   farmer: {
-    plant: 'A green row crosses the floor. It was not there before.',
-    release: 'The floor is bare. The soil smells like rain.',
+    plant: 'A new green row crosses the floor.',
+    release: 'Bare floor, rain-scented soil.',
   },
   'empty-armor': {
-    open: 'The visor is open. Something inside is breathing.',
-    seal: 'The visor is sealed. The room is one body emptier.',
+    open: 'An open visor. Breathing inside.',
+    seal: 'The visor seals. One body fewer.',
   },
   werewolf: {
-    wolf: 'The room smells like the pack. The moon is under the floor.',
-    human: 'A human handprint is on the wall. It is yours.',
+    wolf: 'Pack-scented room, moon underfoot.',
+    human: 'Your handprint marks the wall.',
   },
   phoenix: {
-    rise: 'The room is warm. A feather of ash drifts down.',
-    ash: 'The room is cool. A pile of ash holds a shape.',
+    rise: 'Warm room. An ash feather falls.',
+    ash: 'Cool room. Ash holds a shape.',
   },
 };
 
 const ROOM_ITEM_AFFINITY: Record<string, { item: string; line: string }> = {
   runner: { item: 'red-amulet', line: 'The amulet is warm. It remembers the gate.' },
-  shotcaller: { item: 'silver-key', line: 'The key fits a door the blade made.' },
-  pathfinder: { item: 'nonsensical-map', line: 'The map is in your handwriting. It always was.' },
-  purgamist: { item: 'nonsensical-map', line: 'The map is missing a letter. So is the room.' },
-  necromancer: { item: 'red-amulet', line: 'The amulet stirs. The book turns a page by itself.' },
-  gourmand: { item: 'red-amulet', line: 'The amulet smells like the first dish.' },
-  farmer: { item: 'nonsensical-map', line: 'The map’s rows are planted in the floor.' },
-  'empty-armor': { item: 'silver-key', line: 'The key is the right size for the visor.' },
-  werewolf: { item: 'red-amulet', line: 'The amulet beats like a heart under the floor.' },
-  phoenix: { item: 'silver-key', line: 'The key is warm. It has been burned before.' },
+  shotcaller: { item: 'silver-key', line: 'Key fits blade’s door.' },
+  pathfinder: { item: 'nonsensical-map', line: 'Your hand drew the map. Always.' },
+  purgamist: { item: 'nonsensical-map', line: 'Map and room lack a letter.' },
+  necromancer: { item: 'red-amulet', line: 'Amulet stirs; book turns its page.' },
+  gourmand: { item: 'red-amulet', line: 'Amulet smells like the first dish.' },
+  farmer: { item: 'nonsensical-map', line: 'Map’s rows root underfoot.' },
+  'empty-armor': { item: 'silver-key', line: 'The key fits the visor.' },
+  werewolf: { item: 'red-amulet', line: 'Amulet beats—a buried heart.' },
+  phoenix: { item: 'silver-key', line: 'The key is warm, once burned.' },
 };
 
 function renderMysteriousRoom(): string {

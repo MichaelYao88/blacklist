@@ -6,15 +6,15 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'scavenger',
     name: 'The Scavenger',
-    description: 'A hooded figure offers you a deal from a bag of dented parts.',
+    description: 'A hooded figure offers a deal: dented parts.',
     options: [
       {
         id: 'reach',
         label: 'Reach into the bag',
         description: '40%: +1 slot. 60%: −10 HP.',
         outcomes: [
-          { chancePct: 40, text: 'You find a sturdy strap. +1 item slot.', effects: [{ type: 'slots', delta: 1 }] },
-          { chancePct: 60, text: 'Something bites you. −10 HP.', effects: [{ type: 'damage', amount: 10 }] },
+          { chancePct: 40, text: 'Strap found. +1 item slot.', effects: [{ type: 'slots', delta: 1 }] },
+          { chancePct: 60, text: 'It bites. −10 HP.', effects: [{ type: 'damage', amount: 10 }] },
         ],
       },
       { id: 'leave', label: 'Decline', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The Scavenger shrugs.', effects: [] }] },
@@ -23,7 +23,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'clockmaker',
     name: 'The Clockmaker',
-    description: 'A workshop full of ticking things. Some of them are wrong on purpose.',
+    description: 'Ticking workshop. Some wrong on purpose.',
     requiresClock: true,
     options: [
       {
@@ -31,33 +31,33 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         label: 'Tune the clock',
         description: '70%: +15s per round. 30%: −10s per round.',
         outcomes: [
-          { chancePct: 70, text: 'The clock sings. +15s per round.', effects: [{ type: 'timeBonus', ms: 15_000 }] },
-          { chancePct: 30, text: 'The clock laughs. −10s per round.', effects: [{ type: 'timeBonus', ms: -10_000 }] },
+          { chancePct: 70, text: 'It sings. +15s/round.', effects: [{ type: 'timeBonus', ms: 15_000 }] },
+          { chancePct: 30, text: 'It laughs. −10s/round.', effects: [{ type: 'timeBonus', ms: -10_000 }] },
         ],
       },
-      { id: 'leave', label: 'Leave it ticking', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You back out of the workshop.', effects: [] }] },
+      { id: 'leave', label: 'Leave it ticking', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You back out of it.', effects: [] }] },
     ],
   }),
   defineHappening({
     id: 'blood-pact',
     name: 'The Blood Pact',
-    description: 'A page of red ink. The signature line is already warm.',
+    description: 'Red ink. The signature is warm.',
     options: [
       {
         id: 'sign',
         label: 'Sign in blood',
         description: 'Random spell. −8 HP.',
         outcomes: [
-          { chancePct: 100, text: 'The ink drinks. A new spell appears.', effects: [{ type: 'damage', amount: 8 }, { type: 'giveSpell', spell: 'random' }] },
+          { chancePct: 100, text: 'It drinks. A new spell.', effects: [{ type: 'damage', amount: 8 }, { type: 'giveSpell', spell: 'random' }] },
         ],
       },
-      { id: 'leave', label: 'Put the pen down', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The page folds itself shut.', effects: [] }] },
+      { id: 'leave', label: 'Put the pen down', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'It shuts itself.', effects: [] }] },
     ],
   }),
   defineHappening({
     id: 'merchant-gamble',
     name: "Merchant's Gamble",
-    description: 'A merchant with a cup and three rattling dice. He is definitely cheating.',
+    description: 'A merchant with a cup and three dice. He cheats.',
     options: [
       {
         id: 'play',
@@ -65,23 +65,23 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '60%: a random item. 40%: nothing.',
         costGold: 5,
         outcomes: [
-          { chancePct: 60, text: 'The dice come up. You win an item.', effects: [{ type: 'addRandomItem' }] },
-          { chancePct: 40, text: 'The merchant smiles. The dice were loaded.', effects: [] },
+          { chancePct: 60, text: 'You win one item.', effects: [{ type: 'addRandomItem' }] },
+          { chancePct: 40, text: 'He smiles at loaded dice.', effects: [] },
         ],
       },
-      { id: 'leave', label: 'Walk away', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The merchant looks disappointed.', effects: [] }] },
+      { id: 'leave', label: 'Walk away', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'He looks let down.', effects: [] }] },
     ],
   }),
   defineHappening({
     id: 'feast',
     name: 'The Long Table',
-    description: 'A table that goes on further than the room should allow. Everyone is eating.',
+    description: 'A table longer than the room. Everyone eats.',
     options: [
       {
         id: 'eat',
         label: 'Sit down and eat',
         description: 'Eat: heal and trigger on-eat items.',
-        outcomes: [{ chancePct: 100, text: 'You eat until the room stops spinning.', effects: [{ type: 'eat', food: 'feast' }] }],
+        outcomes: [{ chancePct: 100, text: 'You eat until it stops.', effects: [{ type: 'eat', food: 'feast' }] }],
       },
       { id: 'leave', label: 'Keep walking', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You keep walking.', effects: [] }] },
     ],
@@ -89,21 +89,21 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'black-market',
     name: 'The Black Market',
-    description: 'A stall that sells things with the labels scratched off.',
+    description: 'A stall with scratched-off labels.',
     options: [
       {
         id: 'spell',
         label: 'Buy a bottled spell',
         description: 'Gain a random spell.',
         costGold: 1,
-        outcomes: [{ chancePct: 100, text: 'The bottle is warm. A new spell is yours.', effects: [{ type: 'giveSpell', spell: 'random' }] }],
+        outcomes: [{ chancePct: 100, text: 'It’s warm. A new spell.', effects: [{ type: 'giveSpell', spell: 'random' }] }],
       },
       {
         id: 'armor',
         label: 'Buy a dented plate',
         description: '+1 max armor.',
         costGold: 5,
-        outcomes: [{ chancePct: 100, text: 'The plate is ugly, but it will hold. +1 armor.', effects: [{ type: 'maxArmor', delta: 1 }] }],
+        outcomes: [{ chancePct: 100, text: 'Ugly, but it holds. +1 armor.', effects: [{ type: 'maxArmor', delta: 1 }] }],
       },
       { id: 'leave', label: 'Leave', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You leave with your gold.', effects: [] }] },
     ],
@@ -111,43 +111,43 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'letter-garden',
     name: 'The Letter Garden',
-    description: 'Rows of letters grow out of dark soil. Something is buried under them.',
+    description: 'Letters sprout from soil. Something’s buried.',
     options: [
       {
         id: 'pull',
         label: 'Pull a root',
         description: '50%: +1 slot. 50%: −{level} HP.',
         outcomes: [
-          { chancePct: 50, text: 'A leather strap comes up with the root. +1 item slot.', effects: [{ type: 'slots', delta: 1 }] },
-          { chancePct: 50, text: 'The root pulls back. −{level} HP.', effects: [{ type: 'damageLevel' }] },
+          { chancePct: 50, text: 'Root yields a strap. +1 item slot.', effects: [{ type: 'slots', delta: 1 }] },
+          { chancePct: 50, text: 'It tugs. −{level} HP.', effects: [{ type: 'damageLevel' }] },
         ],
       },
       {
         id: 'eat',
         label: 'Eat a letter',
         description: 'Recover 6 HP and trigger on-eat items.',
-        outcomes: [{ chancePct: 100, text: 'It tastes like copper and rain.', effects: [{ type: 'heal', amount: 6 }, { type: 'eatRandom' }] }],
+        outcomes: [{ chancePct: 100, text: 'Copper and rain.', effects: [{ type: 'heal', amount: 6 }, { type: 'eatRandom' }] }],
       },
     ],
   }),
   defineHappening({
     id: 'scrap-cart',
     name: 'The Scrap Cart',
-    description: 'A cart of dented items and half-eaten meals. The owner does not look up.',
+    description: 'Dented goods, gnawed meals. Owner ignores you.',
     options: [
       {
         id: 'gear',
         label: 'Buy a random item',
         description: '8 gold: random item.',
         costGold: 8,
-        outcomes: [{ chancePct: 100, text: 'You dig something out of the pile.', effects: [{ type: 'addRandomItem' }] }],
+        outcomes: [{ chancePct: 100, text: 'You dig something up.', effects: [{ type: 'addRandomItem' }] }],
       },
       {
         id: 'meal',
         label: 'Buy a random meal',
         description: '4 gold: eat a random food.',
         costGold: 4,
-        outcomes: [{ chancePct: 100, text: 'You eat whatever is in the bowl.', effects: [{ type: 'eatRandom' }] }],
+        outcomes: [{ chancePct: 100, text: 'You eat what’s there.', effects: [{ type: 'eatRandom' }] }],
       },
       { id: 'leave', label: 'Walk past', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The cart creaks on.', effects: [] }] },
     ],
@@ -155,15 +155,15 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'echo-well',
     name: 'The Echo Well',
-    description: 'A well that repeats the last thing you dropped in, in your own voice.',
+    description: 'A well repeats your last drop in your voice.',
     options: [
       {
         id: 'listen',
         label: 'Lower the bucket',
         description: '60%: random spell. 40%: −3 HP.',
         outcomes: [
-          { chancePct: 60, text: 'The echo comes back shaped like a spell.', effects: [{ type: 'giveSpell', spell: 'random' }] },
-          { chancePct: 40, text: 'Something else answers. It bites. −3 HP.', effects: [{ type: 'damage', amount: 3 }] },
+          { chancePct: 60, text: 'The echo becomes a spell.', effects: [{ type: 'giveSpell', spell: 'random' }] },
+          { chancePct: 40, text: 'The answer bites. −3 HP.', effects: [{ type: 'damage', amount: 3 }] },
         ],
       },
       {
@@ -172,7 +172,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '3 gold. 60%: gain 9 gold. 40%: nothing.',
         costGold: 3,
         outcomes: [
-          { chancePct: 60, text: 'The well returns your coins with interest.', effects: [{ type: 'gold', amount: 9 }] },
+          { chancePct: 60, text: 'Coins return with interest.', effects: [{ type: 'gold', amount: 9 }] },
           { chancePct: 40, text: 'The well keeps them. Rude.', effects: [] },
         ],
       },
@@ -181,7 +181,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'revisor',
     name: 'The Revisor',
-    description: 'A thin figure with a red pen and no face to speak of.',
+    description: 'A thin, faceless red-pen wielder.',
     options: [
       {
         id: 'accept',
@@ -190,27 +190,27 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         outcomes: [
           {
             chancePct: 70,
-            text: 'The red ink rewrites something in your favour. Two spells.',
+            text: 'Red ink favours you. Two spells.',
             effects: [
               { type: 'giveSpell', spell: 'random' },
               { type: 'giveSpell', spell: 'random' },
             ],
           },
-          { chancePct: 30, text: 'The red ink finds a flaw. -5 HP.', effects: [{ type: 'damage', amount: 5 }] },
+          { chancePct: 30, text: 'Flaw found. -5 HP.', effects: [{ type: 'damage', amount: 5 }] },
         ],
       },
       {
         id: 'refuse',
         label: 'Refuse the edits',
         description: '+3 gold and move on.',
-        outcomes: [{ chancePct: 100, text: 'You keep the original draft. It is worth something.', effects: [{ type: 'gold', amount: 3 }] }],
+        outcomes: [{ chancePct: 100, text: 'You keep the valuable original.', effects: [{ type: 'gold', amount: 3 }] }],
       },
     ],
   }),
   defineHappening({
     id: 'redaction',
     name: 'The Redaction',
-    description: 'A clerk with a bottle of correction fluid and no interest in your opinion. For free, he will purge 1 or 2 random letters.',
+    description: 'A clerk with correction fluid, uninterested. For free, he will purge 1 or 2 random letters.',
     options: [
       {
         id: 'free',
@@ -233,14 +233,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         label: 'Erase one letter',
         description: '5 gold: purge one letter of your choice.',
         costGold: 5,
-        outcomes: [{ chancePct: 100, text: 'The letter is gone. So is every word that needed it.', effects: [{ type: 'pendingPurge', count: 1 }] }],
+        outcomes: [{ chancePct: 100, text: 'The letter goes. Its words follow.', effects: [{ type: 'pendingPurge', count: 1 }] }],
       },
       {
         id: 'two',
         label: 'Erase two letters',
         description: '10 gold: purge two letters.',
         costGold: 10,
-        outcomes: [{ chancePct: 100, text: 'Two letters disappear under the fluid.', effects: [{ type: 'pendingPurge', count: 2 }] }],
+        outcomes: [{ chancePct: 100, text: 'Two letters vanish.', effects: [{ type: 'pendingPurge', count: 2 }] }],
       },
       {
         id: 'rest',
@@ -248,20 +248,20 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Trigger one eat. 10% chance to remove a random curse.',
         outcomes: [{
           chancePct: 100,
-          text: 'You rest. Something in your pack shifts, and a burden may slip away.',
+          text: 'You rest. Your pack shifts. A burden may go.',
           effects: [
             { type: 'eatBurst', count: 1 },
             { type: 'removeRandomCurse', chancePct: 10 },
           ],
         }],
       },
-      { id: 'leave', label: 'Leave the paperwork', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The clerk stamps something and forgets you.', effects: [] }] },
+      { id: 'leave', label: 'Leave the paperwork', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'The clerk stamps and forgets you.', effects: [] }] },
     ],
   }),
   defineHappening({
     id: 'confessional',
     name: 'The Confessional',
-    description: 'A quiet booth with three prices and one promise: maybe.',
+    description: 'Booth. Three prices, one promise: maybe.',
     requiresCurseCount: 1,
     options: [
       {
@@ -270,8 +270,8 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '5 gold: 45% chance to remove a random curse.',
         costGold: 5,
         outcomes: [
-          { chancePct: 45, text: 'A weight lifts. One curse is gone.', effects: [{ type: 'removeRandomCurse' }] },
-          { chancePct: 55, text: 'The booth stays silent. Nothing is removed.', effects: [] },
+          { chancePct: 45, text: 'One curse is lifted.', effects: [{ type: 'removeRandomCurse' }] },
+          { chancePct: 55, text: 'Silence. Nothing’s removed.', effects: [] },
         ],
       },
       {
@@ -280,8 +280,8 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '10 gold: 75% chance to remove a random curse.',
         costGold: 10,
         outcomes: [
-          { chancePct: 75, text: 'The burden breaks. One curse is gone.', effects: [{ type: 'removeRandomCurse' }] },
-          { chancePct: 25, text: 'The booth takes the gold and offers nothing.', effects: [] },
+          { chancePct: 75, text: 'One curse is broken.', effects: [{ type: 'removeRandomCurse' }] },
+          { chancePct: 25, text: 'Your gold buys nothing here.', effects: [] },
         ],
       },
       {
@@ -290,22 +290,22 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '15 gold: remove a random curse.',
         costGold: 15,
         outcomes: [
-          { chancePct: 100, text: 'The burden breaks. One curse is gone.', effects: [{ type: 'removeRandomCurse' }] },
+          { chancePct: 100, text: 'One curse is broken.', effects: [{ type: 'removeRandomCurse' }] },
         ],
       },
-      { id: 'leave', label: 'Walk away', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You leave the booth empty-handed.', effects: [] }] },
+      { id: 'leave', label: 'Walk away', description: 'Nothing happens.', outcomes: [{ chancePct: 100, text: 'You leave empty-handed.', effects: [] }] },
     ],
   }),
   defineHappening({
     id: 'detour',
     name: 'The Detour',
-    description: 'A side road, a bakery sign, and a pocket that was not there before.',
+    description: 'A side road, a bakery sign, a new pocket.',
     options: [
       {
         id: 'slot',
         label: 'Take the extra pocket',
         description: '+1 item slot.',
-        outcomes: [{ chancePct: 100, text: 'You find room for one more thing.', effects: [{ type: 'slots', delta: 1 }] }],
+        outcomes: [{ chancePct: 100, text: 'One more thing fits.', effects: [{ type: 'slots', delta: 1 }] }],
       },
       {
         id: 'bakery',
@@ -313,7 +313,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '+8 max HP and a Time Freeze spell.',
         outcomes: [{
           chancePct: 100,
-          text: 'The bakery sells you a slice of tomorrow and a little borrowed time.',
+          text: 'You get a slice of tomorrow and borrowed time.',
           effects: [
             { type: 'maxHp', delta: 8 },
             { type: 'giveSpell', spell: 'time-freeze' },
@@ -325,13 +325,13 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'crossroads',
     name: 'The Crossroads',
-    description: 'A shop on one road and a quiet fire on the other.',
+    description: 'Two roads: a shop, a quiet fire.',
     options: [
       {
         id: 'shop',
         label: 'Take the shop road',
         description: 'Open a shop right now.',
-        outcomes: [{ chancePct: 100, text: 'You follow the lanterns to a shop.', effects: [{ type: 'openShop' }] }],
+        outcomes: [{ chancePct: 100, text: 'Lanterns reveal a shop.', effects: [{ type: 'openShop' }] }],
       },
       {
         id: 'rest',
@@ -339,7 +339,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Gain a Heal spell and a Time Freeze spell.',
         outcomes: [{
           chancePct: 100,
-          text: 'You rest, and the fire leaves two spells in the ashes.',
+          text: 'You rest; two spells lie in ashes.',
           effects: [
             { type: 'giveSpell', spell: 'heal' },
             { type: 'giveSpell', spell: 'time-freeze' },
@@ -351,55 +351,55 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'trade',
     name: 'The Trade',
-    description: 'A merchant with three ways to balance the scales.',
+    description: 'A merchant: three ways to balance.',
     options: [
       {
         id: 'buy-slot',
         label: 'Buy a slot',
         description: 'Lose 10 gold: +1 item slot.',
         costGold: 10,
-        outcomes: [{ chancePct: 100, text: 'Coins change hands. Your loadout grows.', effects: [{ type: 'slots', delta: 1 }] }],
+        outcomes: [{ chancePct: 100, text: 'Coins buy loadout room.', effects: [{ type: 'slots', delta: 1 }] }],
       },
       {
         id: 'sell-slot',
         label: 'Sell a slot',
         description: 'Lose 1 item slot: gain 20 gold.',
-        outcomes: [{ chancePct: 100, text: 'You trade carrying room for a heavy purse.', effects: [{ type: 'slots', delta: -1 }, { type: 'gold', amount: 20 }] }],
+        outcomes: [{ chancePct: 100, text: 'Less room, a heavier purse.', effects: [{ type: 'slots', delta: -1 }, { type: 'gold', amount: 20 }] }],
       },
       {
         id: 'heal',
         label: 'Take the heals',
         description: 'Gain two Heal spells.',
-        outcomes: [{ chancePct: 100, text: 'The merchant wraps two poultices in paper.', effects: [{ type: 'giveSpell', spell: 'heal' }, { type: 'giveSpell', spell: 'heal' }] }],
+        outcomes: [{ chancePct: 100, text: 'Two poultices, paper-wrapped.', effects: [{ type: 'giveSpell', spell: 'heal' }, { type: 'giveSpell', spell: 'heal' }] }],
       },
     ],
   }),
   defineHappening({
     id: 'bone-dice',
     name: 'Bone Dice',
-    description: 'Two dice carved from something that used to answer questions.',
+    description: 'Two dice carved from a former oracle.',
     options: [
       {
         id: 'roll',
         label: 'Roll for a spell',
         description: '50%: random spell. 50%: −4 HP.',
         outcomes: [
-          { chancePct: 50, text: 'Double six. A spell falls out of the cup.', effects: [{ type: 'giveSpell', spell: 'random' }] },
-          { chancePct: 50, text: 'Snake eyes. Something bites your hand. −4 HP.', effects: [{ type: 'damage', amount: 4 }] },
+          { chancePct: 50, text: 'Double six. A spell drops.', effects: [{ type: 'giveSpell', spell: 'random' }] },
+          { chancePct: 50, text: 'Snake eyes. It bites. −4 HP.', effects: [{ type: 'damage', amount: 4 }] },
         ],
       },
       {
         id: 'leave',
         label: 'Leave the dice alone',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'They keep rattling after you leave.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'They rattle on alone.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'curse-broker',
     name: 'The Curse Broker',
-    description: 'A quiet stall with a ledger full of other people’s burdens.',
+    description: 'A stall, a ledger of others’ burdens.',
     requiresCurseCount: 1,
     options: [
       {
@@ -409,7 +409,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         costGold: 12,
         outcomes: [{
           chancePct: 100,
-          text: 'He slides a rare item across the counter.',
+          text: 'He slides over a rare item.',
           effects: [{ type: 'addRandomRelic' }],
         }],
       },
@@ -420,7 +420,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         costGold: 15,
         outcomes: [{
           chancePct: 100,
-          text: 'He uncorks one burden and lets it evaporate.',
+          text: 'He lets one burden evaporate.',
           effects: [{ type: 'removeRandomCurse' }],
         }],
       },
@@ -428,14 +428,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         id: 'leave',
         label: 'Leave',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'The broker closes the ledger.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'He shuts the ledger.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'babification',
     name: 'Babification',
-    description: 'A nursery rhyme crawls into your ears. The room gets bigger, or you do.',
+    description: 'A nursery rhyme crawls in. The room or you grow.',
     requiresCurseCount: 1,
     options: [
       {
@@ -444,7 +444,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Remove a random curse. Item slots drop to their starting value.',
         outcomes: [{
           chancePct: 100,
-          text: 'Your items spill out as the pack shrinks to a child-size satchel.',
+          text: 'Items spill as your pack turns child-size.',
           effects: [
             { type: 'removeRandomCurse' },
             { type: 'resetSlotsToStart' },
@@ -457,7 +457,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Remove a random curse. Max armor drops to its starting value.',
         outcomes: [{
           chancePct: 100,
-          text: 'The plate peels away like a milk tooth, leaving only the frame you were born with.',
+          text: 'The plate peels like a milk tooth; your frame remains.',
           effects: [
             { type: 'removeRandomCurse' },
             { type: 'resetArmorToStart' },
@@ -469,7 +469,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'the-bargain',
     name: 'The Bargain',
-    description: 'Two objects on a table. One is help. One is a new rule.',
+    description: 'Help and a new rule sit on a table.',
     weight: 2,
     options: [
       {
@@ -479,12 +479,12 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         outcomes: [
           {
             chancePct: 60,
-            text: 'Something small and useful is on the table.',
+            text: 'Something small and useful.',
             effects: [{ type: 'addPreviewItem' }],
           },
           {
             chancePct: 40,
-            text: 'Something permanent and unpleasant is on the table.',
+            text: 'Something permanent and unpleasant.',
             effects: [{ type: 'addPreviewCurse' }],
           },
         ],
@@ -493,14 +493,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         id: 'leave',
         label: 'Walk away',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'You leave both where they lie.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'You leave both.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'the-scales',
     name: 'The Scales',
-    description: 'A scale with two pans. One holds what you could become; the other holds what you have.',
+    description: 'Two pans: what you could become, what you have.',
     options: [
       {
         id: 'grow',
@@ -508,7 +508,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Double max HP. Current HP is halved.',
         outcomes: [{
           chancePct: 100,
-          text: 'The pan drops. Your body stretches to fit a larger life.',
+          text: 'The pan drops. Your body grows.',
           effects: [
             { type: 'maxHpMultiply', factor: 2 },
             { type: 'hpMultiply', factor: 0.5 },
@@ -521,7 +521,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '+1 max armor.',
         outcomes: [{
           chancePct: 100,
-          text: 'A thin plate fits under your coat.',
+          text: 'Thin plate under your coat.',
           effects: [{ type: 'maxArmor', delta: 1 }],
         }],
       },
@@ -530,7 +530,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'sanctuary',
     name: 'The Sanctuary',
-    description: 'A quiet room with a bed in one corner and a sturdy shelf in the other.',
+    description: 'A quiet room with a bed and sturdy shelf.',
     options: [
       {
         id: 'rest',
@@ -538,7 +538,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Heal to full HP.',
         outcomes: [{
           chancePct: 100,
-          text: 'You wake up whole, and the room is already forgetting you.',
+          text: 'You wake whole. The room forgets you.',
           effects: [{ type: 'healPercent', percent: 100 }],
         }],
       },
@@ -548,7 +548,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '+1 item slot.',
         outcomes: [{
           chancePct: 100,
-          text: 'You break the shelf down into a sturdy carrying frame.',
+          text: 'You turn the shelf into a pack frame.',
           effects: [{ type: 'slots', delta: 1 }],
         }],
       },
@@ -557,7 +557,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'kind-stranger',
     name: 'The Kind Stranger',
-    description: 'A traveler holds out two hands: medicine in one, a purse in the other.',
+    description: 'A traveler holds out medicine and a purse.',
     options: [
       {
         id: 'medicine',
@@ -565,7 +565,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Gain two Heal spells.',
         outcomes: [{
           chancePct: 100,
-          text: 'The poultices are warm and smell faintly of rain.',
+          text: 'Warm poultices smell of rain.',
           effects: [
             { type: 'giveSpell', spell: 'heal' },
             { type: 'giveSpell', spell: 'heal' },
@@ -578,7 +578,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Gain 8 gold.',
         outcomes: [{
           chancePct: 100,
-          text: 'The purse is heavier than it looked.',
+          text: 'Heavier than it looked.',
           effects: [{ type: 'gold', amount: 8 }],
         }],
       },
@@ -587,7 +587,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'stone-door',
     name: 'The Stone Door',
-    description: 'A door carved with a heartbeat. A shop sign points the other way.',
+    description: 'A heartbeat door. A shop sign points away.',
     options: [
       {
         id: 'heart',
@@ -595,7 +595,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '+6 max HP.',
         outcomes: [{
           chancePct: 100,
-          text: 'The stone beats once, and something in you beats back harder.',
+          text: 'The stone beats once; you answer harder.',
           effects: [{ type: 'maxHp', delta: 6 }],
         }],
       },
@@ -605,7 +605,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Open a shop right now.',
         outcomes: [{
           chancePct: 100,
-          text: 'The sign leads to a shelf that was not there a moment ago.',
+          text: 'The sign leads to a shelf not there before.',
           effects: [{ type: 'openShop' }],
         }],
       },
@@ -614,7 +614,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'coin-box',
     name: 'The Coin Box',
-    description: 'A locked box with two prices scratched into the lid.',
+    description: 'Locked box, two prices on the lid.',
     options: [
       {
         id: 'heal',
@@ -623,7 +623,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         costGold: 1,
         outcomes: [{
           chancePct: 100,
-          text: 'The box opens on two warm paper packets.',
+          text: 'Two warm paper packets.',
           effects: [
             { type: 'giveSpell', spell: 'heal' },
             { type: 'giveSpell', spell: 'heal' },
@@ -637,7 +637,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         costGold: 10,
         outcomes: [{
           chancePct: 100,
-          text: 'The box opens on a folded pocket with room to spare.',
+          text: 'Box opens: a roomy folded pocket.',
           effects: [{ type: 'slots', delta: 1 }],
         }],
       },
@@ -646,7 +646,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'red-ledger',
     name: 'The Red Ledger',
-    description: 'A ledger open to two entries. One is written in green ink, the other in red.',
+    description: 'A ledger, two entries: one in green ink, one in red.',
     options: [
       {
         id: 'heal',
@@ -654,7 +654,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Gain a Heal spell.',
         outcomes: [{
           chancePct: 100,
-          text: 'The green ink spreads into your hands and closes over them.',
+          text: 'The green ink closes over your hands.',
           effects: [{ type: 'giveSpell', spell: 'heal' }],
         }],
       },
@@ -664,7 +664,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Lose 6 HP: gain 6 gold.',
         outcomes: [{
           chancePct: 100,
-          text: 'The red ink takes its price, and the ledger pays in coins.',
+          text: 'Red ink takes; the ledger pays coins.',
           effects: [
             { type: 'damage', amount: 6, ignoreArmor: true },
             { type: 'gold', amount: 6 },
@@ -676,7 +676,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'endless-table',
     name: 'The Endless Table',
-    description: 'Dishes keep arriving. Nobody is eating.',
+    description: 'Dishes arrive. Nobody eats.',
     options: [
       {
         id: 'eat',
@@ -684,7 +684,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Trigger every on-eat effect 7 times.',
         outcomes: [{
           chancePct: 100,
-          text: 'Seven courses later, your items are still working.',
+          text: 'Seven courses in, items work.',
           effects: [{ type: 'eatBurst', count: 7 }],
         }],
       },
@@ -703,7 +703,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'purge-the-letter',
     name: 'Purge the Letter',
-    description: 'Two letters are listed for erasure. You may remove one.',
+    description: 'Two letters for erasure. Remove one.',
     options: [
       {
         id: 'leave',
@@ -716,20 +716,20 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'spell-tithe',
     name: 'The Spell Tithe',
-    description: 'A quiet collector offers knowledge or erasure. Both cost one random spell from your list.',
+    description: 'Collector trades knowledge or erasure for a random spell.',
     options: [
       {
         id: 'leave',
         label: 'Keep your spells',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'The collector closes the ledger.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'They shut the ledger.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'spellbroker',
     name: 'The Spellbroker',
-    description: 'A merchant with ink-stained cuffs and no interest in gold. He only wants the spells you carry.',
+    description: 'Ink-stained cuffs. The merchant wants your spells, not gold.',
     options: [
       {
         id: 'omen',
@@ -738,7 +738,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         requiresSpell: 'omen',
         outcomes: [{
           chancePct: 100,
-          text: 'He folds the Omen into his sleeve and marks a new letter in your book.',
+          text: 'He pockets the Omen. Your book gains a letter.',
           effects: [
             { type: 'removeSpell', spell: 'omen' },
             { type: 'revealPermanentRandom' },
@@ -752,7 +752,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         requiresSpell: 'phone-friend',
         outcomes: [{
           chancePct: 100,
-          text: 'He keeps the phone. In return, one more letter is yours for good.',
+          text: 'He keeps the phone; one more letter stays.',
           effects: [
             { type: 'removeSpell', spell: 'phone-friend' },
             { type: 'revealPermanentRandom' },
@@ -766,7 +766,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         requiresSpell: 'heal',
         outcomes: [{
           chancePct: 100,
-          text: 'He takes the Heal and leaves you with a sturdier body.',
+          text: 'He takes Heal; you grow sturdier.',
           effects: [
             { type: 'removeSpell', spell: 'heal' },
             { type: 'maxHp', delta: 10 },
@@ -781,7 +781,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         requiresSpell: 'immunity',
         outcomes: [{
           chancePct: 100,
-          text: 'He pockets the Immunity and straps a plate over your ribs.',
+          text: 'Immunity buys a plate for your ribs.',
           effects: [
             { type: 'removeSpell', spell: 'immunity' },
             { type: 'maxArmor', delta: 5 },
@@ -796,7 +796,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         requiresSpell: 'restore',
         outcomes: [{
           chancePct: 100,
-          text: 'He takes Restore and leaves you with five more plates.',
+          text: 'Restore buys five more plates.',
           effects: [
             { type: 'removeSpell', spell: 'restore' },
             { type: 'maxArmor', delta: 5 },
@@ -808,14 +808,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         id: 'leave',
         label: 'Keep your spells',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'The merchant bows and steps aside.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'He bows, steps aside.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'hollow-pocket',
     name: 'The Hollow Pocket',
-    description: 'A hand offers to lighten your load, or to reach into a darker pocket.',
+    description: 'A hand offers a lighter load—or a darker pocket.',
     options: [
       {
         id: 'slot',
@@ -823,7 +823,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: '-1 item slot.',
         outcomes: [{
           chancePct: 100,
-          text: 'You hand over part of your kit and feel the space close behind it.',
+          text: 'Part of your kit goes; the space closes.',
           effects: [{ type: 'slots', delta: -1 }],
         }],
       },
@@ -839,7 +839,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
           },
           {
             chancePct: 50,
-            text: 'Something cold closes around your hand.',
+            text: 'Cold closes on your hand.',
             effects: [{ type: 'addPreviewCurse' }],
           },
         ],
@@ -849,7 +849,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'forbidden-feast',
     name: 'The Forbidden Feast',
-    description: 'A rare dish under a silver cover. Something under the table waits for payment.',
+    description: 'Rare dish under silver. Something waits for payment.',
     options: [
       {
         id: 'eat',
@@ -863,7 +863,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
           },
           {
             chancePct: 50,
-            text: 'The meal is worth it. Something follows you.',
+            text: 'Worth it. Something follows.',
             effects: [
               { type: 'addPreviewFood' },
               { type: 'addPreviewCurse' },
@@ -875,14 +875,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         id: 'leave',
         label: 'Walk away',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'You leave the cover where it lies.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'You leave the cover.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'flesh-market',
     name: 'The Flesh Market',
-    description: 'A butcher with a ledger instead of a cleaver. He pays by the pound.',
+    description: 'Ledger, not cleaver. He pays by the pound.',
     options: [
       {
         id: 'hp',
@@ -890,7 +890,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Lose half your max HP. Gain 2 gold per max HP lost.',
         outcomes: [{
           chancePct: 100,
-          text: 'You sign, and the butcher measures you twice.',
+          text: 'You sign. He measures you twice.',
           effects: [],
         }],
       },
@@ -900,7 +900,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Lose all your max armor. Gain 4 gold per max armor lost.',
         outcomes: [{
           chancePct: 100,
-          text: 'The butcher weighs the plate and pays without a word.',
+          text: 'He weighs the plate. Pays silently.',
           effects: [],
         }],
       },
@@ -908,14 +908,14 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         id: 'leave',
         label: 'Leave',
         description: 'Nothing happens.',
-        outcomes: [{ chancePct: 100, text: 'You keep your body to yourself.', effects: [] }],
+        outcomes: [{ chancePct: 100, text: 'You keep your body.', effects: [] }],
       },
     ],
   }),
   defineHappening({
     id: 'toll-collector',
     name: 'The Toll Collector',
-    description: 'A thin man waits beside the road with a ledger and an empty hand. Every road has a debt.',
+    description: 'A thin man, ledger and empty hand. Every road has a debt.',
     options: [
       {
         id: 'pay',
@@ -924,7 +924,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         costGold: 11,
         outcomes: [{
           chancePct: 100,
-          text: 'He counts the coins twice, closes the ledger, and steps aside.',
+          text: 'Counts coins twice, closes ledger, steps aside.',
           effects: [],
         }],
       },
@@ -934,7 +934,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Keep your gold. The debt is written as a permanent curse.',
         outcomes: [{
           chancePct: 100,
-          text: 'He writes the debt into your curses. Choose one.',
+          text: 'Debt joins your curses. Choose one.',
           effects: [],
         }],
       },
@@ -943,7 +943,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'peddlers-table',
     name: "The Peddler's Table",
-    description: 'Three objects wait on a scrap of velvet. The peddler taps one, then another, and says nothing.',
+    description: 'Three objects sit on velvet. The peddler taps two in silence.',
     options: [
       {
         id: 'red-amulet',
@@ -951,7 +951,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'A warm red stone that stirs when powerful things fall. It may matter later.',
         outcomes: [{
           chancePct: 100,
-          text: 'You take the amulet. It is warmer than it should be.',
+          text: 'You take the amulet. Too warm.',
           effects: [{ type: 'addItem', item: 'red-amulet' }],
         }],
       },
@@ -961,7 +961,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'An ornate key with no lock in sight. It may matter later.',
         outcomes: [{
           chancePct: 100,
-          text: 'You take the key. It is cold and perfectly balanced.',
+          text: 'You take the cold, balanced key.',
           effects: [{ type: 'addItem', item: 'silver-key' }],
         }],
       },
@@ -971,7 +971,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'A map of impossible places. It may matter later.',
         outcomes: [{
           chancePct: 100,
-          text: 'You take the map. A route folds itself toward you.',
+          text: 'Your map’s route folds to you.',
           effects: [{ type: 'addItem', item: 'nonsensical-map' }],
         }],
       },
@@ -980,7 +980,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
   defineHappening({
     id: 'unredaction',
     name: 'The Unredaction',
-    description: 'A clerk with a bottle of white ink and a list of everything you crossed out.',
+    description: 'A clerk with white ink and your redaction list.',
     options: [
       {
         id: 'curse',
@@ -988,7 +988,7 @@ const NORMAL_HAPPENINGS: HappeningDef[] = [
         description: 'Draft a curse. The letters stay erased.',
         outcomes: [{
           chancePct: 100,
-          text: 'You sign the curse. The white ink stays capped.',
+          text: 'Curse signed. White ink capped.',
           effects: [],
         }],
       },
