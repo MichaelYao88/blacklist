@@ -3,21 +3,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { game } from '../src/game';
 import { CONTENT } from '../src/content';
 import { summarizeWordList } from '../src/core/wordcount';
+import { restoreAppIntervals, stopAppIntervals } from './helpers/appIntervals';
 
 const originalMatchMedia = window.matchMedia;
-const liveIntervals = new Set<number>();
-const realSetInterval = window.setInterval;
-window.setInterval = ((handler: () => void, timeout?: number) => {
-  const id = realSetInterval(handler, timeout);
-  liveIntervals.add(id);
-  return id;
-}) as typeof window.setInterval;
-
-function stopAppIntervals(): void {
-  for (const id of liveIntervals) window.clearInterval(id);
-  liveIntervals.clear();
-}
-
 function setMobileMatchMedia(matches: boolean): void {
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
@@ -238,7 +226,6 @@ describe('Purgamanual mobile tab', () => {
 });
 
 afterAll(() => {
-  stopAppIntervals();
-  window.setInterval = realSetInterval;
+  restoreAppIntervals();
   window.matchMedia = originalMatchMedia;
 });
