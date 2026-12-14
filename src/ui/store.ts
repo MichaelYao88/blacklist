@@ -44,6 +44,8 @@ export interface Meta {
   simpleWords: boolean;
   /** 6-mode: every new run uses six-letter puzzles. */
   sixMode: boolean;
+  /** True once the player has taken Hexile; gates the 6-mode option. */
+  sixModeUnlocked: boolean;
   /** Word language used for new runs. */
   language: LanguageCode;
   /** True once the player has seen the Simple Words option. */
@@ -104,6 +106,7 @@ const DEFAULT_META: Meta = {
   ascensionPicked: false,
   simpleWords: false,
   sixMode: false,
+  sixModeUnlocked: false,
   language: 'en',
   simpleWordsUnlocked: false,
   simpleWordsAskedRun: 0,
@@ -194,6 +197,15 @@ export function readMeta(): Meta {
     const simpleWords = Boolean(parsed.simpleWords);
     const simpleWordsAskedRun = Number(parsed.simpleWordsAskedRun) || 0;
     const simpleWordsUnlocked = Boolean(parsed.simpleWordsUnlocked) || simpleWords || simpleWordsAskedRun > 0;
+    const legacyCurseCounts = parsed.curseCounts && typeof parsed.curseCounts === 'object'
+      ? parsed.curseCounts
+      : {};
+    const historyUsedHexile = Array.isArray(parsed.history)
+      && parsed.history.some((run) => Array.isArray(run?.curses) && run.curses.includes('hexile'));
+    const sixModeUnlocked = Boolean(parsed.sixModeUnlocked)
+      || Boolean(parsed.sixMode)
+      || Number(legacyCurseCounts.hexile) > 0
+      || historyUsedHexile;
     return {
       runs: Number(parsed.runs) || 0,
       wins: Number(parsed.wins) || 0,
@@ -206,6 +218,7 @@ export function readMeta(): Meta {
       ascensionPicked,
       simpleWords,
       sixMode: Boolean(parsed.sixMode),
+      sixModeUnlocked,
       language: asLanguageCode(parsed.language, 'en'),
       simpleWordsUnlocked,
       simpleWordsAskedRun,
@@ -379,6 +392,15 @@ export function setSixMode(enabled: boolean): void {
   writeMeta(meta);
 }
 
+/** Permanently unlock the 6-mode option once Hexile has been taken. */
+export function unlockSixMode(): boolean {
+  const meta = readMeta();
+  if (meta.sixModeUnlocked) return false;
+  meta.sixModeUnlocked = true;
+  writeMeta(meta);
+  return true;
+}
+
 /** Remember the word language used for new runs. */
 export function setLanguage(language: LanguageCode): void {
   const meta = readMeta();
@@ -528,6 +550,7 @@ export function recordRun(input: RunRecordInput): void {
   }
   meta.bestAct = Math.max(meta.bestAct, input.act + 1);
   meta.bestLevel = Math.max(meta.bestLevel, input.level);
+  if (input.curses.includes('hexile')) meta.sixModeUnlocked = true;
 
   for (const id of input.curses) {
     meta.curseCounts[id] = (meta.curseCounts[id] ?? 0) + 1;
