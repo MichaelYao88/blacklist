@@ -5,6 +5,37 @@ import vowelFogCardArt from '../assets/sprites/enemies/cards/vowel-fog.png';
 import monochromeCardArt from '../assets/sprites/enemies/cards/monochrome.png';
 import gauntletCardArt from '../assets/sprites/enemies/cards/gauntlet.png';
 import floorBossCardArt from '../assets/sprites/enemies/cards/floor-boss.png';
+import secondSightCardArt from '../assets/sprites/enemies/cards/second-sight.png';
+import thirdEyeCardArt from '../assets/sprites/enemies/cards/third-eye.png';
+import fourthWallCardArt from '../assets/sprites/enemies/cards/fourth-wall.png';
+import laCurseCardArt from '../assets/sprites/enemies/cards/la-curse.png';
+import aCurseCardArt from '../assets/sprites/enemies/cards/a-curse.png';
+import tsCurseCardArt from '../assets/sprites/enemies/cards/ts-curse.png';
+import ripCurseCardArt from '../assets/sprites/enemies/cards/rip-curse.png';
+import ipTheftCardArt from '../assets/sprites/enemies/cards/ip-theft.png';
+import hardRCardArt from '../assets/sprites/enemies/cards/hard-r.png';
+import withoutDCardArt from '../assets/sprites/enemies/cards/without-d.png';
+import eCurseCardArt from '../assets/sprites/enemies/cards/e-curse.png';
+import porcupineCardArt from '../assets/sprites/enemies/cards/porcupine.png';
+import heavyHandCardArt from '../assets/sprites/enemies/cards/heavy-hand.png';
+import shortFuseCardArt from '../assets/sprites/enemies/cards/short-fuse.png';
+import hexileCardArt from '../assets/sprites/enemies/cards/hexile.png';
+import clockCardArt from '../assets/sprites/enemies/cards/clock.png';
+import theListCardArt from '../assets/sprites/enemies/cards/the-list.png';
+import bilingualismCardArt from '../assets/sprites/enemies/cards/bilingualism.png';
+import sparseShelvesCardArt from '../assets/sprites/enemies/cards/sparse-shelves.png';
+import tollCardArt from '../assets/sprites/enemies/cards/toll.png';
+import clumsyCardArt from '../assets/sprites/enemies/cards/clumsy.png';
+import weakPlateCardArt from '../assets/sprites/enemies/cards/weak-plate.png';
+import nakedCardArt from '../assets/sprites/enemies/cards/naked.png';
+import slowMendingCardArt from '../assets/sprites/enemies/cards/slow-mending.png';
+import tightSlotsCardArt from '../assets/sprites/enemies/cards/tight-slots.png';
+import wastingCardArt from '../assets/sprites/enemies/cards/wasting.png';
+import taxCardArt from '../assets/sprites/enemies/cards/tax.png';
+import chainedCardArt from '../assets/sprites/enemies/cards/chained.png';
+import secondWindCardArt from '../assets/sprites/enemies/cards/second-wind.png';
+import triggerlessCardArt from '../assets/sprites/enemies/cards/triggerless.png';
+import regurgitationCardArt from '../assets/sprites/enemies/cards/regurgitation.png';
 
 const ITEM_ICONS: Record<string, string> = {
   'early-bird': '🐦',
@@ -243,6 +274,37 @@ const BOSS_COLORS: Record<string, string> = {
   gauntlet: '#e07a4f',
   horde: '#9ec95a',
   miniboss: '#d08a4a',
+  'second-sight': '#e7b85a',
+  'third-eye': '#8b6bd9',
+  'fourth-wall': '#58b4c6',
+  'la-curse': '#a66bd9',
+  'a-curse': '#e8a030',
+  'ts-curse': '#e07a4f',
+  'rip-curse': '#aebfd6',
+  'ip-theft': '#f2d24a',
+  'hard-r': '#df4a4a',
+  'without-d': '#e060b8',
+  'e-curse': '#4fd0e0',
+  'porcupine': '#5fd35f',
+  'heavy-hand': '#e07a4f',
+  'short-fuse': '#e8643a',
+  'hexile': '#d04fd0',
+  'clock': '#e8a840',
+  'the-list': '#df3a3a',
+  'bilingualism': '#58c4d6',
+  'sparse-shelves': '#3fb3b3',
+  'toll': '#e7c04a',
+  'clumsy': '#5aa0e0',
+  'weak-plate': '#e0883a',
+  'naked': '#f0d0d8',
+  'slow-mending': '#6fbf5a',
+  'tight-slots': '#c8914a',
+  'wasting': '#a060e0',
+  'tax': '#b8c840',
+  'chained': '#6f9ac8',
+  'second-wind': '#a8e0f0',
+  'triggerless': '#df4a4a',
+  'regurgitation': '#9fd84a',
   'floor-boss': '#df615a',
 };
 
@@ -253,6 +315,37 @@ const ENEMY_ART_STILLS: Record<string, string> = {
   'vowel-fog': vowelFogCardArt,
   monochrome: monochromeCardArt,
   gauntlet: gauntletCardArt,
+  'second-sight': secondSightCardArt,
+  'third-eye': thirdEyeCardArt,
+  'fourth-wall': fourthWallCardArt,
+  'la-curse': laCurseCardArt,
+  'a-curse': aCurseCardArt,
+  'ts-curse': tsCurseCardArt,
+  'rip-curse': ripCurseCardArt,
+  'ip-theft': ipTheftCardArt,
+  'hard-r': hardRCardArt,
+  'without-d': withoutDCardArt,
+  'e-curse': eCurseCardArt,
+  'porcupine': porcupineCardArt,
+  'heavy-hand': heavyHandCardArt,
+  'short-fuse': shortFuseCardArt,
+  'hexile': hexileCardArt,
+  'clock': clockCardArt,
+  'the-list': theListCardArt,
+  'bilingualism': bilingualismCardArt,
+  'sparse-shelves': sparseShelvesCardArt,
+  'toll': tollCardArt,
+  'clumsy': clumsyCardArt,
+  'weak-plate': weakPlateCardArt,
+  'naked': nakedCardArt,
+  'slow-mending': slowMendingCardArt,
+  'tight-slots': tightSlotsCardArt,
+  'wasting': wastingCardArt,
+  'tax': taxCardArt,
+  'chained': chainedCardArt,
+  'second-wind': secondWindCardArt,
+  'triggerless': triggerlessCardArt,
+  'regurgitation': regurgitationCardArt,
   'floor-boss': floorBossCardArt,
 };
 

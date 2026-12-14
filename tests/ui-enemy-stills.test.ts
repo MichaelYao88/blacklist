@@ -121,7 +121,7 @@ describe('enemy stills in the battle rail', () => {
     expect(railStill!.getAttribute('src')).toContain('enemies/floor-boss.png');
   });
 
-  it('uses card stills for a curse draft, keeping gauntlet shared for clock', async () => {
+  it('uses card stills for a curse draft, one unique still per curse', async () => {
     const { state } = game.newRun({ seed: 'still-curse', character: 'runner' });
     state.phase = 'curse';
     state.curse = { options: ['censor', 'clock'], starting: false };
@@ -138,7 +138,7 @@ describe('enemy stills in the battle rail', () => {
       '[data-action="select-curse"][data-id="clock"] .curse-card-art img.enemy-art-still',
     );
     expect(clockArt).not.toBeNull();
-    expect(clockArt!.getAttribute('src')).toContain('cards/gauntlet');
+    expect(clockArt!.getAttribute('src')).toContain('cards/clock');
   });
 
   it('leaves the Hollow Choir on the generic SVG', async () => {
