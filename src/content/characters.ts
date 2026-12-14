@@ -81,7 +81,7 @@ export const CHARACTERS: CharacterDef[] = [
   defineCharacter({
     id: 'farmer',
     name: 'The Farmer',
-    tagline: 'Same same but different.',
+    tagline: 'Beets, Onion, and Chard',
     description: 'Three points of armor, the Onion, Beets and Chard charms, an early bird, clumsy fingers, and a stubborn seventeen hit points.',
     maxHp: 17,
     armor: 3,
