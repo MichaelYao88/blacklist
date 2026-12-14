@@ -125,6 +125,10 @@ Six-letter data:
 - English common-word screening uses Princeton WordNet 3.0:
   https://wordnet.princeton.edu/
   WordNet 3.0 Copyright 2006 by Princeton University. All rights reserved.
+- English accepted six-letter guesses also include the six-letter words from
+  ENABLE (Enhanced North American Benchmark Lexicon), public domain, by Alan
+  Beale and M. Cooper, after screening. Source copy:
+  https://github.com/dolph/dictionary (enable1.txt).
 - The other language allowlists reuse the Spanish, Portuguese, Dutch, German,
   French and Italian dictionaries credited above.
 - The derived `src/data/*/answers6.json` and `valid6.json` rankings carry
