@@ -26,6 +26,7 @@ describe('character select', () => {
   beforeAll(async () => {
     localStorage.clear();
     localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      unlockVersion: 2,
       characters: ['runner', 'pathfinder'],
     }));
     document.body.innerHTML = '<div id="app"></div>';
@@ -48,7 +49,7 @@ describe('character select', () => {
     expect(hero()?.dataset.id).toBe('runner');
   });
 
-  it('shows all twelve selectable cards once one character is unlocked and marks locked hints', () => {
+  it('shows all twelve selectable cards with starter unlocks and locked hints', () => {
     const cards = [...root.querySelectorAll<HTMLElement>('.character-card')];
     expect(cards.map((card) => card.querySelector('.character-name')?.textContent))
       .toEqual([
@@ -67,15 +68,16 @@ describe('character select', () => {
       ]);
     expect(cards[0].classList.contains('active')).toBe(true);
     expect(cards.filter((card) => card.classList.contains('locked'))).toHaveLength(8);
-    expect(cards[1].textContent).toContain('Reach the first draft');
+    expect(cards[1].classList.contains('locked')).toBe(false);
     expect(cards[2].textContent).toContain('Purge the vowels!');
     expect(cards[2].textContent).toContain('Purge 6 letters');
-    expect(cards[4].textContent).toContain('The Journal');
-    expect(cards[6].textContent).toContain('Win a run');
+    expect(cards[4].textContent).toContain('Someone else already tried.');
+    expect(cards[4].textContent).toContain('Finish a run, win or lose.');
+    expect(cards[6].classList.contains('locked')).toBe(false);
     expect(cards[7].textContent).toContain('Ascension 1');
     expect(cards[8].textContent).toContain('Beat the game with 2 different characters');
     expect(cards[9].textContent).toContain('Buy the Necronomicon');
-    expect(cards[10].textContent).toContain('Bilingualism');
+    expect(cards[10].textContent).toContain('Take the Bilingualism curse.');
     expect(cards[11].textContent).toContain('Die on the final floor');
     expect((cards[2] as HTMLButtonElement).disabled).toBe(true);
 
@@ -110,12 +112,12 @@ describe('character select', () => {
     expect(hero()!.querySelector('.character-hero-art.sprite')).not.toBeNull();
 
     thumb('runner').click();
-    thumb('shotcaller').click();
-    expect(hero()?.dataset.id).toBe('shotcaller');
+    thumb('purgamist').click();
+    expect(hero()?.dataset.id).toBe('purgamist');
     expect(hero()!.classList.contains('locked')).toBe(true);
     expect(root.querySelector('.character-lock-badge')?.textContent).toBe('LOCKED');
     expect(root.querySelector('.character-hero-kit.locked')?.textContent)
-      .toContain('Reach the first draft');
+      .toContain('Purge 6 letters');
     expect(headerName()).toBe('The Soldier');
     expect(activeId()).toBe('runner');
   });
@@ -174,20 +176,20 @@ describe('character select', () => {
 
     action('character-next').click();
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
-    expect(cards()[1].classList.contains('active')).toBe(false);
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
+    expect(cards()[1].classList.contains('active')).toBe(true);
 
     action('character-next').click();
     expect(centeredId()).toBe('purgamist');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
     expect(cards()[2].classList.contains('active')).toBe(false);
 
     action('character-prev').click();
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
 
     action('character-prev').click();
     expect(centeredId()).toBe('runner');
@@ -200,8 +202,8 @@ describe('character select', () => {
 
     thumb('shotcaller').click();
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
     expect(thumb('shotcaller').classList.contains('active')).toBe(true);
     expect(thumb('runner').classList.contains('active')).toBe(false);
     expect(hero()?.dataset.id).toBe('shotcaller');
@@ -211,28 +213,28 @@ describe('character select', () => {
     expect(activeId()).toBe('pathfinder');
     expect(headerName()).toBe('The Pathfinder');
 
-    thumb('shotcaller').click();
-    expect(centeredId()).toBe('shotcaller');
+    thumb('purgamist').click();
+    expect(centeredId()).toBe('purgamist');
     expect(activeId()).toBe('pathfinder');
     expect(headerName()).toBe('The Pathfinder');
-    expect(cards()[1].classList.contains('active')).toBe(false);
+    expect(cards()[2].classList.contains('active')).toBe(false);
   });
 
   it('moves the picker with the keyboard from the title screen', () => {
     thumb('runner').click();
     press('ArrowRight');
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
+    expect(activeId()).toBe('shotcaller');
 
     press('ArrowRight');
     expect(centeredId()).toBe('purgamist');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
 
     press('ArrowLeft');
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
 
     press('ArrowLeft');
     expect(centeredId()).toBe('runner');
@@ -257,12 +259,17 @@ describe('character select', () => {
     expect(activeId()).toBe('runner');
     action('character-next').click();
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('runner');
-    expect(headerName()).toBe('The Soldier');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
+
+    action('character-next').click();
+    expect(centeredId()).toBe('purgamist');
+    expect(activeId()).toBe('shotcaller');
+    expect(headerName()).toBe('The Curseblade');
 
     action('new-run').click();
     const saved = localStorage.getItem('blacklist.run.v1');
     expect(saved).not.toBeNull();
-    expect(game.deserialize(saved!)?.character).toBe('runner');
+    expect(game.deserialize(saved!)?.character).toBe('shotcaller');
   });
 });

@@ -32,14 +32,18 @@ describe('Ascension 1 character unlock', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('unlocks The Empty Armor but not The Werewolf', () => {
+  it('unlocks The Empty Armor and The Tracer but not The Werewolf', () => {
     root.querySelector<HTMLElement>('[data-action="continue"]')!.click();
     expect(readMeta().characters).toContain('farmer');
     expect(readMeta().characters).toContain('empty-armor');
+    expect(readMeta().characters).toContain('tracer');
     expect(readMeta().characters).not.toContain('werewolf');
-    expect(root.querySelector<HTMLElement>('.unlock-overlay')?.textContent).toContain('The Farmer');
+    expect(root.querySelector<HTMLElement>('.unlock-overlay')?.textContent).toContain('The Empty Armor');
 
     root.querySelector<HTMLElement>('[data-action="dismiss-unlock"]')!.click();
-    expect(root.querySelector<HTMLElement>('.unlock-overlay')?.textContent).toContain('The Empty Armor');
+    expect(root.querySelector<HTMLElement>('.unlock-overlay')?.textContent).toContain('The Tracer');
+
+    root.querySelector<HTMLElement>('[data-action="dismiss-unlock"]')!.click();
+    expect(root.querySelector<HTMLElement>('.unlock-overlay')).toBeNull();
   });
 });

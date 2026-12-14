@@ -24,7 +24,6 @@ export const CHARACTERS: CharacterDef[] = [
     curses: ['clock'],
     startingPurged: ['s', 'd'],
     sprite: 'shotcaller',
-    unlockHint: 'Reach the first draft with The Soldier.',
   }),
   defineCharacter({
     id: 'pathfinder',
@@ -90,7 +89,6 @@ export const CHARACTERS: CharacterDef[] = [
     items: ['onion', 'beets', 'chard', 'early-bird'],
     curses: ['clumsy'],
     sprite: 'farmer',
-    unlockHint: 'Win a run.',
   }),
   defineCharacter({
     id: 'empty-armor',
@@ -143,6 +141,7 @@ export const CHARACTERS: CharacterDef[] = [
     items: ['the-journal'],
     curses: ['sparse-shelves'],
     sprite: 'tracer',
+    unlockHint: 'Finish a run, win or lose.',
   }),
   defineCharacter({
     id: 'bilinguist',
@@ -155,6 +154,7 @@ export const CHARACTERS: CharacterDef[] = [
     items: [],
     curses: ['bilingualism'],
     sprite: 'bilinguist',
+    unlockHint: 'Take the Bilingualism curse.',
   }),
 ];
 
