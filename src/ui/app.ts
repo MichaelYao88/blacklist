@@ -196,8 +196,8 @@ const CHARACTER_SPRITES: Record<string, CharacterSprite> = {
 const CHARACTER_PICKER_ORDER = [
   'runner',
   'shotcaller',
-  'pathfinder',
   'purgamist',
+  'pathfinder',
   'tracer',
   'gourmand',
   'farmer',
@@ -231,7 +231,19 @@ function spriteStyle(sprite: CharacterSprite): string {
 
 const PORTRAITS = import.meta.glob('../assets/portraits/*/*.webp', { eager: true, import: 'default' }) as Record<string, string>;
 type Expression = 'neutral' | 'angry' | 'determined' | 'smug' | 'hurt' | 'bloodied' | 'defeated';
-function portraitUrl(characterId: string, expression: Expression = 'neutral'): string | undefined {
+const DEFAULT_PORTRAIT_EXPRESSION: Partial<Record<string, Expression>> = {
+  purgamist: 'determined',
+  tracer: 'determined',
+  pathfinder: 'determined',
+  gourmand: 'smug',
+  werewolf: 'angry',
+  phoenix: 'angry',
+  'empty-armor': 'determined',
+};
+function portraitUrl(
+  characterId: string,
+  expression: Expression = DEFAULT_PORTRAIT_EXPRESSION[characterId] ?? 'neutral',
+): string | undefined {
   return PORTRAITS[`../assets/portraits/${characterId}/${expression}.webp`]
     ?? PORTRAITS[`../assets/portraits/${characterId}/neutral.webp`];
 }
@@ -3195,6 +3207,16 @@ function characterPortraitClass(characterId: string): string {
   return CHARACTER_BY_ID.get(characterId)?.sprite ?? 'runner';
 }
 
+const PAINTED_SELECT_CARDS = new Set(['purgamist', 'tracer']);
+
+function characterSelectCardPortrait(characterId: string): string {
+  const painted = PAINTED_SELECT_CARDS.has(characterId) ? portraitUrl(characterId) : undefined;
+  if (!painted) {
+    return `<i class="character-portrait ${characterPortraitClass(characterId)}" aria-hidden="true" style="${characterPortraitStyle(characterId)}"></i>`;
+  }
+  return `<i class="character-portrait painted ${characterPortraitClass(characterId)}" aria-hidden="true" style="--portrait:url('${painted}')"></i>`;
+}
+
 function characterCarouselRoster(): CharacterDef[] {
   return CHARACTER_PICKER_ORDER
     .map((id) => CHARACTER_BY_ID.get(id))
@@ -3320,7 +3342,7 @@ function characterKitText(character: CharacterDef, language: ReturnType<typeof r
 }
 
 function characterHeroArt(character: CharacterDef): string {
-  const painted = portraitUrl(character.id, 'neutral');
+  const painted = portraitUrl(character.id);
   if (painted) {
     return `<img class="character-hero-art painted" src="${painted}" alt="" draggable="false" />`;
   }
@@ -3328,7 +3350,7 @@ function characterHeroArt(character: CharacterDef): string {
 }
 
 function characterStripArt(character: CharacterDef): string {
-  const painted = portraitUrl(character.id, 'neutral');
+  const painted = portraitUrl(character.id);
   if (painted) {
     return `<i class="character-strip-art painted" aria-hidden="true" style="--art:url('${painted}')"></i>`;
   }
@@ -3401,7 +3423,7 @@ function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
           const locked = !meta.characters.includes(character.id);
           const kit = characterKitText(character, meta.language);
           return `<button class="character-card ${character.id === selectedCharacter ? 'active' : ''} ${index === characterCarouselIndex ? 'is-centered' : ''} ${locked ? 'locked' : ''}" data-action="character" data-id="${escapeHtml(character.id)}" data-slide-index="${index}" ${locked ? 'disabled' : ''}>
-            <i class="character-portrait ${characterPortraitClass(character.id)}" aria-hidden="true" style="${characterPortraitStyle(character.id)}"></i>
+            ${characterSelectCardPortrait(character.id)}
             <span class="character-name">${escapeHtml(character.name)}</span>
             <span class="character-tagline">${escapeHtml(character.tagline)}</span>
             <span class="character-stats">${character.maxHp} HP · ${character.armor} ARMOR</span>

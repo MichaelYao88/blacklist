@@ -54,8 +54,8 @@ describe('character select', () => {
       .toEqual([
         'The Soldier',
         'The Curseblade',
-        'The Pathfinder',
         'The Purgamist',
+        'The Pathfinder',
         'The Tracer',
         'The Gourmand',
         'The Farmer',
@@ -68,8 +68,8 @@ describe('character select', () => {
     expect(cards[0].classList.contains('active')).toBe(true);
     expect(cards.filter((card) => card.classList.contains('locked'))).toHaveLength(8);
     expect(cards[1].textContent).toContain('Reach the first draft');
-    expect(cards[3].textContent).toContain('Purge the vowels!');
-    expect(cards[3].textContent).toContain('Purge 6 letters');
+    expect(cards[2].textContent).toContain('Purge the vowels!');
+    expect(cards[2].textContent).toContain('Purge 6 letters');
     expect(cards[4].textContent).toContain('The Journal');
     expect(cards[6].textContent).toContain('Win a run');
     expect(cards[7].textContent).toContain('Ascension 1');
@@ -77,11 +77,11 @@ describe('character select', () => {
     expect(cards[9].textContent).toContain('Buy the Necronomicon');
     expect(cards[10].textContent).toContain('Bilingualism');
     expect(cards[11].textContent).toContain('Die on the final floor');
-    expect((cards[3] as HTMLButtonElement).disabled).toBe(true);
+    expect((cards[2] as HTMLButtonElement).disabled).toBe(true);
 
-    cards[2].click();
+    cards[3].click();
     const updated = [...root.querySelectorAll<HTMLElement>('.character-card')];
-    expect(updated[2].classList.contains('active')).toBe(true);
+    expect(updated[3].classList.contains('active')).toBe(true);
   });
 
   it('uses painted art, sprite fallbacks, and ships no mockup switcher', () => {
@@ -120,6 +120,46 @@ describe('character select', () => {
     expect(activeId()).toBe('runner');
   });
 
+  it('uses the mapped expressions for painted hero and strip defaults', () => {
+    const mapped: Record<string, string> = {
+      purgamist: 'determined',
+      tracer: 'determined',
+      pathfinder: 'determined',
+      gourmand: 'smug',
+      werewolf: 'angry',
+      phoenix: 'angry',
+      'empty-armor': 'determined',
+    };
+
+    for (const [id, expression] of Object.entries(mapped)) {
+      thumb(id).click();
+      expect(hero()?.dataset.id).toBe(id);
+      const heroArt = hero()!.querySelector<HTMLImageElement>('img.character-hero-art.painted');
+      expect(heroArt).not.toBeNull();
+      expect(heroArt!.getAttribute('src')).toContain(`/portraits/${id}/${expression}.webp`);
+      expect(thumb(id).querySelector<HTMLElement>('.character-strip-art.painted')?.getAttribute('style'))
+        .toContain(`/portraits/${id}/${expression}.webp`);
+    }
+
+    thumb('runner').click();
+    expect(hero()!.querySelector<HTMLImageElement>('img.character-hero-art.painted')?.getAttribute('src'))
+      .toContain('/runner/neutral.webp');
+    expect(thumb('runner').querySelector<HTMLElement>('.character-strip-art.painted')?.getAttribute('style'))
+      .toContain('/runner/neutral.webp');
+
+    for (const [id, expression] of Object.entries({ purgamist: 'determined', tracer: 'determined' })) {
+      const card = root.querySelector<HTMLElement>(`.character-card[data-id="${id}"] .character-portrait`);
+      expect(card?.classList.contains('painted')).toBe(true);
+      expect(card?.getAttribute('style')).toContain(`/portraits/${id}/${expression}.webp`);
+    }
+
+    for (const id of ['pathfinder', 'gourmand', 'werewolf', 'phoenix', 'empty-armor', 'runner']) {
+      const card = root.querySelector<HTMLElement>(`.character-card[data-id="${id}"] .character-portrait`);
+      expect(card?.classList.contains('painted')).toBe(false);
+      expect(card?.getAttribute('style')).not.toContain('/portraits/');
+    }
+  });
+
   it('moves the picker with arrows and applies the selection rule', () => {
     thumb('runner').click();
     expect(centeredId()).toBe('runner');
@@ -140,14 +180,15 @@ describe('character select', () => {
     expect(cards()[1].classList.contains('active')).toBe(false);
 
     action('character-next').click();
-    expect(centeredId()).toBe('pathfinder');
-    expect(activeId()).toBe('pathfinder');
-    expect(headerName()).toBe('The Pathfinder');
+    expect(centeredId()).toBe('purgamist');
+    expect(activeId()).toBe('runner');
+    expect(headerName()).toBe('The Soldier');
+    expect(cards()[2].classList.contains('active')).toBe(false);
 
     action('character-prev').click();
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('pathfinder');
-    expect(headerName()).toBe('The Pathfinder');
+    expect(activeId()).toBe('runner');
+    expect(headerName()).toBe('The Soldier');
 
     action('character-prev').click();
     expect(centeredId()).toBe('runner');
@@ -185,14 +226,14 @@ describe('character select', () => {
     expect(activeId()).toBe('runner');
 
     press('ArrowRight');
-    expect(centeredId()).toBe('pathfinder');
-    expect(activeId()).toBe('pathfinder');
-    expect(headerName()).toBe('The Pathfinder');
+    expect(centeredId()).toBe('purgamist');
+    expect(activeId()).toBe('runner');
+    expect(headerName()).toBe('The Soldier');
 
     press('ArrowLeft');
     expect(centeredId()).toBe('shotcaller');
-    expect(activeId()).toBe('pathfinder');
-    expect(headerName()).toBe('The Pathfinder');
+    expect(activeId()).toBe('runner');
+    expect(headerName()).toBe('The Soldier');
 
     press('ArrowLeft');
     expect(centeredId()).toBe('runner');
