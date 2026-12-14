@@ -147,16 +147,15 @@ describe('character select', () => {
     expect(thumb('runner').querySelector<HTMLElement>('.character-strip-art.painted')?.getAttribute('style'))
       .toContain('/runner/neutral.webp');
 
-    for (const [id, expression] of Object.entries({ purgamist: 'determined', tracer: 'determined' })) {
-      const card = root.querySelector<HTMLElement>(`.character-card[data-id="${id}"] .character-portrait`);
-      expect(card?.classList.contains('painted')).toBe(true);
-      expect(card?.getAttribute('style')).toContain(`/portraits/${id}/${expression}.webp`);
+    // Desktop/tablet cards keep the original pixel sprites for every character;
+    // painted portraits are only used by the mobile hero and strip.
+    for (const card of root.querySelectorAll<HTMLElement>('.character-card .character-portrait')) {
+      expect(card.classList.contains('painted')).toBe(false);
+      expect(card.getAttribute('style') ?? '').not.toContain('/portraits/');
     }
-
-    for (const id of ['pathfinder', 'gourmand', 'werewolf', 'phoenix', 'empty-armor', 'runner']) {
-      const card = root.querySelector<HTMLElement>(`.character-card[data-id="${id}"] .character-portrait`);
-      expect(card?.classList.contains('painted')).toBe(false);
-      expect(card?.getAttribute('style')).not.toContain('/portraits/');
+    for (const id of ['purgamist', 'tracer']) {
+      const card = root.querySelector<HTMLElement>('.character-card[data-id="' + id + '"] .character-portrait');
+      expect(card?.getAttribute('style')).toContain('-portrait.png');
     }
   });
 

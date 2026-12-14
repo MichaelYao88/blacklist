@@ -2936,11 +2936,6 @@ button {
   transform: scaleX(-1);
 }
 
-.character-portrait.painted {
-  image-rendering: auto;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-}
-
 .character-name {
   color: var(--ink);
   font-family: var(--serif);
@@ -7140,8 +7135,8 @@ img.mysterious-sprite {
   left: 0;
   top: 0;
   width: 100%;
-  /* source art is 720x2260; size the height against the frame width */
-  aspect-ratio: 720 / 2260;
+  /* source art is 720x1950; size the height against the frame width */
+  aspect-ratio: 720 / 1950;
   height: auto;
   transform-origin: 50% 0%;
   will-change: transform;
@@ -7211,7 +7206,7 @@ img.mysterious-sprite {
 .intro-splash__orbit {
   position: absolute;
   left: 50%;
-  top: 22%;
+  top: 25.5%;
   width: 0;
   height: 0;
 }
