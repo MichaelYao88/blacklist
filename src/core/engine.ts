@@ -33,6 +33,7 @@ import type {
   SpellDef,
   SpellId,
   SpellView,
+  TileShown,
   StepResult,
   Command,
   HookName,
@@ -48,9 +49,10 @@ import {
   localizedCurseAtStacks,
 } from './types';
 import { hashSeed, rngChance, rngInt, rngPick, rngNext, rngShuffle } from './rng';
-import { scoreGuess, truthCounts } from './score';
+import { placedLetters, scoreGuess, truthCounts } from './score';
 import { chooseParrotWord, possibleWords } from './parrot';
 import { chooseCursebladeWord } from './curseblade';
+import { fitAutoguess, normalizeWord } from './autoguess';
 import { ASCENSION_MAX } from './ascension';
 import { itemHasTag, itemTags } from './itemTags';
 
@@ -88,22 +90,7 @@ interface Runtime {
 
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-export function normalizeWord(raw: string): string {
-  return raw
-    // Ligatures that do not decompose under NFD must expand before the
-    // five-letter length check so later FR/IT/DE packs use the same fold.
-    .replace(/ĳ/g, 'ij')
-    .replace(/Ĳ/g, 'ij')
-    .replace(/ß/g, 'ss')
-    .replace(/œ/g, 'oe')
-    .replace(/Œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .replace(/Æ/g, 'ae')
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
+export { normalizeWord };
 
 export function createCore(content: Content): Core {
   const itemById = new Map<string, ItemDef>(content.items.map((i) => [i.id, i]));
@@ -188,6 +175,12 @@ export function createCore(content: Content): Core {
       for (const word of partnerSets[language] ?? []) valid.add(word);
     }
     return valid;
+  };
+
+  const validFitWord = (state: RunState, wordLength: number): ((word: string) => boolean) => {
+    const valid = acceptedValid(state, wordLength);
+    const answers = new Set(answerPool(state, wordLength));
+    return (word) => valid.has(word) || answers.has(word);
   };
 
   const choosePuzzleLength = (state: RunState): 5 | 6 => {
@@ -513,8 +506,10 @@ export function createCore(content: Content): Core {
 
     for (const guess of round.guesses) {
       guess.truth.forEach((tile, index) => {
-        if (tile === 'correct' || tile === 'present') present.add(guess.word[index]);
-        else if (tile === 'absent') absent.add(guess.word[index]);
+        const letter = guess.word[index];
+        if (!letter || letter === ' ' || guess.blanks?.includes(index)) return;
+        if (tile === 'correct' || tile === 'present') present.add(letter);
+        else if (tile === 'absent') absent.add(letter);
       });
     }
     for (const [letter, status] of Object.entries(round.hints ?? {})) {
@@ -556,7 +551,7 @@ export function createCore(content: Content): Core {
       ...state.purged,
     ]);
     for (const guess of round.guesses) {
-      for (const letter of guess.word.split('')) known.add(letter);
+      for (const letter of placedLetters(guess.word)) known.add(letter);
     }
 
     const candidates = ALPHABET.filter((letter) => !known.has(letter));
@@ -587,7 +582,7 @@ export function createCore(content: Content): Core {
       ...state.purged,
     ]);
     for (const guess of round.guesses) {
-      for (const letter of guess.word.split('')) known.add(letter);
+      for (const letter of placedLetters(guess.word)) known.add(letter);
     }
 
     const candidates = ALPHABET.filter(
@@ -1293,8 +1288,13 @@ export function createCore(content: Content): Core {
           shown.forEach((tile, index) => {
             // A tile hidden by a vision curse told the player nothing, even if
             // the underlying letter was actually in the answer.
-            if (tile === 'correct' || tile === 'present' || tile === 'hit') {
-              known.add(guess.word[index]);
+            const letter = guess.word[index];
+            if (
+              letter
+              && letter !== ' '
+              && (tile === 'correct' || tile === 'present' || tile === 'hit')
+            ) {
+              known.add(letter);
             }
           });
         }
@@ -1543,11 +1543,7 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'message', text: 'Triggerless swallows the autoguess.' });
           break;
         }
-        const word = normalizeWord(effect.word);
-        if (word.length !== (round.wordLength ?? 5)) break;
-        if (state.blacklist.includes(word)) break;
-        if (round.guesses.some((guess) => guess.word === word)) break;
-        scorePlayerGuess(rt, word, 'friend');
+        playFixedAutoguess(rt, effect.word);
         break;
       }
       case 'eatBurst': {
@@ -1911,7 +1907,8 @@ export function createCore(content: Content): Core {
         else if (delta <= -1_000) parts.push(`${Math.round(delta / 1_000)}s`);
       }
       if (round.guesses.length > before.guesses) {
-        const words = round.guesses.slice(before.guesses).map((guess) => guess.word.toUpperCase());
+        const words = round.guesses.slice(before.guesses)
+          .map((guess) => placedLetters(guess.word).toUpperCase());
         if (words.length > 0) parts.push(`guessed ${words.join(' ')}`);
       }
     }
@@ -2042,13 +2039,21 @@ export function createCore(content: Content): Core {
     const vision = guess.unobscured || state.round?.visionDisabled
       ? []
       : curseDefs(state).filter((entry) => entry.def.tags.includes('vision'));
-    let tiles = guess.truth.slice() as Array<'correct' | 'present' | 'absent' | 'hit' | 'hidden'>;
+    const blankCells = new Set<number>(guess.blanks ?? []);
+    for (let index = 0; index < guess.word.length; index++) {
+      if (guess.word[index] === ' ') blankCells.add(index);
+    }
+    let tiles = guess.truth.slice().map((tile, index) =>
+      blankCells.has(index) ? 'blank' : tile,
+    ) as TileShown[];
     for (const entry of vision) {
       for (const effect of entry.def.vision ?? []) {
         if (effect.kind === 'ambiguousLetters') {
           const letters = new Set(effect.letters.split(''));
           tiles = tiles.map((tile, index) =>
-            letters.has(guess.word[index]) && (tile === 'correct' || tile === 'present')
+            !blankCells.has(index)
+            && letters.has(guess.word[index])
+            && (tile === 'correct' || tile === 'present')
               ? 'hit'
               : tile,
           );
@@ -2066,6 +2071,8 @@ export function createCore(content: Content): Core {
             (positionHides ? positionHides.has(effect.index) : true)
             && effect.index >= 0
             && effect.index < tiles.length
+            && !blankCells.has(effect.index)
+            && tiles[effect.index] !== 'blank'
           ) {
             tiles[effect.index] = 'hidden';
             positionHidden.add(effect.index);
@@ -2073,7 +2080,7 @@ export function createCore(content: Content): Core {
         } else if (effect.kind === 'hideLetters') {
           if (letterHides) {
             tiles = tiles.map((tile, index) =>
-              letterHides.has(index) ? 'hidden' : tile,
+              !blankCells.has(index) && letterHides.has(index) ? 'hidden' : tile,
             );
           }
         }
@@ -2090,6 +2097,7 @@ export function createCore(content: Content): Core {
       const letter = guess.word[index];
       const target = tiles.findIndex((tile, at) =>
         at !== index
+        && !blankCells.has(at)
         && !transferred.has(at)
         && tile === 'absent'
         && guess.word[at] === letter,
@@ -2097,6 +2105,9 @@ export function createCore(content: Content): Core {
       if (target < 0) continue;
       tiles[target] = status === 'hit' ? 'hit' : 'present';
       transferred.add(target);
+    }
+    for (const index of blankCells) {
+      if (index >= 0 && index < tiles.length) tiles[index] = 'blank';
     }
 
     const tally = state.items.some((item) => {
@@ -2442,38 +2453,19 @@ export function createCore(content: Content): Core {
     if (state.nextRoundGuess) {
       const word = state.nextRoundGuess;
       state.nextRoundGuess = undefined;
-      if (
-        word.length === (round.wordLength ?? 5)
-        && !state.blacklist.includes(word)
-        && !round.guesses.some((guess) => guess.word === word)
-      ) {
-        scorePlayerGuess(rt, word, 'friend');
-      }
+      playFixedAutoguess(rt, word);
     }
 
     // Old McDonald's queues EIEIO for the next round only.
     if (state.nextRoundWord) {
       const word = state.nextRoundWord;
       state.nextRoundWord = undefined;
-      if (
-        word.length === (round.wordLength ?? 5)
-        && !state.blacklist.includes(word)
-        && !round.guesses.some((guess) => guess.word === word)
-      ) {
-        scorePlayerGuess(rt, word, 'friend');
-      }
+      playFixedAutoguess(rt, word);
     }
 
     // Permanent round-start words are scored as free friend guesses.
     if (state.permanentRoundStartWord) {
-      const word = state.permanentRoundStartWord;
-      if (
-        word.length === (round.wordLength ?? 5)
-        && !state.blacklist.includes(word)
-        && !round.guesses.some((guess) => guess.word === word)
-      ) {
-        scorePlayerGuess(rt, word, 'friend');
-      }
+      playFixedAutoguess(rt, state.permanentRoundStartWord);
     }
 
     // Moon Cake autocasts Omen (or any other permanent round-start spell).
@@ -2780,7 +2772,14 @@ export function createCore(content: Content): Core {
       const seen = new Set<string>(round.seenPresent ?? []);
       for (const guess of round.guesses) {
         guess.truth.forEach((tile, i) => {
-          if (tile === 'correct' || tile === 'present') seen.add(guess.word[i]);
+          const letter = guess.word[i];
+          if (
+            letter
+            && letter !== ' '
+            && (tile === 'correct' || tile === 'present')
+          ) {
+            seen.add(letter);
+          }
         });
       }
       for (const [letter, status] of Object.entries(round.hints ?? {})) {
@@ -2928,12 +2927,41 @@ export function createCore(content: Content): Core {
     return played;
   }
 
-  function scorePlayerGuess(rt: Runtime, raw: string, by: 'player' | 'friend'): void {
+  function playFixedAutoguess(rt: Runtime, raw: string): void {
+    const state = rt.state;
+    const round = state.round;
+    if (!round || state.phase !== 'round') return;
+    const source = normalizeWord(raw);
+    if (!source) return;
+    if (state.blacklist.includes(source)) return;
+    if (round.guesses.some((guess) => (guess.sourceWord ?? guess.word) === source)) return;
+    scorePlayerGuess(rt, source, 'friend', true);
+  }
+
+  function scorePlayerGuess(
+    rt: Runtime,
+    raw: string,
+    by: 'player' | 'friend',
+    fit = false,
+  ): void {
     const state = rt.state;
     const round = state.round;
     if (!round || state.phase !== 'round') return;
 
-    const word = normalizeWord(raw);
+    const wordLength = round.wordLength ?? 5;
+    let word: string;
+    let sourceWord: string | undefined;
+    let blanks: number[] | undefined;
+    if (fit) {
+      const fitted = fitAutoguess(normalizeWord(raw), wordLength, validFitWord(state, wordLength));
+      word = fitted.row;
+      if (fitted.cut !== 'none') {
+        sourceWord = fitted.sourceWord;
+        blanks = fitted.blanks;
+      }
+    } else {
+      word = normalizeWord(raw);
+    }
     const previous = round.guesses.length > 0
       ? round.guesses[round.guesses.length - 1]
       : undefined;
@@ -2971,6 +2999,7 @@ export function createCore(content: Content): Core {
         for (const effect of entry.def.vision ?? []) {
           if (
             effect.kind === 'hidePosition'
+            && word[effect.index] !== ' '
             && rngChance(state, positionChance)
             && !positionHides.includes(effect.index)
           ) {
@@ -2979,7 +3008,8 @@ export function createCore(content: Content): Core {
             const letters = new Set(effect.letters.split(''));
             for (let index = 0; index < word.length; index++) {
               if (
-                letters.has(word[index])
+                word[index] !== ' '
+                && letters.has(word[index])
                 && !letterHides.includes(index)
                 && rngChance(state, letterChance)
               ) {
@@ -2992,6 +3022,8 @@ export function createCore(content: Content): Core {
     }
     const guess: ScoredGuess = {
       word,
+      ...(sourceWord !== undefined ? { sourceWord } : {}),
+      ...(blanks !== undefined ? { blanks } : {}),
       truth,
       index: round.totalGuesses,
       free: naturalFree || shieldedFree,
@@ -3067,9 +3099,13 @@ export function createCore(content: Content): Core {
     // Remember the first guess of every round even before The List exists, so
     // taking the curse can seed the blacklist with all previous rounds. The
     // curse itself blacklists only that one word per round.
-    if (round.guesses.length === 1) {
-      if (!state.firstGuesses.includes(word)) state.firstGuesses.push(word);
-      if (hasCurse(state, 'the-list')) addBlacklist(rt, word);
+    const originalWord = sourceWord ?? word;
+    if (
+      round.guesses.length === 1
+      && originalWord.length === (round.wordLength ?? 5)
+    ) {
+      if (!state.firstGuesses.includes(originalWord)) state.firstGuesses.push(originalWord);
+      if (hasCurse(state, 'the-list')) addBlacklist(rt, originalWord);
     }
 
     if (isOver(state)) return;
@@ -4743,11 +4779,12 @@ export function createCore(content: Content): Core {
     const hiddenTileLetters = new Set<string>();
     for (const shown of guesses) {
       shown.tiles.forEach((tile, index) => {
+        const letter = shown.word[index];
+        if (tile === 'blank' || !letter || letter === ' ') return;
         if (tile === 'hidden') {
-          hiddenTileLetters.add(shown.word[index]);
+          hiddenTileLetters.add(letter);
           return;
         }
-        const letter = shown.word[index];
         const current = keyboard[letter];
         const nextStatus = tile as KeyboardStatus;
         if (!current || nextStatus === 'purged') {
@@ -5018,10 +5055,15 @@ export function createCore(content: Content): Core {
           emit(rt, { type: 'message', text: 'Choose a letter to purge first.' });
           break;
         }
-        const word = normalizeWord(cmd.word);
+        const rawWord = typeof cmd.word === 'string' ? cmd.word : '';
+        const word = normalizeWord(rawWord);
         const wordLength = round.wordLength ?? 5;
         if (word.length !== wordLength) {
           emit(rt, { type: 'guessRejected', word, reason: 'wrongLength' });
+          break;
+        }
+        if (!/^[a-z]+$/.test(word) || !/^[\p{L}\p{M}]+$/u.test(rawWord)) {
+          emit(rt, { type: 'guessRejected', word, reason: 'notAWord' });
           break;
         }
         if (!acceptedValid(draft, wordLength).has(word) && !allowsInvalidGuesses(draft)) {

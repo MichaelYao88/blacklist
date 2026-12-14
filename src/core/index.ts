@@ -9,4 +9,4 @@ export { createCore } from './engine';
 export { CoreHost, MemoryStore } from './host';
 export type { SaveStore, CoreHostOptions } from './host';
 export { hashSeed, rngNext, rngInt, rngPick, rngChance, rngShuffle } from './rng';
-export { scoreGuess, truthCounts, isAllAbsent, sharedLetters, presentTruth } from './score';
+export { scoreGuess, truthCounts, isAllAbsent, sharedLetters, placedLetters, presentTruth } from './score';

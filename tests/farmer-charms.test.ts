@@ -50,7 +50,7 @@ describe('Farmer word charms', () => {
       expect(def?.unique, id).toBe(true);
       expect(def?.initial, id).toEqual({ shops: 0 });
       expect(def?.description, id)
-        .toBe(`Guesses ${word} at round start. Starts at 3g sell value; +1g per shop visit.`);
+        .toBe(`Guesses ${word} at round start (fits the row: short pads, long cuts). Starts at 3g sell value; +1g per shop visit.`);
       expect(def?.on?.onRoundStart, id).toBeDefined();
       expect(def?.on?.onShopOpen, id).toBeDefined();
       expect(def?.on?.onInn, id).toBeUndefined();

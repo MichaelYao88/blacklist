@@ -72,7 +72,7 @@ const ENTRIES: GlossaryEntry[] = [
   },
   {
     pattern: /\bauto[- ]?guess(?:es|ed|ing)?\b/gi,
-    tip: 'A guess made by an item or the Phone a Friend spell. It is always free, never deals damage, and does not spend a free guess. It does add to the round\'s total guess count.',
+    tip: 'A guess made by an item or the Phone a Friend spell. It is always free, never deals damage, and does not spend a free guess. It does add to the round\'s total guess count. Autoguesses fit the row: a short word leaves a blank cell at the front, a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing.',
   },
   {
     pattern: /\bplayer guesses?\b/gi,

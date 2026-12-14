@@ -1075,6 +1075,10 @@ function clearSpellPopups(): void {
   renderSpellPopups();
 }
 
+function placedText(word: string): string {
+  return word.replace(/\s+/g, '');
+}
+
 function logGameEvent(event: GameEvent): void {
   switch (event.type) {
     case 'runStarted':
@@ -1123,10 +1127,11 @@ function logGameEvent(event: GameEvent): void {
       const present = event.guess.tiles.filter((tile) => tile === 'present').length;
       const absent = event.guess.tiles.filter((tile) => tile === 'absent').length;
       const label = event.by === 'friend' ? 'Autoguess' : 'Guess';
+      const shownWord = placedText(event.guess.word || event.word).toUpperCase();
       if (event.solved) {
-        logChronicle('good', `${label} ${event.word.toUpperCase()} solved it`);
+        logChronicle('good', `${label} ${shownWord} solved it`);
       } else {
-        logChronicle('guess', `${label} ${event.word.toUpperCase()} — ${correct}G ${present}Y ${absent}X${event.free ? ' · free' : ''}`);
+        logChronicle('guess', `${label} ${shownWord} — ${correct}G ${present}Y ${absent}X${event.free ? ' · free' : ''}`);
       }
       break;
     }
@@ -1580,7 +1585,9 @@ function processEvents(events: GameEvent[]): void {
   );
   const friendWords = phoneFriend
     ? events.flatMap((event) =>
-        event.type === 'guessScored' && event.by === 'friend' ? [event.word] : [],
+        event.type === 'guessScored' && event.by === 'friend'
+          ? [placedText(event.guess.word || event.word)]
+          : [],
       )
     : [];
   const friendSaid = phoneFriend
@@ -3778,7 +3785,7 @@ function renderHelp(): string {
       </article>
       <article class="rule-card">
         <h3>Damage</h3>
-        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. Starting curses count toward curse damage, but subtract <b>1</b> per starting stack on the same layer, before multipliers. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
+        <p>Your first guess each round is free. Every wrong guess after that is a <b>Hit (HP damage)</b>. Damage starts at <b>3</b>, plus bonuses from curses, bosses and items. Starting curses count toward curse damage, but subtract <b>1</b> per starting stack on the same layer, before multipliers. The first five guesses use a ×1 multiplier; from the <b>6th guess</b> on, damage is multiplied by the guess number minus 4. Armor soaks it first. A correct guess never hurts you, and autoguesses are always free. Autoguesses fit the row: a short word leaves a blank cell at the front, a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing. The 20th guess solves the round automatically before it deals damage.</p>
       </article>
       <article class="rule-card">
         <h3>Armor</h3>
@@ -5200,11 +5207,13 @@ function tileRow(
   wordLength = 5,
 ): string {
   const cells = Array.from({ length: wordLength }, (_, index) => {
-    const letter = letters[index] ?? '';
+    const rawLetter = letters[index] ?? '';
     const status = tiles?.[index] ?? '';
+    const blank = status === 'blank' || rawLetter === ' ';
+    const letter = blank ? '' : rawLetter;
     const symbol = status === 'correct' ? '✓' : status === 'present' ? '•' : status === 'hit' ? '~' : status === 'hidden' ? '?' : '';
     const tutorial = status === 'hit' ? ' data-tutorial="silver-tile"' : '';
-    return `<div class="tile ${status || 'empty'} ${extraClass}"${tutorial}>
+    return `<div class="tile ${blank ? 'blank' : (status || 'empty')} ${extraClass}"${tutorial}>
       <span class="tile-letter">${escapeHtml(letter)}</span>
       ${symbol ? `<span class="tile-mark">${symbol}</span>` : ''}
     </div>`;
@@ -5810,7 +5819,7 @@ function renderDamageTutorial(): string {
       <p class="panel-kicker">DAMAGE</p>
       <h2>The monster hits back</h2>
       <p class="muted">Your first guess each round is free. After that, every wrong guess is a <b>Hit (HP damage)</b>: the monster attacks you.</p>
-      <p class="muted">From the <b>6th guess</b> in a round onward, each wrong guess deals an increasing amount of damage. A correct guess never hurts you, and autoguesses are always free. The 20th guess solves the round automatically before it deals damage.</p>
+      <p class="muted">From the <b>6th guess</b> in a round onward, each wrong guess deals an increasing amount of damage. A correct guess never hurts you, and autoguesses are always free. Autoguesses fit the row: a short word leaves a blank cell at the front, a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing. The 20th guess solves the round automatically before it deals damage.</p>
       <p class="muted">Armor soaks damage first. Only what gets through reaches HP.</p>
       <button class="tutorial-check ${damageTutorialMute ? 'checked' : ''}" data-action="toggle-damage-tutorial-mute" role="checkbox" aria-checked="${damageTutorialMute}">
         <span class="tutorial-box" aria-hidden="true">${damageTutorialMute ? '✓' : ''}</span>
