@@ -1265,9 +1265,11 @@ function processEvents(events: GameEvent[]): void {
     if (event.type === 'curseChosen' && event.curse === 'hexile') {
       unlockSixMode();
     }
-    if (event.type === 'curseOffered' && character === 'runner' && unlockCharacter('shotcaller')) {
-      queueCharacterUnlock('shotcaller');
-      sfx.play('win');
+    if (event.type === 'curseChosen' && event.curse === 'bilingualism') {
+      if (unlockCharacter('bilinguist')) {
+        queueCharacterUnlock('bilinguist');
+        sfx.play('win');
+      }
     }
     if (event.type === 'guessScored' && event.by === 'player') {
       const round = host.current?.round;
@@ -1319,7 +1321,6 @@ function processEvents(events: GameEvent[]): void {
       const ascension = host.current?.ascension ?? 0;
       const winners = new Set([...readMeta().victoriousCharacters, character]);
       const unlocked = [
-        'farmer',
         ...(ascension >= 1 ? ['empty-armor'] : []),
         ...(winners.size >= 2 ? ['werewolf'] : []),
       ];
@@ -1343,6 +1344,10 @@ function processEvents(events: GameEvent[]): void {
         queueCharacterUnlock('phoenix');
         sfx.play('win');
       }
+    }
+    if (event.type === 'runEnded' && unlockCharacter('tracer')) {
+      queueCharacterUnlock('tracer');
+      sfx.play('win');
     }
     if (event.type === 'guessRejected') {
       notify(
@@ -1849,14 +1854,6 @@ function resumeRun(): void {
   }
   if (resumedView && readMeta().characters.includes(resumedView.character)) {
     selectedCharacter = resumedView.character;
-  }
-  if (
-    resumedView?.phase.kind === 'curse'
-    && resumedView.character === 'runner'
-    && unlockCharacter('shotcaller')
-  ) {
-    queueCharacterUnlock('shotcaller');
-    sfx.play('win');
   }
   simpleWordsPromptDismissed = false;
   simpleWordsAskOffered = false;
@@ -3113,7 +3110,7 @@ function renderCharacterUnlock(): string {
   return `
   <div class="unlock-overlay" data-morph-key="unlock-overlay" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
     <div class="unlock-card">
-      <p class="kicker">CHARACTER UNLOCKED</p>
+      <p class="kicker">NEW CHARACTER UNLOCKED</p>
       <i class="character-portrait unlock-portrait ${characterPortraitClass(def.id)}" aria-hidden="true" style="${characterPortraitStyle(def.id)}"></i>
       <h2 id="unlock-title">${escapeHtml(def.name)}</h2>
       <p class="unlock-tagline">${escapeHtml(def.tagline)}</p>

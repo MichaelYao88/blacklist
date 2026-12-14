@@ -7,6 +7,10 @@ describe('starting a run as The Bilinguist', () => {
 
   beforeAll(async () => {
     localStorage.clear();
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      unlockVersion: 2,
+      characters: ['runner', 'shotcaller', 'farmer', 'bilinguist'],
+    }));
     document.body.innerHTML = '<div id="app"></div>';
     await import('../src/ui/app');
     root = document.getElementById('app') as HTMLElement;

@@ -4,10 +4,16 @@ import { asLanguageCode, isLanguageCode } from '../core/types';
 import { ASCENSION_MAX } from '../core/ascension';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS } from '../content/encounters';
+import { CHARACTERS } from '../content/characters';
 
 const RUN_KEY = 'blacklist.run.v1';
 const META_KEY = 'blacklist.meta.v1';
 const HISTORY_LIMIT = 50;
+const UNLOCK_VERSION = 2;
+const STARTER_CHARACTERS = ['runner', 'shotcaller', 'farmer'] as const;
+const LEGACY_DEFAULT_CHARACTERS = new Set(['runner', 'tracer', 'bilinguist']);
+const CHARACTER_ALIASES: Record<string, string> = { 'maze-runner': 'pathfinder' };
+const ALL_CHARACTER_IDS = CHARACTERS.map((character) => character.id);
 
 /** The three objects remembered by the Mysterious Room. */
 export const MYSTERIOUS_ITEMS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
@@ -30,6 +36,8 @@ export interface RunRecord {
 }
 
 export interface Meta {
+  /** Version of the character unlock rules this save has been migrated to. */
+  unlockVersion: number;
   runs: number;
   wins: number;
   bestAct: number;
@@ -97,6 +105,7 @@ export interface Meta {
 }
 
 const DEFAULT_META: Meta = {
+  unlockVersion: UNLOCK_VERSION,
   runs: 0,
   wins: 0,
   bestAct: 0,
@@ -113,7 +122,7 @@ const DEFAULT_META: Meta = {
   nextRunGold: 0,
   tutorialsSeen: [],
   cursebladePlayed: false,
-  characters: ['runner', 'tracer', 'bilinguist'],
+  characters: [...STARTER_CHARACTERS],
   victoriousCharacters: [],
   ascensionClears: {},
   purchases: {},
@@ -137,6 +146,36 @@ const DEFAULT_META: Meta = {
   totalGold: 0,
   totalDamage: 0,
 };
+
+function freshMeta(): Meta {
+  return {
+    ...DEFAULT_META,
+    characters: [...STARTER_CHARACTERS],
+    tutorialsSeen: [],
+    victoriousCharacters: [],
+    ascensionClears: {},
+    purchases: {},
+    foodCounts: {},
+    dismissedCharacterTips: [],
+    history: [],
+    itemCounts: {},
+    curseCounts: {},
+    mysteriousCounts: { ...DEFAULT_META.mysteriousCounts },
+    storyPersonal: {},
+    storyEncounters: [],
+    storyFinaleChoices: {},
+  };
+}
+
+function storedHasLegacyProgress(parsed: Partial<Meta>, storedCharacters: string[]): boolean {
+  return (Number(parsed.runs) || 0) > 0
+    || (Number(parsed.wins) || 0) > 0
+    || (Number(parsed.bestAct) || 0) > 0
+    || (Number(parsed.bestLevel) || 0) > 0
+    || (Array.isArray(parsed.history) && parsed.history.length > 0)
+    || (Array.isArray(parsed.tutorialsSeen) && parsed.tutorialsSeen.length > 0)
+    || storedCharacters.some((id) => !LEGACY_DEFAULT_CHARACTERS.has(id));
+}
 
 export class LocalStore implements SaveStore {
   load(): string | null {
@@ -187,8 +226,23 @@ export function readSavedLanguage(): LanguageCode | null {
 export function readMeta(): Meta {
   try {
     const raw = localStorage.getItem(META_KEY);
-    if (!raw) return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyEncounters: [], storyLastEncounter: '', storyFinaleChoices: {} };
+    if (!raw) {
+      // No meta key means a fresh player. A run save can be written before the
+      // first meta write, so it must not be treated as legacy progress.
+      return freshMeta();
+    }
     const parsed = JSON.parse(raw) as Partial<Meta>;
+    const storedCharacters = Array.isArray(parsed.characters)
+      ? parsed.characters
+          .filter((id): id is string => typeof id === 'string')
+          .map((id) => CHARACTER_ALIASES[id] ?? id)
+      : [];
+    const unlockVersion = Number(parsed.unlockVersion) || 0;
+    const legacyGrandfather = unlockVersion < UNLOCK_VERSION
+      && storedHasLegacyProgress(parsed, storedCharacters);
+    const characters = legacyGrandfather
+      ? [...ALL_CHARACTER_IDS]
+      : [...new Set<string>([...STARTER_CHARACTERS, ...storedCharacters])];
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Number(parsed.ascension) || 0));
     const ascensionPicked = Boolean(parsed.ascensionPicked);
     const selectedAscension = ascensionPicked
@@ -207,6 +261,7 @@ export function readMeta(): Meta {
       || Number(legacyCurseCounts.hexile) > 0
       || historyUsedHexile;
     return {
+      unlockVersion: UNLOCK_VERSION,
       runs: Number(parsed.runs) || 0,
       wins: Number(parsed.wins) || 0,
       bestAct: Number(parsed.bestAct) || 0,
@@ -227,13 +282,7 @@ export function readMeta(): Meta {
         ? [...new Set(parsed.tutorialsSeen.filter((id) => typeof id === 'string'))]
         : [],
       cursebladePlayed: Boolean(parsed.cursebladePlayed),
-      characters: (() => {
-        const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
-        const ids = Array.isArray(parsed.characters)
-          ? parsed.characters.filter((id) => typeof id === 'string').map((id) => aliases[id] ?? id)
-          : [];
-        return [...new Set(['runner', 'tracer', 'bilinguist', ...ids])];
-      })(),
+      characters,
       victoriousCharacters: (() => {
         const aliases: Record<string, string> = { 'maze-runner': 'pathfinder' };
         const ids = Array.isArray(parsed.victoriousCharacters)
@@ -357,7 +406,7 @@ export function readMeta(): Meta {
       totalDamage: Number(parsed.totalDamage) || 0,
     };
   } catch {
-    return { ...DEFAULT_META, history: [], itemCounts: {}, curseCounts: {}, foodCounts: {}, mysteriousCounts: { ...DEFAULT_META.mysteriousCounts }, storyPersonal: {}, storyEncounters: [], storyLastEncounter: '', storyFinaleChoices: {} };
+    return freshMeta();
   }
 }
 

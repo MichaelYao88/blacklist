@@ -20,11 +20,11 @@ beforeEach(() => {
 });
 
 describe('run history store', () => {
-  it('starts with only The Soldier and unlocks a character once', () => {
-    expect(readMeta().characters).toEqual(['runner', 'tracer', 'bilinguist']);
+  it('starts with the three starter characters and unlocks a character once', () => {
+    expect(readMeta().characters).toEqual(['runner', 'shotcaller', 'farmer']);
     expect(unlockCharacter('pathfinder')).toBe(true);
     expect(unlockCharacter('pathfinder')).toBe(false);
-    expect(readMeta().characters).toEqual(['runner', 'tracer', 'bilinguist', 'pathfinder']);
+    expect(readMeta().characters).toEqual(['runner', 'shotcaller', 'farmer', 'pathfinder']);
   });
 
   it('counts shop purchases across runs', () => {
@@ -93,12 +93,13 @@ describe('run history store', () => {
     localStorage.setItem(
       'blacklist.meta.v1',
       JSON.stringify({
+        unlockVersion: 2,
         characters: ['maze-runner', 'necromancer'],
         purchases: { 'poppy-seeds': 3, bogus: 'nope' },
       }),
     );
     const meta = readMeta();
-    expect(meta.characters).toEqual(['runner', 'tracer', 'bilinguist', 'pathfinder', 'necromancer']);
+    expect(meta.characters).toEqual(['runner', 'shotcaller', 'farmer', 'pathfinder', 'necromancer']);
     expect(meta.purchases).toEqual({ 'poppy-seeds': 3 });
     expect(meta.foodCounts).toEqual({ 'poppy-seeds': 3 });
   });
@@ -453,11 +454,15 @@ describe('run history store', () => {
       JSON.stringify({ runs: 4, wins: 1, bestAct: 3, ascension: 1 }),
     );
     const meta = readMeta();
+    expect(meta.unlockVersion).toBe(2);
     expect(meta.bestLevel).toBe(30);
     expect(meta.history).toEqual([]);
     expect(meta.itemCounts).toEqual({});
     expect(meta.curseCounts).toEqual({});
-    expect(meta.characters).toEqual(['runner', 'tracer', 'bilinguist']);
+    expect(meta.characters).toEqual([
+      'runner', 'shotcaller', 'pathfinder', 'purgamist', 'necromancer',
+      'gourmand', 'farmer', 'empty-armor', 'werewolf', 'phoenix', 'tracer', 'bilinguist',
+    ]);
     expect(meta.victoriousCharacters).toEqual([]);
     expect(meta.purgedCount).toBe(0);
     expect(meta.dismissedCharacterTips).toEqual([]);

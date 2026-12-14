@@ -9,6 +9,7 @@ describe('victorious character tracking', () => {
   beforeAll(async () => {
     localStorage.clear();
     localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      unlockVersion: 2,
       characters: ['runner', 'farmer'],
       victoriousCharacters: ['runner'],
     }));
