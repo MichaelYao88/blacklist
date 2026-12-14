@@ -27,6 +27,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const outDir = path.join(root, 'src/data/it');
@@ -81,17 +82,17 @@ async function getText(source, frequency = false) {
 }
 
 // Names, brands, loanwords and strong profanity that survive the upstream
-// badwords list. Only folded five-letter forms matter. The source files are
+// badwords list. Only folded five- and six-letter forms matter. The source files are
 // word lists, not the separate 9000-nomi-propri / cognomi name dumps, which are
 // deliberately not used.
-const extraBlocked = `
+export const extraBlocked = `
   alice allen carla carlo dario diana henry james laura luigi maria marie mario
   oscar petra porno scott simon
 `.trim().split(/\s+/);
 
 // English/loanword and weak answer candidates. These stay valid guesses but are
 // never selected as answers.
-const softBlocked = `
+export const softBlocked = `
   about actor album alpha altar angel anime apple audio award bamboo beach
   black blog blues board bonus brand break caffe canon cargo catch cello check
   chili chips class clean clown coach coast comic crash crazy cream creek
@@ -227,4 +228,6 @@ async function main() {
   console.log(`sample: ${answers.slice(0, 30).join(', ')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

@@ -129,8 +129,18 @@ Six-letter data:
   ENABLE (Enhanced North American Benchmark Lexicon), public domain, by Alan
   Beale and M. Cooper, after screening. Source copy:
   https://github.com/dolph/dictionary (enable1.txt).
-- The other language allowlists reuse the Spanish, Portuguese, Dutch, German,
-  French and Italian dictionaries credited above.
+- Non-English accepted six-letter guesses are the union of the screened
+  frequency slice and the screened six-letter words from the same broad
+  dictionaries used by the five-letter packs:
+  - Spanish: words/an-array-of-spanish-words, MIT.
+  - Portuguese: fserb/pt-br lexico and conjugações, MIT, minus the
+    listas/negativas blocklist.
+  - Dutch: OpenTaal Dutch word list 2.20.23, BSD-3-Clause.
+  - German: enz/german-wordlist, CC0 1.0, with its blacklist applied before
+    folding.
+  - French: Grammalecte/Dicollecte Lexique des formes fléchies v7.7,
+    MPL-2.0.
+  - Italian: napolux/paroleitaliane, MIT, minus lista_badwords.
 - The derived `src/data/*/answers6.json` and `valid6.json` rankings carry
   CC BY-SA 4.0 obligations and the FrequencyWords/OpenSubtitles attribution
   above. The game code and the rest of the game data remain under their own

@@ -25,6 +25,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const outDir = path.join(root, 'src/data/de');
@@ -92,8 +93,8 @@ async function getText(name, source, frequency = false) {
 
 // Names, toponyms, brands, acronyms, strong profanity and slurs that survive
 // the upstream blacklist. These are removed from both valid guesses and
-// answers. Only folded five-letter forms matter.
-const hardBlocked = `
+// answers. Only folded five- and six-letter forms matter.
+export const hardBlocked = `
   aaron adolf ahmet aiden aland amber andre anton apple arsch assen asser
   athen bambi bosch brent brock brite bulle burke canon casar chico costa
   daddy danen devon dildo dirne dixie donna durex ellen erika ethan faber
@@ -115,7 +116,7 @@ const hardBlocked = `
 
 // Mild insults, English/loanwords, calendar words and weak answer candidates.
 // These stay valid guesses but are never selected as answers.
-const softBlocked = `
+export const softBlocked = `
   adieu agent alias alien allez alpha aloha amigo audio award babys bagel
   bacon balls banjo basta beach belle bingo biker bills blank bluse board
   bonus boots bossy brand bravo break buggy bunny butch caddy camps catch
@@ -292,4 +293,6 @@ async function main() {
   console.log(`sample: ${answers.slice(0, 30).join(', ')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}
