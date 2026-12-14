@@ -21,6 +21,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  BAD,
+  HARD_NAMES,
+  expandEnglishValid,
+  isSix,
+  normalize,
+  readEnable,
+} from './lib/six-letter-screening.mjs';
 
 const root = process.cwd();
 const cacheRoot = path.join(root, '.cache');
@@ -91,49 +99,10 @@ const ALLOW_COMMON = {
   fr: 'cookie burger muffin',
 };
 
-// Proper names that dictionary allowlists can still contain. These are always
-// removed, even when a broad language dictionary lists them.
-const HARD_NAMES = `
-  amanda andrew angela apache arthur ashley carlos carrie cassio daniel dennis
-  elliot emilia emilio harold harvey howard isabel jackie javier johnny julian
-  lauren leslie louise maggie marcus martha mateus mickey miguel monica moreau
-  morris nathan nicole norman olivia philip rachel raines robert sophie stalin
-  suarez sydney tarzan teresa thomas travis ulisse walter willie yankee
-`.trim().split(/\s+/);
-
-// Profanity, slurs and accidental contractions that survive the frequency list.
-const BAD = `
-  arsch asshole bastard bitchy blowsjob boludo bullshit cazzo chier connar
-  connard couill encule fickst ficken ficker fottut fucked fucker fuckin fulana
-  furzen george gepist gouine grosse guarra huren kanker kloot klote kutjes
-  lafbek mamada merde merdes mierda moffen motherf neuken niggas penis porno
-  putain putas putes salope salopes scheiss scheisse tering teufel titten trique
-  troia wanker wichser
-`.trim().split(/\s+/);
-
 const SOFT = `
   couldnt didn didn't doesnt dont gonna gotta hadn hasn shouldnt wanna wasn
   weren wouldn
 `.trim().split(/\s+/);
-
-function normalize(word) {
-  return word
-    .replace(/\u0133/g, 'ij')
-    .replace(/\u0132/g, 'ij')
-    .replace(/\u00df/g, 'ss')
-    .replace(/\u0153/g, 'oe')
-    .replace(/\u0152/g, 'oe')
-    .replace(/\u00e6/g, 'ae')
-    .replace(/\u00c6/g, 'ae')
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase();
-}
-
-function isSix(word) {
-  return /^[a-z]{6}$/.test(word);
-}
 
 async function readCached(url, local) {
   if (fs.existsSync(local)) return fs.readFileSync(local, 'utf8');
@@ -275,6 +244,7 @@ async function main() {
   const bad = new Set([...BAD, ...HARD_NAMES].map(normalize).filter(isSix));
   const soft = new Set(SOFT.map(normalize).filter(isSix));
   const names = await readNames();
+  const enableText = await readEnable();
 
   for (const language of LANGUAGES) {
     const common = await readCommonWords(language);
@@ -295,7 +265,12 @@ async function main() {
       .filter(([word]) => !bad.has(word) && !blockedName(word))
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 
-    const valid = [...new Set([...ranked.map(([word]) => word), 'adieus', 'growth'])].sort();
+    let valid = [...new Set([...ranked.map(([word]) => word), 'adieus', 'growth'])].sort();
+    if (language === 'en') {
+      const expansion = expandEnglishValid(valid, enableText);
+      valid = expansion.words;
+      console.log(`en: valid6 +${expansion.added} ENABLE words (${expansion.screened} screened)`);
+    }
     const answers = [];
     for (const [word] of ranked) {
       if (soft.has(word)) continue;
