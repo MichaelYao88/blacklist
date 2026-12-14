@@ -35,27 +35,21 @@ const HEROES: Record<HeroId, HeroAssets> = {
 };
 
 const ART_WIDTH = 720;
-// The scene art had a ~310px band of empty cloud between the floating tower and
-// the lower tower the hero stands under. That band was cut out and the two halves
-// stitched, so the art is now 720x1950 (it used to be 720x2260). Positions below
-// that were authored against the old height are rescaled with LEGACY_Y.
-const ART_HEIGHT = 1950;
-const LEGACY_ART_HEIGHT = 2260;
-const LEGACY_Y = LEGACY_ART_HEIGHT / ART_HEIGHT;
+const ART_HEIGHT = 2260;
 export const INTRO_SPLASH_FRAME_WIDTH = 0.82;
 const SCALE0 = 1.82;
 const SCALE1 = 1.12;
 const HEADROOM = 0.05;
 const LETTERBOX = 18 / ART_HEIGHT;
 const HEAD_TOPS: Record<HeroId, number> = {
-  curseblade: 0.6257,
-  soldier: 0.6210,
-  pathfinder: 0.6303,
+  curseblade: 0.677,
+  soldier: 0.673,
+  pathfinder: 0.681,
 };
 
 export const SPLASH_WEAPON_BOTTOMS: Partial<Record<HeroId, number>> = {
-  curseblade: 0.9490,
-  soldier: 0.9003,
+  curseblade: 0.956,
+  soldier: 0.914,
 };
 
 export interface IntroSplashEndView {
@@ -121,7 +115,7 @@ const DURATION = T.flashEnd;
 
 const WIND_FILTER_ID = 'intro-splash-wind';
 
-// Positions are percentages of the tall scene (720x1950; the y values were authored on the old 2260 art, see LEGACY_Y).
+// Positions are percentages of the tall scene (720x2260).
 const GLOWS = [
   { x: 45.8, y: 5.8, s: 42, kind: 'moon' },
   { x: 47.8, y: 8.7, s: 6.5, kind: 'gold' },
@@ -301,9 +295,9 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     const el = document.createElement('div');
     el.className = `intro-splash__glow intro-splash__glow--${glow.kind}`;
     el.style.left = `${glow.x}%`;
-    el.style.top = `${glow.y * LEGACY_Y}%`;
+    el.style.top = `${glow.y}%`;
     el.style.width = `${glow.s}%`;
-    el.style.height = `${(glow.kind === 'moon' ? glow.s * 0.62 : glow.s * 0.72) * LEGACY_Y}%`;
+    el.style.height = `${glow.kind === 'moon' ? glow.s * 0.62 : glow.s * 0.72}%`;
     glowsRoot.appendChild(el);
     return { ...glow, el };
   });
@@ -327,7 +321,7 @@ export function startIntroSplash(options: IntroSplashOptions): void {
     el.className = 'intro-splash__wisp';
     const width = 28 + (index * 11) % 22;
     el.style.width = `${width}%`;
-    el.style.height = `${width * 0.45 * LEGACY_Y}%`;
+    el.style.height = `${width * 0.45}%`;
     wispsRoot.appendChild(el);
     return {
       el,
