@@ -59,6 +59,19 @@ describe('story happening UI', () => {
     expect(root.querySelector('[data-action="choose"]')?.textContent?.trim()).toBe('CHOOSE');
   });
 
+  it('uses the mapped expression for an NPC side portrait', async () => {
+    const { state } = game.newRun({ seed: 'ui-story-pathfinder', character: 'runner' });
+    state.phase = 'happening';
+    state.happening = storyHappening('vignette-pathfinder-loop');
+    const root = await renderRun(state);
+
+    const player = root.querySelector<HTMLImageElement>('.story-figure:not(.right) .story-portrait');
+    expect(player?.getAttribute('src')).toContain('/runner/neutral.webp');
+    const npc = root.querySelector<HTMLImageElement>('.story-figure.right .story-portrait');
+    expect(npc).not.toBeNull();
+    expect(npc?.getAttribute('src')).toContain('/pathfinder/determined.webp');
+  });
+
   it('records a resolved personal scene in meta', async () => {
     const { state } = game.newRun({ seed: 'ui-story-meta', character: 'runner', ascension: 1 });
     state.phase = 'happening';
