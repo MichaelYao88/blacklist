@@ -9,6 +9,8 @@ export interface CursebladeOptions {
   pick: (items: readonly string[]) => string;
   /** Optional candidate order. Defaults to a cached deterministic shuffle. */
   order?: (items: Iterable<string>) => readonly string[];
+  /** The first-ever play takes any unique clue instead of the farthest one. */
+  firstEver?: boolean;
 }
 
 const POWERS = [1, 3, 9, 27, 81, 243] as const;
@@ -145,6 +147,27 @@ function findClue(
 }
 
 /**
+ * Every unique one-word clue in the pool, ignoring distance. Used only for the
+ * first-ever Curseblade play, which takes any unique clue.
+ */
+function findAnyClue(
+  pool: readonly string[],
+  offset: number,
+  candidates: readonly string[],
+  answer: string,
+  excluded: ReadonlySet<string>,
+  uniquenessPool: readonly string[] = candidates,
+): string[] {
+  const clues: string[] = [];
+  for (let index = 0; index < pool.length; index++) {
+    const guess = pool[(offset + index) % pool.length];
+    if (guess === answer || excluded.has(guess)) continue;
+    if (isUniqueClue(answer, guess, uniquenessPool)) clues.push(guess);
+  }
+  return clues;
+}
+
+/**
  * Curseblade: find the first one-word clue that is far enough away, rather
  * than collecting every clue and picking the absolute farthest.
  *
@@ -154,13 +177,24 @@ function findClue(
  * never guesses a word that leaves more than one possible answer.
  */
 export function chooseCursebladeWord(options: CursebladeOptions): string | null {
-  const { answers, valid, answer, excluded, order } = options;
+  const { answers, valid, answer, excluded, order, pick, firstEver = false } = options;
   const orderPool = order ?? deterministicOrder;
   const answerPool = orderPool(answers);
   const validPool = orderPool(valid);
   const seed = hashAnswer(answer);
   const answerOffset = answerPool.length > 0 ? seed % answerPool.length : 0;
   const validOffset = validPool.length > 0 ? seed % validPool.length : 0;
+
+  // The first-ever play skips the distance check: any unique clue will do,
+  // preferring the answer pool, chosen with the run RNG.
+  if (firstEver) {
+    let anyClue = findAnyClue(answerPool, answerOffset, answers, answer, excluded);
+    if (anyClue.length === 0) {
+      anyClue = findAnyClue(validPool, validOffset, [...valid], answer, excluded, answers);
+    }
+    if (anyClue.length > 0) return pick(anyClue);
+    return null;
+  }
 
   const thresholds = [ACCEPTABLE_SCORE, ...RELAXED_SCORES, 5, 6];
   const maxChecks = answer.length === 6 ? MAX_CHECKS_SIX : MAX_CHECKS;

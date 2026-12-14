@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -1351,6 +1351,7 @@ function processEvents(events: GameEvent[]): void {
           : parrotLine(event.word), event.source);
     }
     if (event.type === 'parrotSays') showParrotPopup(event.text);
+    if (event.type === 'cursebladeFirstPlayed') recordCursebladePlayed();
     if (event.type === 'blacklistUnpurged') showBlacklistPopup(event.letter);
     if (event.type === 'spellCast') showSpellPopup(event.spell.id, Boolean(event.auto));
     if (event.type === 'itemProc') showProc(event.item, event.text, event.changes);
@@ -1744,7 +1745,7 @@ function startNewRun(preferredCharacter?: string, replaceConfirmed = false): voi
   const story = storySeedFor(character, intro);
   const bonusGold = consumeNextRunGold();
   host = hosts[metaBeforeStart.language];
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold, metaBeforeStart.sixMode);
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold, metaBeforeStart.sixMode, metaBeforeStart.cursebladePlayed);
   music.beginRun();
   recordStart();
   if (bonusGold > 0) notify(`Head start: +${bonusGold} gold.`, 'good');

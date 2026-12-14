@@ -1470,8 +1470,13 @@ export function createCore(content: Content): Core {
             ...round.guesses.map((guess) => guess.word),
           ]),
           pick: (items) => rngPick(state, [...items]),
+          firstEver: !state.cursebladePlayed,
         });
         if (word) {
+          if (!state.cursebladePlayed) {
+            state.cursebladePlayed = true;
+            emit(rt, { type: 'cursebladeFirstPlayed' });
+          }
           scorePlayerGuess(rt, word, 'friend');
         } else {
           emit(rt, {
@@ -2376,6 +2381,7 @@ export function createCore(content: Content): Core {
           answer: round.answer,
           excluded: new Set(state.blacklist),
           pick: (items) => rngPick(state, [...items]),
+          firstEver: !state.cursebladePlayed,
         });
         if (clue) break;
         round.answer = chooseAnswer(rt, boss, length);
@@ -5211,12 +5217,13 @@ export function createCore(content: Content): Core {
     else enterNode(rt);
   }
 
-  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number }): StepResult {
+  function newRun(opts: { seed: string; ascension?: number; character?: CharacterId; simpleWords?: boolean; simpleWordsSecret?: boolean; sixMode?: boolean; story?: StorySeed; bonusGold?: number; cursebladePlayed?: boolean }): StepResult {
     const seed = String(opts.seed || 'blacklist');
     const ascension = Math.max(0, Math.min(ASCENSION_MAX, Math.floor(opts.ascension ?? 0)));
     const simpleWords = Boolean(opts.simpleWords);
     const simpleWordsSecret = simpleWords && Boolean(opts.simpleWordsSecret);
     const sixMode = Boolean(opts.sixMode);
+    const cursebladePlayed = Boolean(opts.cursebladePlayed);
     const character = content.characters.find((entry) => entry.id === opts.character)
       ?? content.characters[0];
     const maxHp = character.maxHp;
@@ -5244,6 +5251,7 @@ export function createCore(content: Content): Core {
       simpleWords,
       simpleWordsSecret,
       sixMode,
+      cursebladePlayed,
       story,
       nodes: [],
       nodeIndex: 0,
@@ -5391,6 +5399,7 @@ export function createCore(content: Content): Core {
       state.simpleWords = Boolean(state.simpleWords);
       state.simpleWordsSecret = Boolean(state.simpleWordsSecret) && state.simpleWords;
       state.sixMode = Boolean(state.sixMode);
+      state.cursebladePlayed = Boolean(state.cursebladePlayed);
       // Version 5 gives every run one more slot than it had before, because
       // rare items now compete with gear for space.
       if (fromVersion < 5) {

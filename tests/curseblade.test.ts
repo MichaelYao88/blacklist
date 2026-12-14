@@ -1,8 +1,48 @@
 import { describe, expect, it } from 'vitest';
 import { CONTENT, ITEM_BY_ID } from '../src/content';
 import { chooseCursebladeWord } from '../src/core/curseblade';
+import { distanceFromAnswer } from '../src/core/parrot';
 import { scoreGuess } from '../src/core/score';
-import { createCore, game } from '../src/game';
+import { createCore, game, type RunState, type StepResult } from '../src/game';
+
+function nextRound(state: RunState): StepResult {
+  const index = state.nodeIndex;
+  state.nodes[index + 1] = { kind: 'round', level: state.level + 1 };
+  state.phase = 'shop';
+  state.shop = {
+    offers: [],
+    rerollCost: 2,
+    rerolls: 0,
+    purchases: 0,
+    visit: 1,
+    foodOffers: 0,
+    foodsBought: 0,
+  };
+  return game.step(state, { type: 'continue' });
+}
+
+function onlyMatches(answer: string, guess: string): boolean {
+  const target = scoreGuess(answer, guess);
+  let matches = 0;
+  for (const candidate of CONTENT.answers) {
+    const truth = scoreGuess(candidate, guess);
+    if (truth.every((tile, index) => tile === target[index])) matches++;
+    if (matches > 1) return false;
+  }
+  return matches === 1;
+}
+
+function uniqueClues(answer: string, excluded: ReadonlySet<string>): string[] {
+  let clues = CONTENT.answers.filter(
+    (word) => word !== answer && !excluded.has(word) && onlyMatches(answer, word),
+  );
+  if (clues.length === 0) {
+    clues = [...CONTENT.valid].filter(
+      (word) => word !== answer && !excluded.has(word) && onlyMatches(answer, word),
+    );
+  }
+  return clues;
+}
 
 describe('Curseblade', () => {
   it('starts the damage multiplier three guesses earlier', () => {
@@ -53,6 +93,58 @@ describe('Curseblade', () => {
       pick: (items) => items[0],
     });
     expect(chosen).toBe('slate');
+  });
+
+  it('takes any unique clue on the first ever play instead of the farthest', () => {
+    const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
+    const chosen = chooseCursebladeWord({
+      answers,
+      valid: new Set(answers),
+      answer: 'crane',
+      excluded: new Set(),
+      order: (items) => Array.from(items),
+      pick: (items) => items[0],
+      firstEver: true,
+    });
+    expect(chosen).toBe('slate');
+    expect(chosen).not.toBe('brick');
+    if (!chosen) throw new Error('expected a clue');
+
+    const target = scoreGuess('crane', chosen);
+    const matches = answers.filter((candidate) => {
+      const truth = scoreGuess(candidate, chosen);
+      return truth.every((tile, index) => tile === target[index]);
+    });
+    expect(matches).toEqual(['crane']);
+  });
+
+  it('still chooses the farthest one-word clue on later plays', () => {
+    const answers = ['crane', 'slate', 'brick', 'plumb', 'trace'];
+    const chosen = chooseCursebladeWord({
+      answers,
+      valid: new Set(answers),
+      answer: 'crane',
+      excluded: new Set(),
+      order: (items) => Array.from(items),
+      pick: (items) => items[0],
+      firstEver: false,
+    });
+    expect(chosen).toBe('brick');
+  });
+
+  it('does not guess on a first-ever play with no unique clue', () => {
+    // Duplicate answers make every legal guess's feedback match more than one
+    // candidate, forcing the fallback path.
+    const answers = ['crane', 'crane', 'slate'];
+    const chosen = chooseCursebladeWord({
+      answers,
+      valid: new Set(['crane', 'slate']),
+      answer: 'crane',
+      excluded: new Set(),
+      pick: (items) => items[0],
+      firstEver: true,
+    });
+    expect(chosen).toBeNull();
   });
 
   it('does not guess when no unique one-word clue exists', () => {
@@ -136,5 +228,37 @@ describe('Curseblade', () => {
     const run = core.newRun({ seed: 'curseblade-valid-only', character: 'shotcaller' });
     expect(run.state.round?.answer).toBe('crane');
     expect(run.state.round?.guesses).toHaveLength(0);
+  });
+
+  it('remembers the first-ever play across rounds in the same run', () => {
+    const first = game.newRun({ seed: 'shotcaller-first-ever', character: 'shotcaller' });
+    expect(first.events.some((event) => event.type === 'cursebladeFirstPlayed')).toBe(true);
+    expect(first.state.cursebladePlayed).toBe(true);
+
+    const second = nextRound(first.state);
+    expect(second.events.some((event) => event.type === 'cursebladeFirstPlayed')).toBe(false);
+    expect(second.state.cursebladePlayed).toBe(true);
+
+    const round = second.state.round;
+    if (!round) throw new Error('expected second round');
+    const guess = round.guesses[0];
+    expect(guess?.by).toBe('friend');
+    expect(uniqueClues(round.answer, new Set(second.state.blacklist))).toContain(guess.word);
+  });
+
+  it('uses the farthest clue when the player has already played Curseblade', () => {
+    const { state, events } = game.newRun({
+      seed: 'shotcaller-first-ever',
+      character: 'shotcaller',
+      cursebladePlayed: true,
+    });
+    expect(events.some((event) => event.type === 'cursebladeFirstPlayed')).toBe(false);
+    expect(state.cursebladePlayed).toBe(true);
+
+    const round = state.round;
+    if (!round) throw new Error('expected round');
+    const guess = round.guesses[0];
+    expect(guess?.by).toBe('friend');
+    expect(uniqueClues(round.answer, new Set(state.blacklist))).toContain(guess.word);
   });
 });
