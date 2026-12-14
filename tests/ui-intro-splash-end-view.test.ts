@@ -7,9 +7,9 @@ import {
 
 const HERO_IDS = ['curseblade', 'soldier', 'pathfinder'] as const;
 const HEAD_TOPS: Record<(typeof HERO_IDS)[number], number> = {
-  curseblade: 0.677,
-  soldier: 0.673,
-  pathfinder: 0.681,
+  curseblade: 0.6257,
+  soldier: 0.6210,
+  pathfinder: 0.6303,
 };
 const HEADROOM = 0.05;
 const VIEWPORTS = [
@@ -98,10 +98,10 @@ describe('introSplashEndView', () => {
 
         expect(view.isWide).toBe(false);
         expect(view.finalScale).toBeCloseTo(1.12, 6);
-        expect(Math.abs(view.visibleTop - (1 - 18 / 2260 - view.visibleFrac))).toBeLessThan(1e-9);
+        expect(Math.abs(view.visibleTop - (1 - 18 / 1950 - view.visibleFrac))).toBeLessThan(1e-9);
 
         if (viewport.name === 'phone 390x844') {
-          expect(Math.abs(view.visibleTop - 0.3765)).toBeLessThan(0.001);
+          expect(Math.abs(view.visibleTop - 0.2773)).toBeLessThan(0.001);
         }
 
         const weaponBottom = SPLASH_WEAPON_BOTTOMS[heroId];
