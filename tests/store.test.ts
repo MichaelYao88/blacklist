@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordCursebladePlayed, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, unlockCharacter } from '../src/ui/store';
+import { consumeNextRunGold, dismissCharacterTip, grantNextRunGold, markTutorialSeen, readMeta, readSavedLanguage, recordFood, recordMysteriousBrought, recordCursebladePlayed, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, unlockCharacter, unlockSixMode } from '../src/ui/store';
 
 const stats = (overrides: Partial<Parameters<typeof recordRun>[0]['stats']> = {}) => ({
   rounds: 10,
@@ -250,6 +250,50 @@ describe('run history store', () => {
     expect(readMeta().sixMode).toBe(true);
     setSixMode(false);
     expect(readMeta().sixMode).toBe(false);
+  });
+
+  it('unlocks 6-MODE persistently and idempotently', () => {
+    expect(readMeta().sixModeUnlocked).toBe(false);
+    expect(unlockSixMode()).toBe(true);
+    expect(readMeta().sixModeUnlocked).toBe(true);
+    expect(unlockSixMode()).toBe(false);
+    expect(readMeta().sixModeUnlocked).toBe(true);
+  });
+
+  it('migrates 6-MODE unlocks from old flags, curse counts and run history', () => {
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ sixMode: true }));
+    expect(readMeta().sixModeUnlocked).toBe(true);
+
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({ curseCounts: { hexile: 1 } }));
+    expect(readMeta().sixModeUnlocked).toBe(true);
+
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      history: [{ curses: ['censor', 'hexile'], items: [], equippedItems: [] }],
+    }));
+    expect(readMeta().sixModeUnlocked).toBe(true);
+
+    localStorage.setItem('blacklist.meta.v1', JSON.stringify({
+      sixMode: false,
+      curseCounts: { censor: 2 },
+      history: [{ curses: ['censor'], items: [], equippedItems: [] }],
+    }));
+    expect(readMeta().sixModeUnlocked).toBe(false);
+  });
+
+  it('unlocks 6-MODE when a recorded run includes Hexile', () => {
+    expect(readMeta().sixModeUnlocked).toBe(false);
+    recordRun({
+      result: 'defeat',
+      level: 5,
+      act: 0,
+      ascension: 0,
+      character: 'runner',
+      curses: ['hexile'],
+      items: [],
+      equippedItems: [],
+      stats: stats(),
+    });
+    expect(readMeta().sixModeUnlocked).toBe(true);
   });
 
   it('unlocks the Simple Words selector only when the defeat prompt runs', () => {

@@ -25,7 +25,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter, unlockSixMode } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -1262,6 +1262,9 @@ function processEvents(events: GameEvent[]): void {
   for (const event of events) {
     logGameEvent(event);
     const character = host.current?.character ?? 'runner';
+    if (event.type === 'curseChosen' && event.curse === 'hexile') {
+      unlockSixMode();
+    }
     if (event.type === 'curseOffered' && character === 'runner' && unlockCharacter('shotcaller')) {
       queueCharacterUnlock('shotcaller');
       sfx.play('win');
@@ -1598,6 +1601,12 @@ function processEvents(events: GameEvent[]): void {
   } else if (friendWords.length > 0) {
     flashFriendPhrases(friendWords);
   }
+  if (
+    host.current?.curses.some((curse) => curse.id === 'hexile')
+    || host.view()?.curses.some((curse) => curse.id === 'hexile')
+  ) {
+    unlockSixMode();
+  }
 }
 
 function clearArmedAction(): void {
@@ -1764,7 +1773,8 @@ function startNewRun(preferredCharacter?: string, replaceConfirmed = false): voi
   const story = storySeedFor(character, intro);
   const bonusGold = consumeNextRunGold();
   host = hosts[metaBeforeStart.language];
-  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold, metaBeforeStart.sixMode, metaBeforeStart.cursebladePlayed);
+  const runSixMode = metaBeforeStart.sixMode && metaBeforeStart.sixModeUnlocked;
+  const events = host.start(seed, selectedAscension, character, runSimpleWords, simpleWordsSecret, story, bonusGold, runSixMode, metaBeforeStart.cursebladePlayed);
   music.beginRun();
   recordStart();
   if (bonusGold > 0) notify(`Head start: +${bonusGold} gold.`, 'good');
@@ -1831,6 +1841,12 @@ function resumeRun(): void {
   const resumeNotes = host.current?.resumeNotes ?? [];
   if (host.current) delete host.current.resumeNotes;
   const resumedView = host.view();
+  if (
+    host.current?.curses.some((curse) => curse.id === 'hexile')
+    || resumedView?.curses.some((curse) => curse.id === 'hexile')
+  ) {
+    unlockSixMode();
+  }
   if (resumedView && readMeta().characters.includes(resumedView.character)) {
     selectedCharacter = resumedView.character;
   }
@@ -2094,6 +2110,7 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'six-mode':
+      if (!readMeta().sixModeUnlocked) break;
       setSixMode(target.dataset.value === 'on');
       render();
       break;
@@ -3703,31 +3720,45 @@ function renderTitle(): string {
         </div>
       </div>`
     : '';
-  const modePicker = `
-    <div class="mode-picker ${simpleWords || meta.sixMode ? 'active' : ''}">
+  const sixModeAvailable = meta.sixModeUnlocked;
+  const sixModeOn = sixModeAvailable && meta.sixMode;
+  const sixModeRow = sixModeAvailable
+    ? `<div class="mode-row" data-mode="six-mode">
+        <div class="mode-copy">
+          <span class="mode-name">6-MODE</span>
+          <span class="mode-state">${sixModeOn ? 'ON' : 'OFF'}</span>
+        </div>
+        <div class="ascension-levels mode-levels">
+          <button class="ascension-btn ${sixModeOn ? 'active' : ''}" data-action="six-mode" data-value="on">ON</button>
+          <button class="ascension-btn ${sixModeOn ? '' : 'active'}" data-action="six-mode" data-value="off">OFF</button>
+        </div>
+      </div>`
+    : '';
+  const modeNote = simpleWordsAvailable && sixModeAvailable
+    ? `Simple Words skips ${simpleWords ? '627' : '600+'} rare, irregular and loanword answers. 6-MODE makes every new run use six-letter puzzles.`
+    : simpleWordsAvailable
+      ? `Simple Words skips ${simpleWords ? '627' : '600+'} rare, irregular and loanword answers.`
+      : sixModeAvailable
+        ? 'Every new run uses six-letter puzzles. Hexile also adds 50% six-letter puzzles during normal runs.'
+        : '';
+  const hasModeOptions = Boolean(simpleWordsRow || sixModeRow);
+  const modePicker = hasModeOptions
+    ? `<div class="mode-picker ${(simpleWordsAvailable && simpleWords) || sixModeOn ? 'active' : ''}">
       <div class="ascension-head">
         <span class="panel-kicker">RUN OPTIONS</span>
       </div>
       ${simpleWordsRow}
-      <div class="mode-row" data-mode="six-mode">
-        <div class="mode-copy">
-          <span class="mode-name">6-MODE</span>
-          <span class="mode-state">${meta.sixMode ? 'ON' : 'OFF'}</span>
-        </div>
-        <div class="ascension-levels mode-levels">
-          <button class="ascension-btn ${meta.sixMode ? 'active' : ''}" data-action="six-mode" data-value="on">ON</button>
-          <button class="ascension-btn ${meta.sixMode ? '' : 'active'}" data-action="six-mode" data-value="off">OFF</button>
-        </div>
-      </div>
-      <p class="ascension-note">${simpleWordsAvailable
-        ? `Simple Words skips ${simpleWords ? '627' : '600+'} rare, irregular and loanword answers. 6-MODE makes every new run use six-letter puzzles.`
-        : 'Every new run uses six-letter puzzles. Hexile also adds 50% six-letter puzzles during normal runs.'}</p>
-    </div>`;
-  const optionCount = 1 + (ascensionPicker ? 1 : 0);
-  const titleOptions = `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
+      ${sixModeRow}
+      ${modeNote ? `<p class="ascension-note">${modeNote}</p>` : ''}
+    </div>`
+    : '';
+  const optionCount = (ascensionPicker ? 1 : 0) + (modePicker ? 1 : 0);
+  const titleOptions = optionCount > 0
+    ? `<div class="title-options ${optionCount === 1 ? 'single' : ''}">
     ${ascensionPicker}
     ${modePicker}
-  </div>`;
+  </div>`
+    : '';
   const simpleWordsBlocked = meta.language === 'en'
     && simpleWords
     && SIMPLE_WORDS_BLOCKED_CHARACTERS.has(selectedCharacter)

@@ -11,6 +11,7 @@ describe('title option row', () => {
       ascension: 1,
       selectedAscension: 0,
       simpleWordsUnlocked: true,
+      sixModeUnlocked: true,
       characters: ['runner'],
     }));
     document.body.innerHTML = '<div id="app"></div>';
