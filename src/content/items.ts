@@ -158,10 +158,10 @@ const FOOD_BITS = new Map(FOODS.map((food, index) => [food.id, index]));
 /** Things the parrot says instead of giving a clue. */
 export const PARROT_REFUSALS = [
   'Squawk! Another cracker!',
-  'buy me another cracker, then maybe I\'ll tell you',
-  'Cracker first. Words later.',
-  'Squawk! No cracker, no clue.',
-  'Another cracker, or the word stays mine.',
+  'Cracker, then maybe I\'ll talk.',
+  'Cracker for words.',
+  'No cracker, no clue.',
+  'Cracker, or I keep it.',
 ] as const;
 
 /** Evil Parrot: schedule the next suggestion 30–60 seconds out, plus 1s per past suggestion. */
