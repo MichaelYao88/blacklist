@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const outDir = path.join(root, 'src/data/pt');
@@ -60,9 +61,9 @@ function isFive(word) {
 }
 
 // Proper nouns, demonyms, calendar words, foreign/loan words and profanity
-// that survive the lexicon and negativas lists. Only five-letter folded forms
+// that survive the lexicon and negativas lists. Only folded five- and six-letter forms
 // matter, but the list stays readable as plain words. Review additions here.
-const extraBlocked = `
+export const extraBlocked = `
   aaron abada abade abreu adail adamo adobe adolf aedes afegan aires alana
   alberto aleman alema alemao alexandre alfred alice alicia almeida alonso
   alpes alvaro amapa amelia amster andes andre angela angola angra anita
@@ -263,4 +264,6 @@ async function main() {
   console.log(`sample: ${answers.slice(0, 30).join(', ')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

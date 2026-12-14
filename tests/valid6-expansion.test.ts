@@ -3,7 +3,7 @@ import { CONTENT } from '../src/content';
 import { game } from '../src/game';
 
 const ADDED_INFLECTIONS = [
-  'parsed', 'parses', 'parser',
+  'parsed', 'tinier', 'parses', 'parser',
   'boomed', 'braked', 'bulged', 'evened', 'heaved', 'limped',
   'nudged', 'nudges', 'petted', 'pities', 'railed', 'ramped',
   'reused', 'rioted', 'sobbed', 'soured', 'sulked', 'surged',

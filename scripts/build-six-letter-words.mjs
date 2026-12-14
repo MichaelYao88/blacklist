@@ -29,6 +29,7 @@ import {
   normalize,
   readEnable,
 } from './lib/six-letter-screening.mjs';
+import { expandLocaleValid } from './lib/six-letter-locales.mjs';
 
 const root = process.cwd();
 const cacheRoot = path.join(root, '.cache');
@@ -270,6 +271,13 @@ async function main() {
       const expansion = expandEnglishValid(valid, enableText);
       valid = expansion.words;
       console.log(`en: valid6 +${expansion.added} ENABLE words (${expansion.screened} screened)`);
+    } else {
+      const expansion = await expandLocaleValid(language, valid);
+      valid = expansion.words;
+      console.log(
+        `${language}: valid6 +${expansion.added.length} dictionary words `
+        + `(${expansion.screened.length} screened)`,
+      );
     }
     const answers = [];
     for (const [word] of ranked) {

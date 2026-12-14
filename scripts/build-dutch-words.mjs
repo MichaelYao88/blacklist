@@ -18,6 +18,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const outDir = path.join(root, 'src/data/nl');
@@ -80,8 +81,8 @@ async function getText(name, source, frequency = false) {
 
 // Profanity, names, places, brands, calendar words and poor loanwords that
 // survive the approved OpenTaal lists. Review additions here as playtesting
-// turns up more. Only five-letter folded forms matter.
-const hardBlocked = `
+// turns up more. Only folded five- and six-letter forms matter.
+export const hardBlocked = `
   aaron adams adolf adore alice alien allah amigo amstel andes anita anouk
   apolo apollo arabe argus ariel aruba asten atena augusta austen austin
   ayaan babel baker barca barts bende bingo bitch blank bodys bolly bongo
@@ -132,7 +133,7 @@ const hardBlocked = `
   tetten tieten tyfus verkracht wijf
 `.trim().split(/\s+/);
 
-const softBlocked = `
+export const softBlocked = `
   // Calendar words and English/loan/brand words that are poor Dutch answers.
   // These stay valid guesses but are never chosen as answers.
   april kerst maart pasen
@@ -157,7 +158,7 @@ const softBlocked = `
 // Common Dutch words that also appear as capitalised names, places, brands or
 // loanwords in the blocklists above. These should stay valid and be eligible
 // as answers; the game is a Dutch word game first.
-const allowCommon = `
+export const allowCommon = `
   blank bende bingo brand brits cobra coupe deens duits films frans
   griek ierse jager joods karma klein koers lager later maart madam mamma
   model polen prins radio schot teams video vogel wapen wilde witte zwart
@@ -296,4 +297,6 @@ async function main() {
   console.log(`sample: ${answers.slice(0, 30).join(', ')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

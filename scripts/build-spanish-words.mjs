@@ -12,6 +12,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = process.cwd();
 const outDir = path.join(root, 'src/data/es');
@@ -42,7 +43,7 @@ function isFive(word) {
   return /^[a-z]{5}$/.test(word);
 }
 
-const extraNames = `
+export const extraNames = `
   adrian alberto alejandro alicia alvaro ana andres angel anton antonio
   beatriz berta bruno carla carlos carmen celia cesar clara cristina daniel
   david diana diego dolores eduardo elena eva felipe fernando francisco fraga
@@ -56,7 +57,7 @@ const extraNames = `
 
 // Proper nouns, demonyms, calendar/foreign words and profanity that still
 // survive the name lists. Answers should be plain, broadly useful Spanish.
-const extraBlocked = `
+export const extraBlocked = `
   abril agosto alemania andes apolo arabe argel aruba astur belga biblia
   bruce cabron celta checa chile china chino congo corea cristo cuzco
   diciembre enero espanol febrero filipinas films francia gales granada grand
@@ -172,4 +173,6 @@ async function main() {
   console.log(`sample: ${answers.slice(0, 30).join(', ')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

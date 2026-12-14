@@ -28,6 +28,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 
@@ -42,8 +43,8 @@ const ANSWER_TARGET = 1600;
 const ANSWER_FALLBACK = 1200;
 const VALID_MIN = 5500;
 const VALID_MAX = 7200;
-const ALLOWED_SUBDICTIONARIES = new Set(['*', 'M', 'R']);
-const PROPER_TAGS = new Set(['npr', 'prn', 'patr']);
+export const ALLOWED_SUBDICTIONARIES = new Set(['*', 'M', 'R']);
+export const PROPER_TAGS = new Set(['npr', 'prn', 'patr']);
 
 function normalize(word) {
   return word
@@ -81,8 +82,8 @@ async function readLexique() {
 }
 
 // Strong profanity and slurs. These are removed from both valid guesses and
-// answers. Only folded five-letter forms matter.
-const hardBlocked = `
+// answers. Only folded five- and six-letter forms matter.
+export const hardBlocked = `
   bite bites burne chatte connar connes connard couill couille culer encui
   encul encula foutr foutre homicide merde merdes negre negro pedes pede petass
   pute putes putain salop salope salopes sodom sucer suceur tarlou tapet
@@ -91,7 +92,7 @@ const hardBlocked = `
 
 // English loanwords, weak crossword filler, and offensive or name-like forms
 // that should stay guessable but are poor daily answers.
-const softBlocked = `
+export const softBlocked = `
   about after album alpha atlas black clubs codes email facto films forum
   gallo house https items label laser light locus lords macro match media
   metro miles mixte modus multi music nazie nazis negro opera penis photo
@@ -241,4 +242,6 @@ async function main() {
   console.log(`ligatures: coeur=${valid.has('coeur')} oeufs=${valid.has('oeufs')} oeuvre=${valid.has('oeuvre')}`);
 }
 
-await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}
