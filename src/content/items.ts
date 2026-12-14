@@ -1,6 +1,6 @@
 import { defineItem as defineItemBase, type Effect, type ItemCtx, type ItemDef, type ItemTag } from '../core/types';
 import { rngInt, rngPick } from '../core/rng';
-import { isAllAbsent, sharedLetters, truthCounts } from '../core/score';
+import { isAllAbsent, placedLetters, sharedLetters, truthCounts } from '../core/score';
 import { FOODS } from './foods';
 import { SPELLS } from './spells';
 
@@ -128,7 +128,7 @@ function wordCharm(id: string, name: string, word: string): ItemDef {
   return defineItem({
     id,
     name,
-    description: `Guesses ${word.toUpperCase()} at round start. Starts at 3g sell value; +1g per shop visit.`,
+    description: `Guesses ${word.toUpperCase()} at round start (fits the row: short pads, long cuts). Starts at 3g sell value; +1g per shop visit.`,
     price: 0,
     kind: 'gear',
     unique: true,
@@ -136,7 +136,7 @@ function wordCharm(id: string, name: string, word: string): ItemDef {
     initial: { shops: 0 },
     sellValue: (ctx) => 3 + (ctx.self.data.shops ?? 0),
     dynamicDescription: (data) =>
-      `Guesses ${word.toUpperCase()} at round start. Sells for ${3 + (data.shops ?? 0)}g.`,
+      `Guesses ${word.toUpperCase()} at round start (fits the row: short pads, long cuts). Sells for ${3 + (data.shops ?? 0)}g.`,
     on: {
       onShopOpen: () => [{ type: 'grow', stat: 'shops', by: 1 }],
       onRoundStart: () => [{ type: 'autoGuess', word }],
@@ -223,7 +223,7 @@ export function necronomiconPool(tier: number): Effect[][] {
   const armor = 1 + Math.floor(tier / 2);
   const ruleOut = 3 + tier;
   const whisperChoices: Effect[][] = MYTHOS_WORDS.map((word) => [
-    necroProc(`Whisper — autoguess ${word.toUpperCase()}.`),
+    necroProc(`Whisper — autoguess ${word.toUpperCase()} (fits the row: short pads, long cuts).`),
     { type: 'autoGuess', word },
   ]);
   const twinChoices: Effect[][] = [];
@@ -232,7 +232,7 @@ export function necronomiconPool(tier: number): Effect[][] {
       const a = MYTHOS_WORDS[first];
       const b = MYTHOS_WORDS[second];
       twinChoices.push([
-        necroProc(`Twin Whispers — autoguess ${a.toUpperCase()} and ${b.toUpperCase()}.`),
+        necroProc(`Twin Whispers — autoguess ${a.toUpperCase()} and ${b.toUpperCase()} (fit the row: short pads, long cuts).`),
         { type: 'autoGuess', word: a },
         { type: 'autoGuess', word: b },
       ]);
@@ -465,7 +465,7 @@ export const ITEMS: ItemDef[] = [
   defineItem({
     id: 'encore',
     name: 'Encore',
-    description: 'Round start: autoguess the last solved answer.',
+    description: 'Round start: autoguess the last solved answer (fits the row: short pads, long cuts).',
     price: 7,
     kind: 'gear',
     appearanceWeight: 3,
@@ -781,7 +781,7 @@ export const ITEMS: ItemDef[] = [
     rarity: 'uncommon',
     on: {
       onGuessScored: (_ctx, p) => {
-        const word = p.guess.word;
+        const word = placedLetters(p.guess.word);
         if (!word.includes('h') && !word.includes('p')) return [];
         return [
           { type: 'maxHp', delta: 1 },
@@ -799,7 +799,7 @@ export const ITEMS: ItemDef[] = [
     rarity: 'uncommon',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.by === 'player' && p.guess.word.includes('z')
+        p.guess.by === 'player' && placedLetters(p.guess.word).includes('z')
           ? [{ type: 'maxArmor', delta: 1 }]
           : [],
     },
@@ -813,7 +813,7 @@ export const ITEMS: ItemDef[] = [
     rarity: 'uncommon',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.by === 'player' && p.guess.word.includes('g')
+        p.guess.by === 'player' && placedLetters(p.guess.word).includes('g')
           ? [{ type: 'gold', amount: 1 }]
           : [],
     },
@@ -827,7 +827,7 @@ export const ITEMS: ItemDef[] = [
     rarity: 'rare',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.by === 'player' && p.guess.word.includes('x')
+        p.guess.by === 'player' && placedLetters(p.guess.word).includes('x')
           ? [
             { type: 'gold', amount: 1 },
             { type: 'maxArmor', delta: 1 },
@@ -1106,7 +1106,7 @@ export const ITEMS: ItemDef[] = [
     kind: 'gear',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.word.startsWith('pen')
+        placedLetters(p.guess.word).startsWith('pen')
           ? [{
               type: 'randomChoice',
               options: [
@@ -1501,8 +1501,12 @@ export const ITEMS: ItemDef[] = [
     price: 7,
     kind: 'gear',
     on: {
-      onGuessScored: (_ctx, p) =>
-        p.guess.word[0] === p.guess.word[4] ? [{ type: 'gold', amount: 2 }] : [],
+      onGuessScored: (_ctx, p) => {
+        const letters = placedLetters(p.guess.word);
+        return letters.length > 0 && letters[0] === letters[letters.length - 1]
+          ? [{ type: 'gold', amount: 2 }]
+          : [];
+      },
     },
   }),
   defineItem({
@@ -1629,7 +1633,7 @@ export const ITEMS: ItemDef[] = [
         if (ctx.self.data.used || p.guess.by !== 'player') return [];
         if (p.guess.word === ctx.state.round?.answer) return [];
         return [
-          { type: 'randomGuesses', count: 1, excludeLetters: p.guess.word },
+          { type: 'randomGuesses', count: 1, excludeLetters: placedLetters(p.guess.word) },
           { type: 'setItemData', stat: 'used', value: 1 },
         ];
       },
@@ -1666,7 +1670,8 @@ export const ITEMS: ItemDef[] = [
       onRoundStart: () => [{ type: 'setItemData', stat: 'used', value: 0 }],
       onGuessScored: (ctx, p) => {
         if (ctx.self.data.used || p.guess.by !== 'player') return [];
-        if (p.guess.word[0] !== p.guess.word[4]) return [];
+        const letters = placedLetters(p.guess.word);
+        if (letters.length === 0 || letters[0] !== letters[letters.length - 1]) return [];
         return [
           { type: 'randomGuesses', count: 1 },
           { type: 'setItemData', stat: 'used', value: 1 },
@@ -1682,7 +1687,7 @@ export const ITEMS: ItemDef[] = [
     kind: 'gear',
     on: {
       onGuessScored: (_ctx, p) =>
-        p.guess.by === 'player' && p.guess.word.endsWith('is')
+        p.guess.by === 'player' && placedLetters(p.guess.word).endsWith('is')
           ? [{ type: 'randomGuesses', count: 1 }]
           : [],
     },

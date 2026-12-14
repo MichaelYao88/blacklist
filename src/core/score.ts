@@ -42,15 +42,23 @@ export function isAllAbsent(truth: readonly TileTruth[]): boolean {
   return truth.every((t) => t === 'absent');
 }
 
+export function placedLetters(word: string): string {
+  return word.replace(/\s+/g, '');
+}
+
 export function sharedLetters(a: string, b: string): number {
-  const set = new Set(a.split(''));
+  const set = new Set(placedLetters(a).split(''));
   let count = 0;
-  for (const ch of new Set(b.split(''))) {
+  for (const ch of new Set(placedLetters(b).split(''))) {
     if (set.has(ch)) count++;
   }
   return count;
 }
 
 export function presentTruth(guess: ScoredGuess): PresentedGuess {
-  return { word: guess.word, tiles: guess.truth.slice() as TileShown[] };
+  const tiles = guess.truth.slice() as TileShown[];
+  for (let index = 0; index < tiles.length; index++) {
+    if (guess.word[index] === ' ' || guess.blanks?.includes(index)) tiles[index] = 'blank';
+  }
+  return { word: guess.word, tiles };
 }

@@ -146,7 +146,7 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'kase',
     name: 'Double Dip',
-    description: '+1 max armor. Next round: autoguess the last solved answer. No slot.',
+    description: '+1 max armor. Next round: autoguess the last solved answer (fits the row: short pads, long cuts). No slot.',
     price: 6,
     unique: true,
     effects: [
@@ -194,7 +194,7 @@ export const FOODS: FoodDef[] = [
   defineFood({
     id: 'old-mcdonald',
     name: "Old McDonald's",
-    description: 'Next round: autoguess EIEIO. No slot.',
+    description: 'Next round: autoguess EIEIO (fits the row: short pads, long cuts). No slot.',
     price: 4,
     unique: true,
     effects: [{ type: 'queueNextRoundWord', word: 'eieio' }],

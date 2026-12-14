@@ -49,7 +49,7 @@ export function possibleWords(
 
     clue.tiles.forEach((tile, index) => {
       const letter = clue.word[index];
-      if (!letter) return;
+      if (!letter || letter === ' ' || tile === 'blank') return;
       if (tile === 'correct') {
         fixed[index] = letter;
         green.set(letter, (green.get(letter) ?? 0) + 1);

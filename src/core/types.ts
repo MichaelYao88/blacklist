@@ -42,7 +42,7 @@ export function asLanguageCode(value: unknown, fallback: LanguageCode = 'en'): L
 export const MAX_SPELLS = 6;
 
 export type TileTruth = 'correct' | 'present' | 'absent';
-export type TileShown = TileTruth | 'hit' | 'hidden';
+export type TileShown = TileTruth | 'hit' | 'hidden' | 'blank';
 
 /** One page of the Tracer's journal: a previous runner's guess and its colors. */
 export interface JournalRow {
@@ -161,6 +161,10 @@ export interface SpellInstance {
 
 export interface ScoredGuess {
   word: string;
+  /** Original normalized word before fitting a different puzzle length. */
+  sourceWord?: string;
+  /** Indices of blank cells in the aligned row. */
+  blanks?: number[];
   truth: TileTruth[];
   index: number;
   free: boolean;

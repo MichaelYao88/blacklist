@@ -32,6 +32,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - The Toll is only offered through level 24; The Tax and The Chained are only offered through level 20, and The Tax is also excluded from the final boss drafts
 - Base encounter damage is **3 + 1.3 per curse stack, rounded down**, plus **+1 for every 60 gold spent this run**; **starting curses count as normal curse stacks, then subtract 1 per starting stack on the same layer, before multipliers**, while Heavy Hand multiplies the base by **1.5 per stack**. After the fifth guess in each puzzle, each later wrong guess increases the damage multiplier (**×2, ×3, ×4...**), counting autoguesses; the warning appears as soon as the safe guess limit is reached, and the multiplier resets on Second Wind and each boss puzzle. Every paid wrong guess adds **+1 per occupied item slot above 5**
 - A round is solved automatically on its **20th guess**, including autoguesses; the 20th guess cannot deal damage
+- Autoguesses fit the row: a short word leaves a blank cell at the front, a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing
 - The first/second/third/fourth/fifth position curses hide their tile **50% of the time**. Letter-blind curses (**Take the L**, **A-Aron**, **TS Curse**, **IP Theft**, **Hard R**, **Without the D**, **E Curse**) hide each matching tile **80% of the time**
 - **Silver tiles** mean the letter is in the word, but they do not confirm whether it belongs in that position
 - The blacklist is disabled and hidden until **The List** curse is taken; The List is a single curse, never stacks, and arrives stocked with the first guess from every earlier round
@@ -84,7 +85,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Last Cast** only reacts to spells you cast manually; autocast spells never trigger it
 - **Genie Summon** is an 8g uncommon item: after 3 total guesses each round, autocast a free random spell
 - **Combustion Engine** is a 10g rare item with a 3x appearance weight: after you autocast a spell, it has a 25% chance to autocast a free random spell. It does not retrigger itself, and autocast chains cap at 10 spells per step
-- **Encore** now costs 7g
+- **Encore** now costs 7g and fits its autoguess to the row
 - **Panacea Pouch** (formerly Spellhoarder) is a 9g item: every 3rd spell cast casts Heal
 - **Omen** ignores letters whose only revealing tile was hidden by a position curse, so it can still find them
 - **Heal** raises max HP by 1, then heals half of the new max HP
@@ -104,7 +105,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Immunity** blocks the next hurting guess and any guess for 4 seconds after it
 - **Mending Plate** is a rare item: +1 max armor per 8 HP healed
 - **Heartstone** is a 15g rare item: autocast a free Heal at the start of every round
-- **Necronomicon** is a rare item: use it during a fight for a free random gift, once per round. It grows stronger whenever you lose max HP from any effect: fed thresholds unlock at 0, 13, 39, 79, 129, 189 and 259 max HP lost. Whisper and Twin Whispers autoguess Mythos words such as RYLEH, CTHUL and DAGON. If you stay silent for 66 seconds in a fight, the book sometimes whispers a clue and takes 13% of your max HP.
+- **Necronomicon** is a rare item: use it during a fight for a free random gift, once per round. It grows stronger whenever you lose max HP from any effect: fed thresholds unlock at 0, 13, 39, 79, 129, 189 and 259 max HP lost. Whisper and Twin Whispers autoguess Mythos words such as RYLEH, CTHUL and DAGON; the autoguesses fit the row (short pads, long cuts). If you stay silent for 66 seconds in a fight, the book sometimes whispers a clue and takes 13% of your max HP.
 - **Growth Spurt** gives +3 max HP when you solve in 4 player guesses or fewer
 - **Growth Chart** is an 8g item: every 3 max HP gained grants +1 Time Freeze, at most once per max HP gain
 - **Midas Touch** has a 30% chance to double every gold gain
@@ -112,7 +113,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Loyalty Card** is a 12g uncommon item: +1 item slot after every 10 shop purchases
 - **Placebo** is a 4g item that heals exactly 1 HP on each player guess
 - **Pen Club** pays a random 1-5 gold for guesses starting with PEN; **Gourmand** gains +1 max HP on eat or spell cast; **Understudy** is a 7g item that grants 1 Restore on your first autoguess each round
-- **Old McDonald's** is a 4g unique food: EIEIO is guessed for free once, at the start of the next round
+- **Old McDonald's** is a 4g unique food: EIEIO is guessed for free once, at the start of the next round (short words pad, long words cut)
 - **Big Eggplant** is a 4g uncommon food that trades 3 max armor for an item slot; **Jumbo Hot Dog** is a 6g uncommon food that trades 10 max HP for an item slot
 - **Shop Upgrade** is a 14g rare unique food: future shops gain two wildcard offers, one item/food/spell and one item/food
 - Shops can show up to 2 copies of the same entry; every loadout item has its own sell button
@@ -155,7 +156,7 @@ A 24-floor curse run. The blacklist and the clock start disabled. Floors cycle f
 - **Gravy** is a 5g food: learns whether G, R, A, V and Y are in the word for the next two rounds, with a 5% chance to remove a random curse
 - **Golden Carrot** is a 14g rare food: vision curse trigger chances drop from 50% to 30% and from 80% to 60%. No slot
 - **Clean Slate** gives +1 max HP or +1 max armor when its condition triggers, once per round
-- **Double Dip** is Kase's new name; it keeps the +1 max armor and queued-answer effect
+- **Double Dip** is Kase's new name; it keeps the +1 max armor and queued-answer autoguess (fitted to the row)
 - **The Naked Curse** is a level-20+ curse that removes all max armor; curse drafts offer two choices
 - Blacklisted words are never chosen as round targets; if a late run runs out of legal targets, the List releases one
 - The run-over screen and run history record the items you had equipped, and the stats page shows them per run
@@ -241,7 +242,7 @@ Music defaults to **Dark Synthwave**. Click the **MUSIC** control on the title s
 - **The Gourmand** unlocks after eating 3 **Double Cheeseburgers** across any runs. They start with **Potluck**, the **Evil Parrot**, **Porcupine's Dilemma** curse, **Shop Upgrade** already eaten, 25 HP, 2 armor and 6 gold.
 - **Evil Parrot** is a 16g item that cannot be bought and sells for 8. It gives continuous hints during a fight; the first hint each round is free, then it steals 1g, 2g, 3g... The suggestion will not be the answer word unless it is the only one left. Bribe it for an immediate hint with a cracker costing 🪙.
 - **Purgamanual** is a free one-slot glossary tool carried by The Purgamist. While equipped, open it any time to count how many answers avoid a set of ruled-out letters and see two sample words.
-- **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Clumsy** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start, starts at 3g sell value, and gains 1g per shop visit.
+- **The Farmer** unlocks after winning any run. They start with the **Onion**, **Beets** and **Chard** charms, **Early Bird**, the **Clumsy** curse, 17 HP, 3 armor and 2 gold. Each charm autoguesses its word at round start (short pads, long cuts), starts at 3g sell value, and gains 1g per shop visit.
 - **The Empty Armor** unlocks after winning a run on **Ascension 1**. It starts with **Bulwark**, the **Slow Mending** curse, 1 HP, 13 armor, one extra item slot and 6 gold.
 - **The Werewolf** unlocks after winning runs with **2 different characters**. It starts with **Dark Echo**, **Doggy Bag**, the **Weak Plate** and **Tight Slots** curses, 69 HP, no armor and 6 gold.
 - **The Phoenix** unlocks after dying on the final floor. They start with **Firebreak**, **Phoenix Ashes**, the **Heavy Hand** curse, 12 HP, no armor and 10 gold.
