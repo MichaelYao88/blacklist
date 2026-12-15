@@ -207,7 +207,7 @@ describe('cursed run setup', () => {
     expect(farmer.items.some((item) => item.id === 'onion' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'beets' && item.equipped)).toBe(true);
     expect(farmer.items.some((item) => item.id === 'chard' && item.equipped)).toBe(true);
-    expect(farmer.items.some((item) => item.id === 'early-bird' && item.equipped)).toBe(true);
+    expect(farmer.items.some((item) => item.id === 'early-bird')).toBe(false);
     expect(farmer.curses).toEqual([{ id: 'clumsy', stacks: 1, startingStacks: 1 }]);
 
     const emptyArmor = game.newRun({ seed: 'preset-empty-armor', character: 'empty-armor' }).state;
