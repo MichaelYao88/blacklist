@@ -35,10 +35,10 @@ describe('character select', () => {
   });
 
   it('renders the portrait picker and centers the selected character on first render', () => {
-    expect(cards()).toHaveLength(12);
+    expect(cards()).toHaveLength(10);
     expect(action('character-prev').getAttribute('aria-label')).toBe('Previous character');
     expect(action('character-next').getAttribute('aria-label')).toBe('Next character');
-    expect(stripThumbs()).toHaveLength(12);
+    expect(stripThumbs()).toHaveLength(10);
     expect(stripThumbs()[0].classList.contains('active')).toBe(true);
     expect(stripThumbs()[0].classList.contains('is-centered')).toBe(true);
     expect(stripThumbs()[0].getAttribute('aria-label')).toBe('Show The Soldier');
@@ -49,7 +49,7 @@ describe('character select', () => {
     expect(hero()?.dataset.id).toBe('runner');
   });
 
-  it('shows all twelve selectable cards with starter unlocks and locked hints', () => {
+  it('shows the ten visible selectable cards with starter unlocks and locked hints', () => {
     const cards = [...root.querySelectorAll<HTMLElement>('.character-card')];
     expect(cards.map((card) => card.querySelector('.character-name')?.textContent))
       .toEqual([
@@ -58,28 +58,29 @@ describe('character select', () => {
         'The Purgamist',
         'The Pathfinder',
         'The Tracer',
-        'The Gourmand',
         'The Farmer',
         'The Empty Armor',
         'The Werewolf',
         'The Acolyte',
         'The Bilinguist',
-        'The Phoenix',
       ]);
     expect(cards[0].classList.contains('active')).toBe(true);
-    expect(cards.filter((card) => card.classList.contains('locked'))).toHaveLength(8);
+    expect(cards.filter((card) => card.classList.contains('locked'))).toHaveLength(6);
     expect(cards[1].classList.contains('locked')).toBe(false);
     expect(cards[2].textContent).toContain('Purge the vowels!');
     expect(cards[2].textContent).toContain('Purge 6 letters');
     expect(cards[4].textContent).toContain('Someone else already tried.');
     expect(cards[4].textContent).toContain('Finish a run, win or lose.');
-    expect(cards[6].classList.contains('locked')).toBe(false);
-    expect(cards[7].textContent).toContain('Ascension 1');
-    expect(cards[8].textContent).toContain('Beat the game with 2 different characters');
-    expect(cards[9].textContent).toContain('Buy the Necronomicon');
-    expect(cards[10].textContent).toContain('Take the Bilingualism curse.');
-    expect(cards[11].textContent).toContain('Die on the final floor');
+    expect(cards[5].classList.contains('locked')).toBe(false);
+    expect(cards[6].textContent).toContain('Ascension 1');
+    expect(cards[7].textContent).toContain('Beat the game with 2 different characters');
+    expect(cards[8].textContent).toContain('Buy the Necronomicon');
+    expect(cards[9].textContent).toContain('Take the Bilingualism curse.');
     expect((cards[2] as HTMLButtonElement).disabled).toBe(true);
+    expect(root.querySelector('.character-card[data-id="gourmand"]')).toBeNull();
+    expect(root.querySelector('.character-card[data-id="phoenix"]')).toBeNull();
+    expect(root.querySelector('.character-strip-thumb[data-id="gourmand"]')).toBeNull();
+    expect(root.querySelector('.character-strip-thumb[data-id="phoenix"]')).toBeNull();
 
     cards[3].click();
     const updated = [...root.querySelectorAll<HTMLElement>('.character-card')];
@@ -127,9 +128,7 @@ describe('character select', () => {
       purgamist: 'determined',
       tracer: 'determined',
       pathfinder: 'determined',
-      gourmand: 'smug',
       werewolf: 'angry',
-      phoenix: 'angry',
       'empty-armor': 'determined',
     };
 
@@ -167,7 +166,7 @@ describe('character select', () => {
     expect(activeId()).toBe('runner');
 
     action('character-prev').click();
-    expect(centeredId()).toBe('phoenix');
+    expect(centeredId()).toBe('bilinguist');
     expect(activeId()).toBe('runner');
 
     action('character-next').click();

@@ -19,6 +19,7 @@ import type {
 import {
   BOSS_BY_ID,
   CHARACTER_BY_ID,
+  CHARACTERS,
   CURSE_BY_ID,
   FOOD_BY_ID,
   HAPPENING_BY_ID,
@@ -207,6 +208,10 @@ const CHARACTER_PICKER_ORDER = [
   'bilinguist',
   'phoenix',
 ] as const;
+
+// These characters stay off the character select screen until every other
+// character in the roster has been unlocked.
+const HIDE_UNTIL_ROSTER_COMPLETE = new Set<string>(['gourmand', 'phoenix']);
 
 function characterSprite(characterId: string | undefined): CharacterSprite {
   const def = characterId ? CHARACTER_BY_ID.get(characterId) : undefined;
@@ -1745,7 +1750,9 @@ function startNewRun(preferredCharacter?: string, replaceConfirmed = false): voi
   const firstRun = metaBeforeStart.runs === 0;
   const unlocked = readMeta().characters;
   const chosen = preferredCharacter ?? selectedCharacter;
-  const character = unlocked.includes(chosen) && !CHARACTER_BY_ID.get(chosen)?.retired
+  const character = unlocked.includes(chosen)
+    && !CHARACTER_BY_ID.get(chosen)?.retired
+    && !characterHiddenFromSelect(chosen, unlocked)
     ? chosen
     : 'runner';
   selectedCharacter = character;
@@ -3228,11 +3235,25 @@ function characterPortraitClass(characterId: string): string {
   return CHARACTER_BY_ID.get(characterId)?.sprite ?? 'runner';
 }
 
-function characterCarouselRoster(): CharacterDef[] {
+function allOtherCharactersUnlocked(unlocked: readonly string[]): boolean {
+  return CHARACTERS.every((character) => (
+    character.retired
+    || HIDE_UNTIL_ROSTER_COMPLETE.has(character.id)
+    || unlocked.includes(character.id)
+  ));
+}
+
+function characterHiddenFromSelect(id: string, unlocked: readonly string[]): boolean {
+  return HIDE_UNTIL_ROSTER_COMPLETE.has(id) && !allOtherCharactersUnlocked(unlocked);
+}
+
+function characterCarouselRoster(unlocked: readonly string[] = readMeta().characters): CharacterDef[] {
   return CHARACTER_PICKER_ORDER
     .map((id) => CHARACTER_BY_ID.get(id))
     .filter((character): character is CharacterDef => (
-      character !== undefined && !character.retired
+      character !== undefined
+      && !character.retired
+      && !characterHiddenFromSelect(character.id, unlocked)
     ));
 }
 
@@ -3408,14 +3429,17 @@ function renderPortraitPicker(roster: CharacterDef[], meta: ReturnType<typeof re
 
 function renderCharacterPicker(meta: ReturnType<typeof readMeta>): string {
   if (meta.characters.length <= 1) return '';
+  let resetSelection = false;
   if (
     !meta.characters.includes(selectedCharacter)
     || CHARACTER_BY_ID.get(selectedCharacter)?.retired
+    || characterHiddenFromSelect(selectedCharacter, meta.characters)
   ) {
     selectedCharacter = 'runner';
+    resetSelection = true;
   }
-  const roster = characterCarouselRoster();
-  if (!characterCarouselActive) {
+  const roster = characterCarouselRoster(meta.characters);
+  if (!characterCarouselActive || resetSelection) {
     characterCarouselActive = true;
     characterCarouselIndex = characterCarouselIndexOf(selectedCharacter);
   }

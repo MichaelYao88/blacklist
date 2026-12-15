@@ -106,21 +106,29 @@ describe('fresh character roster', () => {
     expect(new Set(meta.characters)).toEqual(new Set(STARTERS));
   });
 
-  it('shows the other nine characters locked with short hints on a fresh title screen', async () => {
+  it('shows the other seven regular characters locked with short hints on a fresh title screen', async () => {
     const root = await boot(null);
     expect(root.querySelector('.character-picker')).not.toBeNull();
     const cards = [...root.querySelectorAll<HTMLElement>('.character-card')];
-    expect(cards).toHaveLength(12);
+    expect(cards).toHaveLength(10);
 
+    const hidden = ['gourmand', 'phoenix'];
+    const visibleHints = Object.fromEntries(
+      Object.entries(HINTS).filter(([id]) => !hidden.includes(id)),
+    );
     const locked = cards.filter((card) => card.classList.contains('locked'));
-    expect(new Set(locked.map((card) => card.dataset.id))).toEqual(new Set(Object.keys(HINTS)));
-    expect(locked).toHaveLength(9);
+    expect(new Set(locked.map((card) => card.dataset.id))).toEqual(new Set(Object.keys(visibleHints)));
+    expect(locked).toHaveLength(7);
 
     for (const card of locked) {
       const id = card.dataset.id!;
       expect((card as HTMLButtonElement).disabled).toBe(true);
-      expect(card.querySelector('.character-lock')?.textContent).toBe(HINTS[id]);
-      expect(card.textContent).toContain(HINTS[id]);
+      expect(card.querySelector('.character-lock')?.textContent).toBe(visibleHints[id]);
+      expect(card.textContent).toContain(visibleHints[id]);
+    }
+    for (const id of hidden) {
+      expect(root.querySelector(`.character-card[data-id="${id}"]`)).toBeNull();
+      expect(root.querySelector(`.character-strip-thumb[data-id="${id}"]`)).toBeNull();
     }
 
     const tracerThumb = root.querySelector<HTMLElement>('.character-strip-thumb[data-id="tracer"]')!;
