@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const FORBIDDEN = /requestFullscreen|webkitRequestFullscreen|orientation\.lock|lockPortraitOrientation/;
+const ORIENTATION_LOCK = /orientation\.lock|lockPortraitOrientation|webkitRequestFullscreen/;
+const FULLSCREEN_ALLOWED = new Set(['src/ui/wavedash.ts', 'src/wavedash.d.ts']);
 const TEXT_EXTENSIONS = /\.(?:ts|tsx|js|jsx|css|html|json|webmanifest)$/;
 
 function collectTextFiles(dir: string): string[] {
@@ -24,10 +26,15 @@ afterEach(() => {
 });
 
 describe('no fullscreen or orientation lock', () => {
-  it('does not request fullscreen or lock orientation anywhere in production source', () => {
+  it('does not request fullscreen or lock orientation outside the Wavedash helper', () => {
     const files = [...collectTextFiles('src'), 'index.html', 'public/manifest.webmanifest'];
     for (const file of files) {
       const contents = readFileSync(file, 'utf8');
+      expect(contents, file).not.toMatch(ORIENTATION_LOCK);
+      if (FULLSCREEN_ALLOWED.has(file)) {
+        expect(contents, file).toMatch(/requestFullscreen/);
+        continue;
+      }
       expect(contents, file).not.toMatch(FORBIDDEN);
     }
   });

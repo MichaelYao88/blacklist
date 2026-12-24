@@ -326,7 +326,7 @@ Pushes to `main` build the game and upload it to itch.io with [butler](https://i
 
 Vite's `base` is `./`, so script and stylesheet URLs are relative to the page. The same build loads on GitHub Pages (`/blacklist/`) and inside an itch.io iframe at whatever path itch serves.
 
-The build includes a minimal web app manifest with `"display": "standalone"` but no orientation hint. The game does not request fullscreen or lock the screen orientation, so it runs inline inside the itch.io embed. The embed's own fullscreen and orientation behavior is not controlled by butler or this repo: set **Mobile friendly** and the embed fullscreen options in the itch.io project dashboard (Edit game → Embed options).
+The build includes a minimal web app manifest with `"display": "standalone"` but no orientation hint. On itch.io and GitHub Pages the game does not request fullscreen or lock the screen orientation, so it runs inline inside the itch.io embed. The embed's own fullscreen and orientation behavior is not controlled by butler or this repo: set **Mobile friendly** and the embed fullscreen options in the itch.io project dashboard (Edit game → Embed options).
 
 The workflow reads the target from repository variables `vars.ITCH_USER` and `vars.ITCH_GAME` and the API key from the `BUTLER_API_KEY` secret. It zips the files inside `dist/` (so `index.html` is the archive root, not `dist/index.html`) and pushes that zip to `ITCH_USER/ITCH_GAME:html5`.
 
@@ -339,6 +339,23 @@ The job skips the upload and stays green until these are set under repository **
 | `ITCH_GAME` | Variable | Project slug (`blacklist`) |
 
 Create the key with `butler login` ([login docs](https://itch.io/docs/butler/login.html)). On Linux the key is written to `~/.config/itch/butler_creds`. Paste that value into the `BUTLER_API_KEY` secret and do not commit it. The project kind is HTML, which is what the `html5` channel plays.
+
+## Wavedash
+
+Desktop play on Wavedash enters fullscreen on the player's first **NEW RUN** or **CONTINUE** click. The request runs inside that click so the browser treats it as a user gesture. It uses `Wavedash.requestFullscreen(true)` when the injected SDK exposes it, and otherwise `document.documentElement.requestFullscreen()`. Failures are ignored so a blocked fullscreen prompt never stops the run.
+
+This path is limited to Wavedash (`window.Wavedash` / `window.WavedashJS`, or a `wavedash.com` / `wavedashcdn.com` host) and a desktop pointer. Touch devices, itch.io, and GitHub Pages keep the previous inline behavior. Fullscreen is requested at most once per session, so leaving fullscreen with Esc does not force the player back in on later clicks. Wavedash already shows its own fullscreen controls, so the game does not add a second toggle.
+
+On Wavedash, Esc leaves fullscreen before the game receives the key. After that exit the client re-renders from the current run state so the HUD, pause overlay, and typing stay usable. **Space** and the **PAUSE** button still pause.
+
+Verify on an uploaded Wavedash build (`wavedash dev` does not embed the game in a Wavedash page, so SDK fullscreen resolves false there):
+
+1. Open the game on desktop in the Wavedash player.
+2. Click **NEW RUN** or **CONTINUE**. The player should enter fullscreen.
+3. Press Esc. Fullscreen should end and the run should still accept typing, pause, and menus.
+4. Click around the run. The game should stay windowed until the player uses Wavedash's own fullscreen control.
+5. Repeat on a phone or tablet: the first tap should not force fullscreen.
+6. Open the same build on itch.io or GitHub Pages and confirm **NEW RUN** does not request fullscreen.
 
 ## Analytics
 

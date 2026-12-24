@@ -114,6 +114,7 @@ import werewolfPortrait from '../assets/sprites/werewolf-portrait.png';
 import { sfx } from './audio';
 import { music } from './music';
 import { dismissIntroSplash, startIntroSplash } from './introSplash';
+import { installWavedashFullscreenSync, maybeEnterWavedashFullscreen } from './wavedash';
 import { ASCENSION_MAX, ascensionSummary } from '../core/ascension';
 
 interface CharacterSprite {
@@ -2078,6 +2079,7 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'resume':
+      maybeEnterWavedashFullscreen();
       resumeRun();
       break;
     case 'unpause':
@@ -2101,6 +2103,7 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'new-run':
+      maybeEnterWavedashFullscreen();
       startNewRun(target.dataset.character);
       break;
     case 'ascension':
@@ -2780,6 +2783,16 @@ if (typeof window.addEventListener === 'function') {
     render();
   }, { passive: true });
 }
+
+// Wavedash swallows Escape to leave fullscreen before the game sees the key.
+// Re-layout after that exit so HUD, pause, and input stay in the current run
+// state instead of a stale viewport. Do not pause or consume input here.
+installWavedashFullscreenSync(() => {
+  updateMobileTimerVisibility();
+  updateMobileDamageVisibility();
+  updateMobileVitalsVisibility();
+  render();
+});
 
 let renderedHtml: string | null = null;
 
