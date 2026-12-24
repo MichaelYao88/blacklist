@@ -114,6 +114,7 @@ import werewolfPortrait from '../assets/sprites/werewolf-portrait.png';
 import { sfx } from './audio';
 import { music } from './music';
 import { dismissIntroSplash, startIntroSplash } from './introSplash';
+import { applyEmbedFit, installEmbedFit } from './embedFit';
 import { installWavedashFullscreenSync, maybeEnterWavedashFullscreen } from './wavedash';
 import { ASCENSION_MAX, ascensionSummary } from '../core/ascension';
 
@@ -2777,6 +2778,7 @@ if (typeof window.addEventListener === 'function') {
     if (tutorial?.mode === 'spotlight') positionTutorial();
   }, { passive: true });
   window.addEventListener('resize', () => {
+    applyEmbedFit();
     updateMobileTimerVisibility();
     updateMobileDamageVisibility();
     updateMobileVitalsVisibility();
@@ -2788,6 +2790,7 @@ if (typeof window.addEventListener === 'function') {
 // Re-layout after that exit so HUD, pause, and input stay in the current run
 // state instead of a stale viewport. Do not pause or consume input here.
 installWavedashFullscreenSync(() => {
+  applyEmbedFit();
   updateMobileTimerVisibility();
   updateMobileDamageVisibility();
   updateMobileVitalsVisibility();
@@ -6506,6 +6509,7 @@ function syncMetaUnlocks(): void {
   }
 }
 
+installEmbedFit();
 syncMetaUnlocks();
 render();
 if (screen === 'title') beginTitleSplash();

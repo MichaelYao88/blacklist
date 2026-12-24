@@ -342,7 +342,9 @@ Create the key with `butler login` ([login docs](https://itch.io/docs/butler/log
 
 ## Wavedash
 
-Desktop play on Wavedash enters fullscreen on the player's first **NEW RUN** or **CONTINUE** click. The request runs inside that click so the browser treats it as a user gesture. It uses `Wavedash.requestFullscreen(true)` when the injected SDK exposes it, and otherwise `document.documentElement.requestFullscreen()`. Failures are ignored so a blocked fullscreen prompt never stops the run.
+Desktop embeds that are shorter or narrower than 1280×800 keep the desktop layout and scale it to the frame, so the title screen, encounters, and combat stay inside the Wavedash player without page scrolling. Windows at least 1280×800, and viewports 860px wide or narrower, keep the previous layout. Phones and tablets still use the mobile layout.
+
+Desktop play on Wavedash also tries to enter fullscreen on the player's first **NEW RUN** or **CONTINUE** click. The request runs inside that click so the browser treats it as a user gesture. It uses `Wavedash.requestFullscreen(true)` when the injected SDK exposes it, and otherwise `document.documentElement.requestFullscreen()`. Failures are ignored so a blocked fullscreen prompt never stops the run. Wavedash owns the fullscreen element, so a native Fullscreen API call from inside the game iframe cannot enlarge the host player; if the SDK method is missing or the host declines the request, the scaled embed layout is what keeps the game usable.
 
 This path is limited to Wavedash (`window.Wavedash` / `window.WavedashJS`, or a `wavedash.com` / `wavedashcdn.com` host) and a desktop pointer. Touch devices, itch.io, and GitHub Pages keep the previous inline behavior. Fullscreen is requested at most once per session, so leaving fullscreen with Esc does not force the player back in on later clicks. Wavedash already shows its own fullscreen controls, so the game does not add a second toggle.
 
@@ -350,10 +352,10 @@ On Wavedash, Esc leaves fullscreen before the game receives the key. After that 
 
 Verify on an uploaded Wavedash build (`wavedash dev` does not embed the game in a Wavedash page, so SDK fullscreen resolves false there):
 
-1. Open the game on desktop in the Wavedash player.
-2. Click **NEW RUN** or **CONTINUE**. The player should enter fullscreen.
-3. Press Esc. Fullscreen should end and the run should still accept typing, pause, and menus.
-4. Click around the run. The game should stay windowed until the player uses Wavedash's own fullscreen control.
+1. Open the game on desktop in the Wavedash player. The title screen, encounters, and combat should fit the embed without page scrolling.
+2. Click **NEW RUN** or **CONTINUE**. Fullscreen is best-effort: Wavedash owns the player chrome, so the host may keep the game in the embed. The scaled layout is what keeps the run usable either way.
+3. If the player does enter fullscreen, press Esc. Fullscreen should end and the run should still accept typing, pause, and menus.
+4. Click around the run. Use Wavedash's own fullscreen control if you want the larger player.
 5. Repeat on a phone or tablet: the first tap should not force fullscreen.
 6. Open the same build on itch.io or GitHub Pages and confirm **NEW RUN** does not request fullscreen.
 
