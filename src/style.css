@@ -8355,3 +8355,183 @@ img.mysterious-sprite {
     min-height: 38px;
   }
 }
+
+/* ── desktop embed fit ───────────────────────────────────────────────────── */
+/* Short or narrow desktop windows keep the 1280×800 layout and scale it to
+   the frame. Mobile breakpoints stay in charge below 861px. */
+
+html.embed-fit,
+html.embed-fit body {
+  overflow: hidden;
+  height: 100%;
+}
+
+html.embed-fit body {
+  width: calc(100vw / var(--embed-scale, 1));
+  height: calc(100dvh / var(--embed-scale, 1));
+  transform: scale(var(--embed-scale, 1));
+  transform-origin: top left;
+}
+
+html.embed-fit #app {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+html.embed-fit .title-screen {
+  min-height: 100%;
+}
+
+html.embed-fit .intro-splash,
+html.embed-fit .intro-splash__frame {
+  height: 100%;
+}
+
+html.embed-fit .character-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+html.embed-fit .layout {
+  grid-template-columns: 296px minmax(0, 1fr) 320px;
+  grid-template-rows: auto auto;
+}
+
+html.embed-fit .rail-column {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  display: flex;
+}
+
+html.embed-fit .center-column {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+html.embed-fit .side-panel {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+html.embed-fit .side-panel section + section {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+html.embed-fit .shell {
+  padding: 10px 16px 14px;
+}
+
+html.embed-fit .phase-card.shop {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - 72px);
+  padding: 14px 16px 12px;
+}
+
+html.embed-fit .offer-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html.embed-fit .offer-card {
+  gap: 4px;
+  padding: 8px 10px;
+}
+
+html.embed-fit .offer-card h3 {
+  font-size: 1rem;
+}
+
+html.embed-fit .offer-card p {
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+html.embed-fit .shop-actions {
+  flex: 0 0 auto;
+  margin-top: 10px;
+}
+
+html.embed-fit .shell:has(.over-layout) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-bottom: 10px;
+}
+
+html.embed-fit .over-layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: center;
+}
+
+html.embed-fit .over-screen {
+  padding: 4px 16px 8px;
+}
+
+html.embed-fit .over-fighter,
+html.embed-fit .over-fighter .over-portrait {
+  width: 84px;
+  margin-bottom: 4px;
+}
+
+html.embed-fit .over-screen h1 {
+  margin: 2px 0 4px;
+  font-size: 2.05rem;
+}
+
+html.embed-fit .over-screen .tagline {
+  margin: 0 auto 8px;
+}
+
+html.embed-fit .over-answer {
+  gap: 4px;
+  margin: 0 auto 8px;
+  padding: 8px 14px;
+}
+
+html.embed-fit .over-answer b {
+  font-size: 1.65rem;
+}
+
+html.embed-fit .over-screen .stats-grid {
+  gap: 6px;
+  margin: 8px auto;
+}
+
+html.embed-fit .over-screen .stats-grid div {
+  padding: 6px 4px;
+}
+
+html.embed-fit .over-loadout {
+  gap: 4px;
+  margin: 6px auto 0;
+}
+
+html.embed-fit .over-actions {
+  margin-top: 10px;
+}
+
+html.embed-fit .over-screen > .hint {
+  margin-top: 6px;
+}
+
+html.embed-fit .simple-words-ask {
+  margin: 0 auto 8px;
+  padding: 8px 10px;
+}
+
+html.embed-fit .simple-words-ask .over-actions {
+  margin-top: 8px;
+}
+
+html.embed-fit .reward-card {
+  min-height: 0;
+  padding: 10px 12px;
+}
