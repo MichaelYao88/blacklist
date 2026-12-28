@@ -5500,7 +5500,8 @@ function tileRow(
     const status = tiles?.[index] ?? '';
     const blank = status === 'blank' || rawLetter === ' ';
     const letter = blank ? '' : rawLetter;
-    const symbol = status === 'correct' ? '✓' : status === 'present' ? '•' : status === 'hit' ? '~' : status === 'hidden' ? '?' : '';
+    // Board tiles carry no corner check or dot markers; only the silver '~' and hidden '?' marks remain.
+    const symbol = status === 'hit' ? '~' : status === 'hidden' ? '?' : '';
     const tutorial = status === 'hit' ? ' data-tutorial="silver-tile"' : '';
     return `<div class="tile ${blank ? 'blank' : (status || 'empty')} ${extraClass}"${tutorial}>
       <span class="tile-letter">${escapeHtml(letter)}</span>

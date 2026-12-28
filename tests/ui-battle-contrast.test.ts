@@ -37,17 +37,18 @@ describe('ruled-out contrast', () => {
     expect(ruleBody('.tile.absent')).toMatch(/color:\s*var\(--ruled-out-ink\)/);
   });
 
-  it('renders larger, opaque light-badge tile marks on correct and present tiles', () => {
-    const shared = /\.tile\.correct \.tile-mark,\s*\.tile\.present \.tile-mark\s*\{([^}]*)\}/.exec(css)?.[1];
-    expect(shared).toBeDefined();
-    expect(shared).toMatch(/font-size:\s*0\.7[4-9]rem/);
-    expect(shared).toMatch(/font-weight:\s*900/);
-    expect(shared).toMatch(/opacity:\s*1/);
-    expect(shared).toMatch(/background:\s*#f2f0f5/);
-    expect(css).toMatch(/\.tile\.correct \.tile-mark \{\s*color:\s*#06140c;/);
-    expect(css).toMatch(/\.tile\.present \.tile-mark \{\s*color:\s*#191204;/);
-    expect(contrast('#06140c', '#f2f0f5')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#191204', '#f2f0f5')).toBeGreaterThanOrEqual(4.5);
+  it('renders no corner check or dot markers on correct and present board tiles', () => {
+    const app = readFileSync('src/ui/app.ts', 'utf8');
+    const tileRow = /function tileRow\([\s\S]*?\n}\n/.exec(app)?.[0];
+    expect(tileRow).toBeDefined();
+    expect(tileRow).not.toContain('✓');
+    expect(tileRow).not.toContain('•');
+    expect(tileRow).not.toMatch(/status === 'correct' \?/);
+    expect(tileRow).not.toMatch(/status === 'present' \?/);
+    // Silver '~' and hidden '?' tile marks are unaffected.
+    expect(tileRow).toContain("status === 'hit' ? '~'");
+    expect(tileRow).toContain("status === 'hidden' ? '?'");
+    expect(css).not.toMatch(/\.tile\.(correct|present) \.tile-mark/);
   });
 });
 

@@ -1074,31 +1074,6 @@ button {
   opacity: 0.8;
 }
 
-.tile.correct .tile-mark,
-.tile.present .tile-mark {
-  right: 3px;
-  bottom: 3px;
-  display: grid;
-  place-items: center;
-  width: 1.15em;
-  height: 1.15em;
-  padding: 0;
-  border-radius: 999px;
-  background: #f2f0f5;
-  font-size: 0.74rem;
-  font-weight: 900;
-  line-height: 1;
-  opacity: 1;
-}
-
-.tile.correct .tile-mark {
-  color: #06140c;
-}
-
-.tile.present .tile-mark {
-  color: #191204;
-}
-
 .tile.correct {
   background: linear-gradient(180deg, #4eb47b, #388a5b);
   border-color: #64c990;
