@@ -368,6 +368,7 @@ let listInputValue = '';
 // selection or a tap outside, unlike the left-edge drawers used on tablets.
 let phoneItemsOpen = false;
 let phoneSpellsOpen = false;
+let phoneTopMenuOpen = false;
 
 // After-word attack popup (phones only). It is deliberately outside the
 // keyboard and expires on its own so it can never block the next guess.
@@ -415,6 +416,7 @@ function closeMobileDrawers(): void {
 function closePhoneMenus(): void {
   phoneItemsOpen = false;
   phoneSpellsOpen = false;
+  phoneTopMenuOpen = false;
 }
 
 function dismissAttackPopup(): void {
@@ -716,7 +718,21 @@ let damageRendered = 0;
 type ArenaAttack = { who: 'player' | 'enemy'; startedAt: number };
 let arenaAttack: ArenaAttack | null = null;
 let arenaAttackTimer: number | undefined;
-let nextArenaAttacker: 'player' | 'enemy' = 'enemy';
+interface ArenaHitFx {
+  id: number;
+  attacker: 'player' | 'enemy';
+  target: 'player' | 'enemy';
+  hpLost: number;
+  armorSpent: number;
+  incoming: number;
+  blocked: boolean;
+  solved: boolean;
+  at: number;
+}
+let arenaHit: ArenaHitFx | null = null;
+let arenaHitTimer: number | undefined;
+let arenaHitSeq = 0;
+const ARENA_HIT_MS = 900;
 let orcDeathStartedAt: number | null = null;
 let orcDeathTimer: number | undefined;
 let playerDeathStartedAt: number | null = null;
@@ -860,9 +876,7 @@ function flashDamage(hpLost: number, armorSpent: number, incoming: number): void
   }, 1200);
 }
 
-function triggerArenaAttack(force?: 'player' | 'enemy'): void {
-  const who = force ?? nextArenaAttacker;
-  if (!force) nextArenaAttacker = who === 'enemy' ? 'player' : 'enemy';
+function triggerArenaAttack(who: 'player' | 'enemy'): void {
   arenaAttack = { who, startedAt: performance.now() };
   if (arenaAttackTimer) window.clearTimeout(arenaAttackTimer);
   arenaAttackTimer = window.setTimeout(() => {
@@ -870,6 +884,34 @@ function triggerArenaAttack(force?: 'player' | 'enemy'): void {
     arenaAttackTimer = undefined;
     render();
   }, ATTACK_CLEAR_MS);
+}
+
+function clearArenaHit(): void {
+  if (arenaHitTimer) window.clearTimeout(arenaHitTimer);
+  arenaHitTimer = undefined;
+  arenaHit = null;
+}
+
+function currentArenaHit(): ArenaHitFx | null {
+  if (!arenaHit) return null;
+  if (performance.now() - arenaHit.at > ARENA_HIT_MS) return null;
+  return arenaHit;
+}
+
+function triggerArenaHit(
+  fx: Omit<ArenaHitFx, 'id' | 'at'>,
+): void {
+  arenaHit = {
+    ...fx,
+    id: ++arenaHitSeq,
+    at: performance.now(),
+  };
+  if (arenaHitTimer) window.clearTimeout(arenaHitTimer);
+  arenaHitTimer = window.setTimeout(() => {
+    arenaHitTimer = undefined;
+    arenaHit = null;
+    render();
+  }, ARENA_HIT_MS);
 }
 
 function flashFriendPhrases(words: string[], callout?: string): void {
@@ -1266,6 +1308,7 @@ function processEvents(events: GameEvent[]): void {
   let playerFreeGuess = false;
   let solvedByPlayer = false;
   let playerDied = false;
+  let playerWrongGuess = false;
   for (const event of events) {
     logGameEvent(event);
     const character = host.current?.character ?? 'runner';
@@ -1421,6 +1464,22 @@ function processEvents(events: GameEvent[]): void {
         sfx.play('block');
       }
       if (
+        playerWrongGuess
+        && event.incoming > 0
+        && !isDamageTooltipOpen()
+      ) {
+        triggerArenaHit({
+          attacker: 'enemy',
+          target: 'player',
+          hpLost: event.dealt,
+          armorSpent: event.armorUsed,
+          incoming: event.incoming,
+          blocked: event.dealt === 0,
+          solved: false,
+        });
+      }
+      playerWrongGuess = false;
+      if (
         event.incoming > 0
         && !damageTutorialSeen
         && !readMeta().damageTutorialDismissed
@@ -1444,7 +1503,22 @@ function processEvents(events: GameEvent[]): void {
               : shielded ? 'Immune to damage' : 'Free guess';
         showFreeGuessPopup(label);
       }
-      if (event.solved) solvedByPlayer = true;
+      if (event.solved) {
+        solvedByPlayer = true;
+        if (!isDamageTooltipOpen()) {
+          triggerArenaHit({
+            attacker: 'player',
+            target: 'enemy',
+            hpLost: 0,
+            armorSpent: 0,
+            incoming: 0,
+            blocked: false,
+            solved: true,
+          });
+        }
+      } else if (!event.free) {
+        playerWrongGuess = true;
+      }
     }
     if (event.type === 'healed') sfx.play('coin');
     if (event.type === 'timeExpired') {
@@ -1473,6 +1547,7 @@ function processEvents(events: GameEvent[]): void {
         window.clearTimeout(arenaAttackTimer);
         arenaAttackTimer = undefined;
       }
+      clearArenaHit();
       sfx.play('tick');
     }
     if (event.type === 'roundEnded') {
@@ -1568,10 +1643,10 @@ function processEvents(events: GameEvent[]): void {
   }
 
   if (!isDamageTooltipOpen()) {
-    if (playerDied) {
+    if (playerDied || playerWrongGuess) {
       triggerArenaAttack('enemy');
     } else if (playerGuessed) {
-      triggerArenaAttack(playerFreeGuess || solvedByPlayer ? 'player' : undefined);
+      triggerArenaAttack(playerFreeGuess || solvedByPlayer ? 'player' : 'enemy');
     }
   }
 
@@ -1722,6 +1797,8 @@ function abandonRun(): void {
   simpleWords = readMeta().simpleWords;
   input = '';
   damageFx = null;
+  clearArenaHit();
+  closePhoneMenus();
   if (damageTimer) window.clearTimeout(damageTimer);
   damageTimer = undefined;
   render();
@@ -1800,6 +1877,7 @@ function startNewRun(preferredCharacter?: string, replaceConfirmed = false): voi
   screen = 'run';
   resetChoiceState();
   closeMobileDrawers();
+  closePhoneMenus();
   listModalOpen = false;
   journalModalOpen = false;
   listInputValue = '';
@@ -1810,7 +1888,7 @@ function startNewRun(preferredCharacter?: string, replaceConfirmed = false): voi
   arenaAttack = null;
   if (arenaAttackTimer) window.clearTimeout(arenaAttackTimer);
   arenaAttackTimer = undefined;
-  nextArenaAttacker = 'enemy';
+  clearArenaHit();
   orcDeathStartedAt = null;
   if (orcDeathTimer) window.clearTimeout(orcDeathTimer);
   orcDeathTimer = undefined;
@@ -1869,6 +1947,7 @@ function resumeRun(): void {
   screen = 'run';
   resetChoiceState();
   closeMobileDrawers();
+  closePhoneMenus();
   listModalOpen = false;
   journalModalOpen = false;
   listInputValue = '';
@@ -1879,7 +1958,7 @@ function resumeRun(): void {
   arenaAttack = null;
   if (arenaAttackTimer) window.clearTimeout(arenaAttackTimer);
   arenaAttackTimer = undefined;
-  nextArenaAttacker = 'enemy';
+  clearArenaHit();
   orcDeathStartedAt = null;
   if (orcDeathTimer) window.clearTimeout(orcDeathTimer);
   orcDeathTimer = undefined;
@@ -2041,12 +2120,16 @@ app.addEventListener('click', (event) => {
   const clickElement = event.target instanceof Element ? event.target : null;
   const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-action]');
   const insidePhoneMenu = Boolean(clickElement?.closest('.phone-dropdown'));
+  const insidePhoneTopMenu = Boolean(clickElement?.closest('.phone-top-menu'));
   const phoneMenuToggle = Boolean(target?.classList.contains('phone-menu-toggle'));
+  const phoneTopMenuToggle = target?.dataset.action === 'toggle-phone-top-menu';
   if (
     isPhoneLayout()
-    && (phoneItemsOpen || phoneSpellsOpen)
+    && (phoneItemsOpen || phoneSpellsOpen || phoneTopMenuOpen)
     && !insidePhoneMenu
+    && !insidePhoneTopMenu
     && !phoneMenuToggle
+    && !phoneTopMenuToggle
   ) {
     closePhoneMenus();
     if (!target) {
@@ -2074,6 +2157,7 @@ app.addEventListener('click', (event) => {
       resolveConfirm(false);
       break;
     case 'pause':
+      closePhoneMenus();
       paused = true;
       lastTick = performance.now();
       music.pause();
@@ -2210,6 +2294,7 @@ app.addEventListener('click', (event) => {
       break;
     }
     case 'help':
+      closePhoneMenus();
       screen = 'help';
       lastTick = performance.now();
       render();
@@ -2241,6 +2326,7 @@ app.addEventListener('click', (event) => {
       render();
       break;
     case 'abandon':
+      closePhoneMenus();
       requestConfirm({
         title: 'Abandon this run?',
         body: 'The save will be wiped.',
@@ -2250,6 +2336,13 @@ app.addEventListener('click', (event) => {
         onConfirm: abandonRun,
       });
       break;
+    case 'toggle-phone-top-menu': {
+      const next = !phoneTopMenuOpen;
+      closePhoneMenus();
+      phoneTopMenuOpen = next;
+      render();
+      break;
+    }
     case 'toggle-phone-items': {
       const next = !phoneItemsOpen;
       closePhoneMenus();
@@ -2586,6 +2679,17 @@ window.addEventListener('keydown', (event) => {
     }
     const inInput = (event.target as Element | null)?.closest?.('[data-list-input]');
     if (inInput) return;
+    return;
+  }
+
+  if (
+    (event.key === 'Escape' || event.code === 'Escape')
+    && phoneTopMenuOpen
+  ) {
+    event.preventDefault();
+    phoneTopMenuOpen = false;
+    render();
+    app?.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')?.focus();
     return;
   }
 
@@ -3175,6 +3279,7 @@ function clearDamageFeedback(): void {
   damageRendered = 0;
   fxRoot.innerHTML = '';
   shake = false;
+  clearArenaHit();
   app?.querySelector('.shell')?.classList.remove('shake');
 }
 
@@ -4050,6 +4155,24 @@ function renderStats(): string {
 }
 
 function renderTopbar(view: RunView): string {
+  const actions = isPhoneLayout()
+    ? `<div class="top-actions">
+      ${renderMusicControls()}
+      <button class="btn tiny ghost sound-btn" data-action="sound" title="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}" aria-label="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}">${soundMuted ? '🔇' : '🔊'}</button>
+      <button class="btn tiny ghost phone-top-menu-toggle" data-action="toggle-phone-top-menu" aria-haspopup="menu" aria-expanded="${phoneTopMenuOpen}" aria-controls="phone-top-menu" aria-label="Game menu">☰</button>
+    </div>
+    ${phoneTopMenuOpen ? `<div class="phone-top-menu" id="phone-top-menu" role="menu" aria-label="Game menu">
+      <button class="btn tiny" role="menuitem" data-action="pause" ${paused ? 'disabled' : ''}>⏸ PAUSE</button>
+      <button class="btn tiny ghost" role="menuitem" data-action="help">RULES</button>
+      <button class="btn tiny danger" role="menuitem" data-action="abandon">ABANDON</button>
+    </div>` : ''}`
+    : `<div class="top-actions">
+      ${renderMusicControls()}
+      <button class="btn tiny ghost sound-btn" data-action="sound" title="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}" aria-label="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}">${soundMuted ? '🔇' : '🔊'}</button>
+      <button class="btn tiny" data-action="pause" ${paused ? 'disabled' : ''}>⏸ PAUSE</button>
+      <button class="btn tiny ghost" data-action="help">RULES</button>
+      <button class="btn tiny danger" data-action="abandon">ABANDON</button>
+    </div>`;
   return `
   <header class="topbar">
     <div class="brand">BLACKLIST</div>
@@ -4059,13 +4182,7 @@ function renderTopbar(view: RunView): string {
       ${view.simpleWords && !view.simpleWordsSecret ? `<div class="chip-stat" title="Simple Words mode: rare and irregular answer words are excluded">SIMPLE</div>` : ''}
       <div class="chip-stat" title="Area">AREA ${roman(view.act + 1)}</div>
     </div>
-    <div class="top-actions">
-      ${renderMusicControls()}
-      <button class="btn tiny ghost sound-btn" data-action="sound" title="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}" aria-label="${soundMuted ? 'Unmute game sounds' : 'Mute game sounds'}">${soundMuted ? '🔇' : '🔊'}</button>
-      <button class="btn tiny" data-action="pause" ${paused ? 'disabled' : ''}>⏸ PAUSE</button>
-      <button class="btn tiny ghost" data-action="help">RULES</button>
-      <button class="btn tiny danger" data-action="abandon">ABANDON</button>
-    </div>
+    ${actions}
   </header>`;
 }
 
@@ -4491,12 +4608,95 @@ function renderLevelBadge(view: RunView): string {
   </div>`;
 }
 
+interface SpriteAnimOptions {
+  attacking?: boolean;
+  orcDead?: boolean;
+  walkDelay?: number;
+  attackElapsed?: number;
+  orcDeathDelay?: number;
+}
+
+function playerSpriteInner(view: RunView, options: SpriteAnimOptions = {}): string {
+  const playerSprite = characterSprite(view.character);
+  const playerDef = CHARACTER_BY_ID.get(view.character);
+  const playerLabel = playerDef?.name ?? 'The Soldier';
+  const now = performance.now();
+  const walkDelay = options.walkDelay ?? -((now - spritesStartedAt) % WALK_MS);
+  const attackElapsed = options.attackElapsed
+    ?? (arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0);
+  return `<i
+    class="character-sprite ${characterPortraitClass(view.character)} ${options.attacking ? 'attacking' : ''}"
+    role="img"
+    aria-label="${escapeHtml(playerLabel)}"
+    style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
+  ></i>`;
+}
+
+function enemySpriteInner(
+  view: RunView,
+  bossId: string | undefined,
+  options: SpriteAnimOptions = {},
+): string {
+  const enemyIsOrc = view.act === 0 && !bossId;
+  const enemyStill = enemyStillFor(view, bossId);
+  const now = performance.now();
+  const walkDelay = options.walkDelay ?? -((now - spritesStartedAt) % WALK_MS);
+  const attackElapsed = options.attackElapsed
+    ?? (arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0);
+  if (enemyIsOrc) {
+    const stateClass = options.orcDead ? 'dead' : options.attacking ? 'attacking' : '';
+    return `<i
+      class="character-sprite orc ${stateClass}"
+      role="img"
+      aria-label="The Orc"
+      style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${options.orcDeathDelay ?? 0}ms"
+    ></i>`;
+  }
+  if (enemyStill) {
+    return `<img
+      class="enemy-still ${enemyStill.className}"
+      src="${enemyStill.src}"
+      alt=""
+      role="img"
+      aria-label="${escapeHtml(enemyStill.label)}"
+    />`;
+  }
+  return enemySprite(bossId);
+}
+
+function arenaHitAttrs(hit: ArenaHitFx | null): string {
+  if (!hit) return '';
+  return ` data-arena-hit="${hit.id}" data-hit-attacker="${hit.attacker}" data-hit-target="${hit.target}" data-morph-key="arena-hit-${hit.id}"`;
+}
+
+function arenaHitSideClass(hit: ArenaHitFx | null, side: 'player' | 'enemy'): string {
+  if (!hit) return '';
+  const classes: string[] = [];
+  if (hit.attacker === side) classes.push('arena-hit-attacker', `attacker-${hit.attacker}`);
+  if (hit.target === side) classes.push('arena-hit-target');
+  return classes.length > 0 ? ` ${classes.join(' ')}` : '';
+}
+
+function arenaPopHtml(hit: ArenaHitFx | null, side: 'player' | 'enemy'): string {
+  if (!hit || hit.target !== side || hit.solved) return '';
+  if (hit.hpLost > 0) {
+    return `<span class="arena-pop" aria-hidden="true">-${hit.hpLost}</span>`;
+  }
+  return '<span class="arena-pop blocked" aria-hidden="true">BLOCKED</span>';
+}
+
 function renderPlayerVitals(view: RunView): string {
   const pct = Math.max(0, Math.min(100, (view.hp / Math.max(1, view.maxHp)) * 100));
   const armorPct = Math.max(0, Math.min(100, (view.armor / Math.max(1, view.maxArmor)) * 100));
   const playerDef = CHARACTER_BY_ID.get(view.character);
   const playerLabel = playerDef?.name ?? 'The Soldier';
-  return `<div class="mini-player">
+  const hit = currentArenaHit();
+  const vitalsHit = hit && hit.target === 'player' ? hit : null;
+  const hitClasses = vitalsHit
+    ? ` vitals-hit${vitalsHit.hpLost > 0 ? ' hp-hit' : ''}${vitalsHit.armorSpent > 0 || vitalsHit.hpLost === 0 ? ' armor-hit' : ''}`
+    : '';
+  const hitKey = vitalsHit ? ` data-morph-key="vitals-hit-${vitalsHit.id}"` : '';
+  return `<div class="mini-player${hitClasses}"${hitKey}>
     <div class="fighter-head">
       <span class="fighter-name">${escapeHtml(playerLabel.toUpperCase())}</span>
       <b class="hp-numbers">${view.hp}<em>/${view.maxHp}</em></b>
@@ -4523,8 +4723,8 @@ function renderBattleRail(view: RunView, bossId?: string): string {
   const hit = Boolean(
     damageFx?.showOverlay && damageFx.hpLost > 0 && performance.now() - damageFx.at < 600,
   );
+  const hitFx = currentArenaHit();
   const enemyIsOrc = view.act === 0 && !bossId;
-  const enemyStill = enemyStillFor(view, bossId);
   const now = performance.now();
   const walkDelay = -((now - spritesStartedAt) % WALK_MS);
   const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
@@ -4534,9 +4734,6 @@ function renderBattleRail(view: RunView, bossId?: string): string {
   const orcDeathElapsed = orcDead ? Math.max(0, now - (orcDeathStartedAt ?? now)) : 0;
   const orcDeathDelay = -Math.min(orcDeathElapsed, DEATH_MS - 1);
   const enemyAttacking = attackActive && arenaAttack?.who === 'enemy' && !orcDead;
-  const playerSprite = characterSprite(view.character);
-  const playerDef = CHARACTER_BY_ID.get(view.character);
-  const playerLabel = playerDef?.name ?? 'The Soldier';
   const facts = board
     ? [
         board.shielded ? `<span class="fact shield">IMMUNE ${formatTime(board.shieldMsLeft)}</span>` : '',
@@ -4549,7 +4746,7 @@ function renderBattleRail(view: RunView, bossId?: string): string {
   <aside class="panel battle-rail ${low ? 'critical' : ''} ${hit ? 'hit' : ''}" style="--enemy:${enemy.color}" aria-label="Battle status">
     ${board ? renderTimer(view, board) : ''}
     ${board ? guessDamageHtml(board) : ''}
-    <section class="mini-arena ${phase.kind === 'summary' ? 'settled' : ''}">
+    <section class="mini-arena ${phase.kind === 'summary' ? 'settled' : ''}${hitFx ? ` arena-hit arena-hit-${hitFx.attacker}` : ''}" style="--enemy:${enemy.color}"${arenaHitAttrs(hitFx)}>
       <div class="mini-sky" aria-hidden="true"></div>
       <div class="mini-head">
         <span class="fighter-name">${escapeHtml(enemy.name)}</span>
@@ -4557,41 +4754,29 @@ function renderBattleRail(view: RunView, bossId?: string): string {
       </div>
       ${bossStateChips(stateEntries)}
       <div class="mini-stage">
-        <div class="mini-side player-side">
+        <div class="mini-side player-side${arenaHitSideClass(hitFx, 'player')}">
           <div class="sprite player-sprite">
-            <i
-              class="character-sprite ${characterPortraitClass(view.character)} ${playerAttacking ? 'attacking' : ''}"
-              role="img"
-              aria-label="${escapeHtml(playerLabel)}"
-              style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-            ></i>
+            ${playerSpriteInner(view, { attacking: playerAttacking, walkDelay, attackElapsed })}
           </div>
           <span class="mini-label">YOU</span>
+          ${arenaPopHtml(hitFx, 'player')}
         </div>
         <div class="mini-center">
           <span class="mini-phase">${phaseLabel(view)}</span>
           <div class="mini-vs"><span>VS</span></div>
         </div>
-        <div class="mini-side enemy-side ${(hit || (enemyAttacking && !enemyIsOrc)) ? 'attacking' : ''}">
+        <div class="mini-side enemy-side${(hit || (enemyAttacking && !enemyIsOrc)) ? ' attacking' : ''}${arenaHitSideClass(hitFx, 'enemy')}">
           <div class="sprite enemy-sprite">
-            ${enemyIsOrc
-              ? `<i
-                  class="character-sprite orc ${orcDead ? 'dead' : enemyAttacking ? 'attacking' : ''}"
-                  role="img"
-                  aria-label="The Orc"
-                  style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms;--death-delay:${orcDeathDelay}ms"
-                ></i>`
-              : enemyStill
-                ? `<img
-                    class="enemy-still ${enemyStill.className}"
-                    src="${enemyStill.src}"
-                    alt=""
-                    role="img"
-                    aria-label="${escapeHtml(enemyStill.label)}"
-                  />`
-                : enemySprite(bossId)}
+            ${enemySpriteInner(view, bossId, {
+              attacking: enemyAttacking,
+              orcDead,
+              walkDelay,
+              attackElapsed,
+              orcDeathDelay,
+            })}
           </div>
           <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
+          ${arenaPopHtml(hitFx, 'enemy')}
         </div>
       </div>
       ${renderPlayerVitals(view)}
@@ -4753,6 +4938,47 @@ function phoneDamageHtml(board: BoardView): string {
   </div>`;
 }
 
+function renderPhoneArenaStrip(
+  view: RunView,
+  bossId: string | undefined,
+  board: BoardView | null,
+  resultLabel = '',
+): string {
+  const enemy = arenaEnemy(view, bossId);
+  const hitFx = currentArenaHit();
+  const now = performance.now();
+  const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
+  const attackActive = Boolean(arenaAttack && attackElapsed < ATTACK_MS);
+  const playerAttacking = attackActive && arenaAttack?.who === 'player';
+  const enemyAttacking = attackActive && arenaAttack?.who === 'enemy';
+  const stats = board
+    ? `${phoneTimerHtml(view, board)}${phoneDamageHtml(board)}`
+    : `<div class="phone-arena-result">${escapeHtml(resultLabel)}</div>`;
+  return `<div class="phone-hud-row phone-arena-row">
+    <div class="phone-arena-strip${hitFx ? ` arena-hit arena-hit-${hitFx.attacker}` : ''}" style="--enemy:${enemy.color}"${arenaHitAttrs(hitFx)}>
+      <div class="phone-arena-actor player-actor${arenaHitSideClass(hitFx, 'player')}">
+        <div class="sprite phone-arena-sprite player-sprite">
+          ${playerSpriteInner(view, { attacking: playerAttacking, attackElapsed })}
+        </div>
+        ${arenaPopHtml(hitFx, 'player')}
+      </div>
+      <div class="phone-arena-enemy">
+        <div class="phone-arena-actor enemy-actor${arenaHitSideClass(hitFx, 'enemy')}">
+          <div class="sprite phone-arena-sprite enemy-sprite">
+            ${enemySpriteInner(view, bossId, { attacking: enemyAttacking, attackElapsed })}
+          </div>
+          ${arenaPopHtml(hitFx, 'enemy')}
+        </div>
+        <div class="phone-arena-enemy-text">
+          <span class="fighter-name">${escapeHtml(enemy.name)}</span>
+          <span class="threat-tag">${enemy.boss ? 'BOSS' : 'HOSTILE'}</span>
+        </div>
+      </div>
+      <div class="phone-arena-stats">${stats}</div>
+    </div>
+  </div>`;
+}
+
 function phoneUsableItems(view: RunView): ItemView[] {
   return view.items.filter((item) => {
     if (!item.equipped) return false;
@@ -4776,10 +5002,7 @@ function renderPhoneFightHud(view: RunView): string {
       <div class="phone-hud-floor">${renderLevelBadge(view)}</div>
       <div class="phone-hud-gold" aria-label="Gold: ${view.gold}"><span aria-hidden="true">🪙</span><b>${view.gold}</b></div>
     </div>
-    <div class="phone-hud-row phone-hud-timer-row">
-      ${phoneTimerHtml(view, board)}
-      ${phoneDamageHtml(board)}
-    </div>
+    ${renderPhoneArenaStrip(view, view.phase.boss, board)}
     <div class="phone-hud-row phone-hud-controls">
       <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" data-tutorial="phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
       <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
@@ -4805,11 +5028,16 @@ function isPhoneVisitPhase(phase: RunView['phase']): boolean {
 function renderPhoneVisitHud(view: RunView): string {
   if (!isPhoneLayout() || !isPhoneVisitPhase(view.phase)) return '';
   const spellsCount = view.spells.length;
+  const summary = view.phase.kind === 'summary' ? view.phase : null;
+  const summaryLabel = summary?.outcome === 'solved'
+    ? 'SOLVED'
+    : summary?.outcome === 'timeout' ? "TIME'S UP" : 'FALLEN';
   return `<section class="phone-fight-hud phone-visit-hud" aria-label="Run status">
     <div class="phone-hud-row phone-hud-map-row">
       <div class="phone-hud-floor">${renderLevelBadge(view)}</div>
       <div class="phone-hud-gold" aria-label="Gold: ${view.gold}"><span aria-hidden="true">🪙</span><b>${view.gold}</b></div>
     </div>
+    ${summary ? renderPhoneArenaStrip(view, summary.boss, null, summaryLabel) : ''}
     <div class="phone-hud-row phone-hud-controls">
       <button class="phone-menu-toggle phone-hud-items-toggle" data-action="toggle-phone-items" data-tutorial="phone-items" aria-haspopup="true" aria-expanded="${phoneItemsOpen}">ITEMS</button>
       <div class="phone-hud-vitals">${renderPlayerVitals(view)}</div>
@@ -4868,20 +5096,16 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
   const enemy = arenaEnemy(view, bossId);
   const board = phase.kind === 'round' ? phase.board : null;
   const stateEntries = board ? Object.entries(board.bossState) : [];
-  const enemyIsOrc = view.act === 0 && !bossId;
-  const enemyStill = enemyStillFor(view, bossId);
-  const playerSprite = characterSprite(view.character);
-  const playerDef = CHARACTER_BY_ID.get(view.character);
-  const playerLabel = playerDef?.name ?? 'The Soldier';
+  const hitFx = currentArenaHit();
   const now = performance.now();
   const walkDelay = -((now - spritesStartedAt) % WALK_MS);
   const attackElapsed = arenaAttack ? Math.max(0, now - arenaAttack.startedAt) : 0;
   const playerAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'player');
-  const enemyAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'enemy' && !enemyIsOrc);
+  const enemyAttacking = Boolean(arenaAttack && attackElapsed < ATTACK_MS && arenaAttack.who === 'enemy');
   return `<div class="fight-attack-popup" data-action="dismiss-attack-popup" role="dialog" aria-label="Attack">
     <div class="fight-attack-card">
       <span class="panel-kicker">${playerAttacking ? 'ATTACK' : 'HIT'}</span>
-      <div class="mini-arena fight-attack-arena" style="--enemy:${enemy.color}">
+      <div class="mini-arena fight-attack-arena${hitFx ? ` arena-hit arena-hit-${hitFx.attacker}` : ''}" style="--enemy:${enemy.color}"${arenaHitAttrs(hitFx)}>
         <div class="mini-sky" aria-hidden="true"></div>
         <div class="mini-head">
           <span class="fighter-name">${escapeHtml(enemy.name)}</span>
@@ -4889,35 +5113,23 @@ function renderFightAttackPopup(view: RunView, bossId?: string): string {
         </div>
         ${bossStateChips(stateEntries)}
         <div class="mini-stage">
-          <div class="mini-side player-side">
+          <div class="mini-side player-side${arenaHitSideClass(hitFx, 'player')}">
             <div class="sprite player-sprite">
-              <i
-                class="character-sprite ${characterPortraitClass(view.character)} ${playerAttacking ? 'attacking' : ''}"
-                role="img"
-                aria-label="${escapeHtml(playerLabel)}"
-                style="${spriteStyle(playerSprite)};--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-              ></i>
+              ${playerSpriteInner(view, { attacking: playerAttacking, walkDelay, attackElapsed })}
             </div>
             <span class="mini-label">YOU</span>
+            ${arenaPopHtml(hitFx, 'player')}
           </div>
           <div class="mini-center">
             <span class="mini-phase">${phaseLabel(view)}</span>
             <div class="mini-vs"><span>VS</span></div>
           </div>
-          <div class="mini-side enemy-side ${(enemyAttacking) ? 'attacking' : ''}">
+          <div class="mini-side enemy-side${enemyAttacking ? ' attacking' : ''}${arenaHitSideClass(hitFx, 'enemy')}">
             <div class="sprite enemy-sprite">
-              ${enemyIsOrc
-                ? `<i
-                    class="character-sprite orc ${enemyAttacking ? 'attacking' : ''}"
-                    role="img"
-                    aria-label="The Orc"
-                    style="--walk:url('${orcWalk}');--attack:url('${orcAttack}');--death:url('${orcDeath}');--sprite-width:145%;--walk-delay:${walkDelay}ms;--attack-delay:-${attackElapsed}ms"
-                  ></i>`
-                : enemyStill
-                  ? `<img class="enemy-still ${enemyStill.className}" src="${enemyStill.src}" alt="" role="img" aria-label="${escapeHtml(enemyStill.label)}" />`
-                  : enemySprite(bossId)}
+              ${enemySpriteInner(view, bossId, { attacking: enemyAttacking, walkDelay, attackElapsed })}
             </div>
             <span class="mini-label">${enemy.boss ? 'BOSS' : 'FOE'}</span>
+            ${arenaPopHtml(hitFx, 'enemy')}
           </div>
         </div>
       </div>
@@ -5056,6 +5268,7 @@ function renderSidePanel(view: RunView): string {
           : `<p class="empty-note">No curses yet. The first draft comes after level 2.</p>`}
       </div>
     </section>
+    ${view.purged.length ? `<section class="purged-panel">${renderPurgedLetters(view)}</section>` : ''}
     ${hasList ? `<section class="blacklist-panel${blacklistLong ? ' collapsed' : ''}" tabindex="0" data-tip="${escapeHtml(blacklistTip)}" aria-label="${escapeHtml(blacklistTip)}">
       <div class="panel-head"><span class="panel-kicker">BLACKLIST</span><span class="count">${view.blacklist.length}${blacklistLong ? ' · HOVER' : ''}</span></div>
       <ol class="blacklist" data-scroll-key="blacklist">${blacklist}</ol>
@@ -5069,19 +5282,27 @@ function renderSidePanel(view: RunView): string {
   </aside>`;
 }
 
-function renderLetterLists(view: RunView): string {
-  return `
-    ${view.collectedReveals.length ? `<div class="revealed collected">
+function renderCollectedLetters(view: RunView): string {
+  return view.collectedReveals.length ? `<div class="revealed collected">
       <span class="panel-kicker">COLLECTED LETTERS</span>
       <div>${view.collectedReveals.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="Permanently revealed for the rest of the run">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div>
-    </div>` : ''}
-    ${view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : ''}`;
+    </div>` : '';
+}
+
+function renderPurgedLetters(view: RunView): string {
+  return view.purged.length ? `<div class="purged" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}" aria-label="${escapeHtml(PURGED_TIP)}"><span class="panel-kicker">PURGED</span><div>${view.purged.map((letter) => `<span class="letter-chip" tabindex="0" data-tip="${escapeHtml(PURGED_TIP)}">${escapeHtml(letter.toUpperCase())}</span>`).join('')}</div></div>` : '';
+}
+
+function renderLetterLists(view: RunView): string {
+  return `
+    ${renderCollectedLetters(view)}
+    ${renderPurgedLetters(view)}`;
 }
 
 function renderLetterLedger(view: RunView): string {
-  if (!view.collectedReveals.length && !view.purged.length) return '';
+  if (!view.collectedReveals.length) return '';
   return `
-  <section class="panel letter-ledger">${renderLetterLists(view)}
+  <section class="panel letter-ledger">${renderCollectedLetters(view)}
   </section>`;
 }
 
@@ -5325,7 +5546,7 @@ function renderBoard(board: BoardView): string {
   }
 
   return `
-  <div class="board">${rows.join('')}</div>
+  <div class="board${board.wordLength === 6 ? ' word-6' : ''}" style="--board-cols:${board.wordLength}">${rows.join('')}</div>
   ${renderKeyboard(board)}`;
 }
 
@@ -5886,9 +6107,11 @@ function renderDamageTutorial(): string {
     <div class="modal-card">
       <p class="panel-kicker">DAMAGE</p>
       <h2>The monster hits back</h2>
-      <p class="muted">Your first guess each round is free. After that, every wrong guess is a <b>Hit (HP damage)</b>: the monster attacks you.</p>
-      <p class="muted">From the <b>6th guess</b> in a round onward, each wrong guess deals an increasing amount of damage. A correct guess never hurts you, and autoguesses are always free. Autoguesses fit the row: a short word leaves a blank cell at the front, a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing. The 20th guess solves the round automatically before it deals damage.</p>
-      <p class="muted">Armor soaks damage first. Only what gets through reaches HP.</p>
+      <ul class="damage-rules">
+        <li>Your first guess each round is free. After that, a wrong guess is a <b>Hit (HP damage)</b>, and from the <b>6th guess</b> the damage climbs.</li>
+        <li>Correct guesses and autoguesses never hurt you. Autoguesses fit the row: a short word leaves a blank cell in front; a long word is cut (the last letter, or the first if that makes a real word). Blanks and cut letters reveal nothing. The <b>20th guess</b> solves the round automatically.</li>
+        <li><b>Armor absorbs damage first.</b> Only what gets through reaches HP.</li>
+      </ul>
       <button class="tutorial-check ${damageTutorialMute ? 'checked' : ''}" data-action="toggle-damage-tutorial-mute" role="checkbox" aria-checked="${damageTutorialMute}">
         <span class="tutorial-box" aria-hidden="true">${damageTutorialMute ? '✓' : ''}</span>
         Don't remind me

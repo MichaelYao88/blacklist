@@ -102,8 +102,14 @@ describe('phone fight layout', () => {
     expect(root.querySelector('.phone-hud-map-row .rail-map')).not.toBeNull();
     expect(root.querySelector('.phone-hud-map-row .phone-hud-gold')?.textContent).toContain('🪙');
 
-    expect(root.querySelector('.phone-hud-timer-row .phone-hud-timer')).not.toBeNull();
-    expect(root.querySelector('.phone-hud-timer-row .phone-hud-damage')).not.toBeNull();
+    const arena = root.querySelector<HTMLElement>('.phone-arena-row .phone-arena-strip');
+    expect(arena).not.toBeNull();
+    expect(arena?.querySelector('.phone-hud-timer')).not.toBeNull();
+    expect(arena?.querySelector('.phone-hud-damage')).not.toBeNull();
+    expect(arena?.querySelector('.player-actor .character-sprite')).not.toBeNull();
+    expect(arena?.querySelector('.enemy-actor .character-sprite.orc')).not.toBeNull();
+    expect(arena?.querySelector('.phone-arena-enemy-text .fighter-name')?.textContent).toContain('The Orc');
+    expect(arena?.querySelector('.phone-arena-enemy-text .threat-tag')?.textContent).toContain('HOSTILE');
 
     const controls = root.querySelector<HTMLElement>('.phone-hud-controls');
     expect(controls?.querySelector('[data-action="toggle-phone-items"]')).not.toBeNull();
@@ -141,7 +147,7 @@ describe('phone fight layout', () => {
     expect(root.querySelector('button[data-action="toggle-phone-items"]')?.getAttribute('aria-expanded')).toBe('true');
     expect(root.querySelector('.phone-items-menu')?.textContent).toContain('Evil Parrot');
 
-    root.querySelector<HTMLElement>('.phone-hud-timer-row')!.click();
+    root.querySelector<HTMLElement>('.phone-arena-row')!.click();
     expect(root.querySelector('.phone-items-menu')).toBeNull();
     expect(root.querySelector('button[data-action="toggle-phone-items"]')?.getAttribute('aria-expanded')).toBe('false');
 
@@ -174,8 +180,88 @@ describe('phone fight layout', () => {
 
     root.querySelector<HTMLElement>('[data-action="toggle-phone-spells"]')!.click();
     expect(root.querySelector('.phone-spells-menu')).not.toBeNull();
-    root.querySelector<HTMLElement>('.phone-hud-timer-row')!.click();
+    root.querySelector<HTMLElement>('.phone-arena-row')!.click();
     expect(root.querySelector('.phone-spells-menu')).toBeNull();
+  });
+});
+
+describe('phone top-bar menu', () => {
+  it('collapses PAUSE, RULES, and ABANDON behind one accessible menu trigger', async () => {
+    const root = await boot('phone', 'phone-top-menu-open');
+    const topbar = root.querySelector<HTMLElement>('.topbar')!;
+    expect(topbar.querySelector('[data-action="pause"]')).toBeNull();
+    expect(topbar.querySelector('[data-action="help"]')).toBeNull();
+    expect(topbar.querySelector('[data-action="abandon"]')).toBeNull();
+
+    const trigger = topbar.querySelector<HTMLButtonElement>('[data-action="toggle-phone-top-menu"]')!;
+    expect(trigger).not.toBeNull();
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger.getAttribute('aria-controls')).toBe('phone-top-menu');
+
+    trigger.click();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const menu = topbar.querySelector<HTMLElement>('.phone-top-menu');
+    expect(menu).not.toBeNull();
+    expect(menu?.getAttribute('role')).toBe('menu');
+    const items = [...menu!.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+    expect(items.map((item) => item.dataset.action)).toEqual(['pause', 'help', 'abandon']);
+    expect(items.every((item) => item.textContent?.trim().length)).toBe(true);
+
+    root.querySelector<HTMLElement>('.phone-arena-row')!.click();
+    expect(topbar.querySelector('.phone-top-menu')).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('keeps Pause, Rules, and Abandon behavior working from the menu', async () => {
+    const pausedRoot = await boot('phone', 'phone-top-menu-pause');
+    pausedRoot.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    pausedRoot.querySelector<HTMLElement>('.phone-top-menu [data-action="pause"]')!.click();
+    expect(pausedRoot.querySelector('.pause-overlay')).not.toBeNull();
+    expect(pausedRoot.querySelector('.phone-top-menu')).toBeNull();
+
+    const helpRoot = await boot('phone', 'phone-top-menu-rules');
+    helpRoot.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    helpRoot.querySelector<HTMLElement>('.phone-top-menu [data-action="help"]')!.click();
+    expect(helpRoot.querySelector('.help-screen')).not.toBeNull();
+
+    const abandonRoot = await boot('phone', 'phone-top-menu-abandon');
+    abandonRoot.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    abandonRoot.querySelector<HTMLElement>('.phone-top-menu [data-action="abandon"]')!.click();
+    const confirm = abandonRoot.querySelector<HTMLElement>('.confirm-modal');
+    expect(confirm).not.toBeNull();
+    expect(confirm?.textContent).toContain('Abandon this run?');
+  });
+
+  it('closes on Escape without pausing and returns focus to the menu trigger', async () => {
+    const root = await boot('phone', 'phone-top-menu-escape');
+    const trigger = root.querySelector<HTMLButtonElement>('[data-action="toggle-phone-top-menu"]')!;
+    trigger.click();
+    expect(root.querySelector('.phone-top-menu')).not.toBeNull();
+    trigger.focus();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Escape',
+      code: 'Escape',
+      bubbles: true,
+    }));
+    expect(root.querySelector('.phone-top-menu')).toBeNull();
+    expect(root.querySelector('.pause-overlay')).toBeNull();
+    expect(root.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')).toBe(document.activeElement);
+  });
+
+  it('closes the items and spells dropdowns when the top menu opens', async () => {
+    const root = await boot('phone', 'phone-top-menu-exclusive');
+    root.querySelector<HTMLElement>('[data-action="toggle-phone-items"]')!.click();
+    expect(root.querySelector('.phone-items-menu')).not.toBeNull();
+    root.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    expect(root.querySelector('.phone-items-menu')).toBeNull();
+    expect(root.querySelector('.phone-top-menu')).not.toBeNull();
+
+    root.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="toggle-phone-spells"]')!.click();
+    expect(root.querySelector('.phone-spells-menu')).not.toBeNull();
+    expect(root.querySelector('.phone-top-menu')).toBeNull();
   });
 });
 
@@ -284,7 +370,8 @@ describe('phone pause menu letters', () => {
       state.purged = ['e'];
       state.permanentReveals = ['a'];
     });
-    root.querySelector<HTMLElement>('[data-action="pause"]')!.click();
+    root.querySelector<HTMLElement>('[data-action="toggle-phone-top-menu"]')!.click();
+    root.querySelector<HTMLElement>('.phone-top-menu [data-action="pause"]')!.click();
     const card = root.querySelector('.pause-card')!;
     expect(card.querySelector('.chronicle')).toBeNull();
     const letters = card.querySelector('.pause-letters');
@@ -312,6 +399,10 @@ describe('desktop stays free of the phone fight HUD', () => {
     expect(root.querySelector('.fight-attack-popup')).toBeNull();
     expect(root.querySelector('.side-panel')).not.toBeNull();
     expect(root.querySelector('.battle-rail')).not.toBeNull();
+    expect(root.querySelector('.topbar [data-action="pause"]')).not.toBeNull();
+    expect(root.querySelector('.topbar [data-action="help"]')).not.toBeNull();
+    expect(root.querySelector('.topbar [data-action="abandon"]')).not.toBeNull();
+    expect(root.querySelector('.phone-top-menu-toggle')).toBeNull();
 
     typeWord('adieu');
     pressEnter();
