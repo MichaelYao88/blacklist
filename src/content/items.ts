@@ -4,6 +4,9 @@ import { isAllAbsent, placedLetters, sharedLetters, truthCounts } from '../core/
 import { FOODS } from './foods';
 import { SPELLS } from './spells';
 
+/** The three objects remembered by the Mysterious Room. */
+export const MYSTERIOUS_ITEMS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
+
 const ITEM_TAG_MAP: Record<string, ItemTag[]> = {
   'early-bird': ['gold', 'time'],
   'hat-trick': ['gold', 'guess'],
