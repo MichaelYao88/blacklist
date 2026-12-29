@@ -26,7 +26,7 @@ import {
   ITEM_BY_ID,
   SPELL_BY_ID,
 } from '../content';
-import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter, unlockSixMode } from './store';
+import { LocalStore, MYSTERIOUS_ITEMS, consumeNextRunGold, generateSaveCode, importSaveProgress, dismissCharacterTip, dismissDamageTutorial, grantNextRunGold, hasSave, hasSeenIntroThisSession, markIntroSeenThisSession, markTutorialSeen, readMeta, readSavedLanguage, recordCursebladePlayed, recordFood, recordMysteriousBrought, recordPurchase, recordPurge, recordRun, recordSimpleWordsAsk, recordStart, recordStoryEncounter, recordStoryFinale, recordStoryPersonal, setLanguage, setSelectedAscension, setSimpleWords, setSixMode, storySeedFor, unlockCharacter, unlockSixMode } from './store';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS, VIGNETTE_EVENTS } from '../content/encounters';
 import {
@@ -117,6 +117,7 @@ import { dismissIntroSplash, startIntroSplash } from './introSplash';
 import { applyEmbedFit, installEmbedFit } from './embedFit';
 import { installWavedashFullscreenSync, maybeEnterWavedashFullscreen } from './wavedash';
 import { ASCENSION_MAX, ascensionSummary } from '../core/ascension';
+import { decodeSaveCode } from './saveCode';
 
 interface CharacterSprite {
   walk: string;
@@ -744,6 +745,8 @@ let characterTipMute = false;
 let characterUnlock: string | null = null;
 let characterUnlockQueue: string[] = [];
 let keyboardLayoutNoticeShown = false;
+let saveCodeInput = '';
+let saveCodeStatus: { tone: 'info' | 'good' | 'bad'; text: string } | null = null;
 
 interface ConfirmPrompt {
   title: string;
@@ -2219,6 +2222,12 @@ app.addEventListener('click', (event) => {
       lastTick = performance.now();
       render();
       break;
+    case 'copy-save-code':
+      copySaveCode();
+      break;
+    case 'load-save-code':
+      loadSaveCode();
+      break;
     case 'back':
       characterTip = null;
       characterTipMute = false;
@@ -2467,10 +2476,15 @@ app.addEventListener('click', (event) => {
 });
 
 app.addEventListener('input', (event) => {
-  const target = (event.target as Element | null)?.closest<HTMLInputElement>('[data-list-input]');
-  if (!target) return;
-  listInputValue = target.value.toUpperCase().replace(/[^A-Z]/g, '');
-  render();
+  const target = event.target as Element | null;
+  const listTarget = target?.closest<HTMLInputElement>('[data-list-input]');
+  if (listTarget) {
+    listInputValue = listTarget.value.toUpperCase().replace(/[^A-Z]/g, '');
+    render();
+    return;
+  }
+  const saveCodeTarget = target?.closest<HTMLTextAreaElement>('[data-save-code-input]');
+  if (saveCodeTarget) saveCodeInput = saveCodeTarget.value;
 });
 
 // Drag a piece of gear between the slot sockets and the bag in a shop.
@@ -2509,6 +2523,7 @@ app.addEventListener('drop', (event) => {
 window.addEventListener('keydown', (event) => {
   sfx.unlock();
   music.unlock();
+  if (event.target instanceof Element && event.target.closest('[data-save-code-field]')) return;
   if (confirmPrompt) {
     if (event.key === 'Escape' || event.code === 'Escape') {
       event.preventDefault();
@@ -2806,6 +2821,8 @@ function morphKey(node: Node): string | null {
   if (explicit) return `morph:${explicit}`;
   if (element.id) return `id:${element.id}`;
   if (element.hasAttribute('data-list-input')) return 'list-input';
+  if (element.hasAttribute('data-save-code-input')) return 'save-code-input';
+  if (element.hasAttribute('data-save-code-export')) return 'save-code-export';
   const scrollKey = element.getAttribute('data-scroll-key');
   if (scrollKey) return `scroll:${scrollKey}`;
   const mobileItem = element.getAttribute('data-mobile-item');
@@ -3821,7 +3838,7 @@ function renderTitle(): string {
         <button class="btn primary big" data-action="new-run">NEW RUN</button>
         ${saved ? `<button class="btn big" data-action="resume">CONTINUE</button>` : ''}
         <button class="btn ghost big" data-action="help">HOW TO PLAY</button>
-        ${meta.runs > 0 ? `<button class="btn ghost big" data-action="stats">STATS</button>` : ''}
+        <button class="btn ghost big" data-action="stats">STATS</button>
         <button class="btn ghost big language-trigger" data-action="open-language-picker" aria-haspopup="dialog" aria-expanded="${languagePickerOpen}" aria-label="Language: ${LANGUAGE_OPTION_LABELS[meta.language]}" title="Language: ${languageDescription(meta.language)}">
           <span class="language-trigger-word" aria-hidden="true">LANG</span>
           <span class="language-trigger-code">${LANGUAGE_SHORT_LABELS[meta.language]}</span>
@@ -3929,6 +3946,90 @@ function topEntries(counts: Record<string, number>, limit = 5): Array<[string, n
     .slice(0, limit);
 }
 
+function copySaveCode(): void {
+  const code = generateSaveCode();
+  const fallback = (): void => {
+    saveCodeStatus = {
+      tone: 'info',
+      text: 'Clipboard access is unavailable. The code is selected; copy it manually.',
+    };
+    render();
+    const field = app?.querySelector<HTMLTextAreaElement>('[data-save-code-export]');
+    field?.focus();
+    field?.select();
+  };
+  if (!navigator.clipboard?.writeText) {
+    fallback();
+    return;
+  }
+  void navigator.clipboard.writeText(code).then(() => {
+    saveCodeStatus = { tone: 'good', text: 'Save code copied.' };
+    render();
+  }, fallback);
+}
+
+function loadSaveCode(): void {
+  const result = decodeSaveCode(saveCodeInput);
+  if (!result.ok) {
+    saveCodeStatus = { tone: 'bad', text: result.message };
+    render();
+    return;
+  }
+  saveCodeStatus = null;
+  requestConfirm({
+    title: 'Load this save code?',
+    body: 'This replaces characters, ascension progress, mode unlocks, discoveries and totals. Active runs, run history and language stay; a mode the code locks is switched off.',
+    confirmLabel: 'LOAD SAVE CODE',
+    cancelLabel: 'CANCEL',
+    danger: true,
+    onConfirm: () => {
+      const imported = importSaveProgress(result.progress);
+      if (!imported) {
+        saveCodeStatus = {
+          tone: 'bad',
+          text: 'Could not save progress in this browser. Nothing was changed.',
+        };
+        render();
+        return;
+      }
+      saveCodeInput = '';
+      selectedAscension = imported.selectedAscension;
+      simpleWords = imported.simpleWords;
+      saveCodeStatus = { tone: 'good', text: 'Save code loaded.' };
+      render();
+    },
+  });
+}
+
+function renderSaveCodePanel(): string {
+  const code = generateSaveCode();
+  const status = saveCodeStatus;
+  return `
+    <section class="history-panel save-code-panel" aria-labelledby="save-code-title">
+      <div class="save-code-head">
+        <div>
+          <p class="panel-kicker">SAVE CODE</p>
+          <h2 id="save-code-title">Move progress between devices</h2>
+        </div>
+        <p class="save-code-copy">Copy one code to give your progress to another device, or paste a code to receive progress here.</p>
+      </div>
+      <div class="save-code-grid">
+        <div class="save-code-block">
+          <label class="save-code-label" for="save-code-export">GIVE A CODE</label>
+          <textarea id="save-code-export" class="save-code-field" data-save-code-field data-save-code-export readonly rows="3" spellcheck="false" aria-describedby="save-code-hint">${escapeHtml(code)}</textarea>
+          <button class="btn" data-action="copy-save-code">COPY CODE</button>
+        </div>
+        <div class="save-code-block">
+          <label class="save-code-label" for="save-code-input">RECEIVE A CODE</label>
+          <textarea id="save-code-input" class="save-code-field" data-save-code-field data-save-code-input rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste a BL1-... code" aria-describedby="save-code-hint">${escapeHtml(saveCodeInput)}</textarea>
+          <button class="btn" data-action="load-save-code">LOAD CODE</button>
+        </div>
+      </div>
+      <p class="hint save-code-hint" id="save-code-hint">Codes carry unlocks, discoveries and totals. Active runs, run history and language are never included.</p>
+      <p class="save-code-status ${status?.tone ?? ''}" role="status" aria-live="polite">${status ? escapeHtml(status.text) : ''}</p>
+    </section>`;
+}
+
 function renderStats(): string {
   const meta = readMeta();
   const winRate = meta.runs > 0 ? Math.round((meta.wins / meta.runs) * 100) : 0;
@@ -3980,6 +4081,8 @@ function renderStats(): string {
       <div><b>${formatTime(avgSolve)}</b><span>avg solve</span></div>
       <div><b>${meta.ascension ? `A${meta.ascension}` : 'OFF'}</b><span>ascension</span></div>
     </div>
+
+    ${renderSaveCodePanel()}
 
     <div class="stats-panels">
       <section class="stats-panel">

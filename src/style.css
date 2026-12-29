@@ -3229,6 +3229,105 @@ button {
   background: rgba(255, 255, 255, 0.016);
 }
 
+.save-code-panel {
+  margin-top: 16px;
+}
+
+.save-code-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.save-code-head h2 {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.save-code-copy {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.save-code-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.save-code-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.save-code-label {
+  color: var(--gold);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.save-code-field {
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  resize: vertical;
+  padding: 9px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 7px;
+  background: rgba(8, 6, 12, 0.55);
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.save-code-field:focus {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: var(--gold);
+}
+
+.save-code-field[readonly] {
+  color: var(--gold-soft);
+}
+
+.save-code-hint {
+  margin: 10px 0 0;
+}
+
+.save-code-status {
+  min-height: 1.2em;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.save-code-status.good {
+  color: var(--green);
+}
+
+.save-code-status.bad {
+  color: var(--red);
+}
+
+.save-code-status.info {
+  color: var(--gold-soft);
+}
+
 .history-list {
   display: flex;
   flex-direction: column;
@@ -3288,12 +3387,22 @@ button {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .save-code-grid {
+    grid-template-columns: 1fr;
+  }
+
   .stats-panels {
     grid-template-columns: 1fr;
   }
 
   .history-row {
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .save-code-field {
+    font-size: 16px;
   }
 }
 

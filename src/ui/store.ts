@@ -5,6 +5,8 @@ import { ASCENSION_MAX } from '../core/ascension';
 import { STORY_CHARACTERS } from '../content/story';
 import { PAIR_EVENTS } from '../content/encounters';
 import { CHARACTERS } from '../content/characters';
+import { MYSTERIOUS_ITEMS } from '../content/items';
+import { applySaveProgress, encodeSaveCode, type SaveProgress } from './saveCode';
 
 const RUN_KEY = 'blacklist.run.v1';
 const META_KEY = 'blacklist.meta.v1';
@@ -15,8 +17,7 @@ const LEGACY_DEFAULT_CHARACTERS = new Set(['runner', 'tracer', 'bilinguist']);
 const CHARACTER_ALIASES: Record<string, string> = { 'maze-runner': 'pathfinder' };
 const ALL_CHARACTER_IDS = CHARACTERS.map((character) => character.id);
 
-/** The three objects remembered by the Mysterious Room. */
-export const MYSTERIOUS_ITEMS = ['red-amulet', 'silver-key', 'nonsensical-map'] as const;
+export { MYSTERIOUS_ITEMS };
 
 export interface RunRecord {
   at: number;
@@ -248,18 +249,23 @@ export function readMeta(): Meta {
     const selectedAscension = ascensionPicked
       ? Math.max(0, Math.min(ascension, Math.floor(Number(parsed.selectedAscension)) || 0))
       : ascension;
-    const simpleWords = Boolean(parsed.simpleWords);
+    const requestedSimpleWords = Boolean(parsed.simpleWords);
     const simpleWordsAskedRun = Number(parsed.simpleWordsAskedRun) || 0;
-    const simpleWordsUnlocked = Boolean(parsed.simpleWordsUnlocked) || simpleWords || simpleWordsAskedRun > 0;
+    const simpleWordsUnlocked = typeof parsed.simpleWordsUnlocked === 'boolean'
+      ? parsed.simpleWordsUnlocked
+      : requestedSimpleWords || simpleWordsAskedRun > 0;
+    const simpleWords = requestedSimpleWords;
+    const requestedSixMode = Boolean(parsed.sixMode);
     const legacyCurseCounts = parsed.curseCounts && typeof parsed.curseCounts === 'object'
       ? parsed.curseCounts
       : {};
     const historyUsedHexile = Array.isArray(parsed.history)
       && parsed.history.some((run) => Array.isArray(run?.curses) && run.curses.includes('hexile'));
-    const sixModeUnlocked = Boolean(parsed.sixModeUnlocked)
-      || Boolean(parsed.sixMode)
-      || Number(legacyCurseCounts.hexile) > 0
-      || historyUsedHexile;
+    const sixModeUnlocked = typeof parsed.sixModeUnlocked === 'boolean'
+      ? parsed.sixModeUnlocked
+      : requestedSixMode
+        || Number(legacyCurseCounts.hexile) > 0
+        || historyUsedHexile;
     return {
       unlockVersion: UNLOCK_VERSION,
       runs: Number(parsed.runs) || 0,
@@ -272,7 +278,7 @@ export function readMeta(): Meta {
       selectedAscension,
       ascensionPicked,
       simpleWords,
-      sixMode: Boolean(parsed.sixMode),
+      sixMode: requestedSixMode,
       sixModeUnlocked,
       language: asLanguageCode(parsed.language, 'en'),
       simpleWordsUnlocked,
@@ -410,12 +416,27 @@ export function readMeta(): Meta {
   }
 }
 
-function writeMeta(meta: Meta): void {
+function tryWriteMeta(meta: Meta): boolean {
   try {
     localStorage.setItem(META_KEY, JSON.stringify(meta));
+    return true;
   } catch {
-    // Ignore.
+    return false;
   }
+}
+
+function writeMeta(meta: Meta): void {
+  tryWriteMeta(meta);
+}
+
+export function generateSaveCode(): string {
+  return encodeSaveCode(readMeta());
+}
+
+export function importSaveProgress(progress: SaveProgress): Meta | null {
+  const next = applySaveProgress(readMeta(), progress);
+  if (!tryWriteMeta(next)) return null;
+  return readMeta();
 }
 
 /** Remember the ascension level chosen on the title screen. */
