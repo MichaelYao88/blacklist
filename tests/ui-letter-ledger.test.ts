@@ -17,7 +17,7 @@ describe('letter ledger placement', () => {
     root.querySelector<HTMLElement>('[data-action="resume"]')!.click();
   });
 
-  it('puts collected and purged letters in the left rail under items', () => {
+  it('keeps collected letters in the left rail under items without PURGED', () => {
     const rail = root.querySelector<HTMLElement>('.rail-column')!;
     const items = rail.querySelector<HTMLElement>('.items-panel');
     const ledger = rail.querySelector<HTMLElement>('.letter-ledger');
@@ -26,14 +26,23 @@ describe('letter ledger placement', () => {
     expect(items!.compareDocumentPosition(ledger!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(ledger?.textContent).toContain('COLLECTED LETTERS');
     expect(ledger?.textContent).toContain('Q');
-    expect(ledger?.textContent).toContain('PURGED');
-    expect(ledger?.textContent).toContain('Z');
+    expect(ledger?.textContent).not.toContain('PURGED');
+    expect(ledger?.textContent).not.toContain('Z');
   });
 
-  it('does not duplicate the ledger in the right side panel', () => {
+  it('moves PURGED into the right side panel after CURSES without collecting duplicates', () => {
     const side = root.querySelector<HTMLElement>('.side-panel')!;
     expect(side.querySelector('.letter-ledger')).toBeNull();
     expect(side.textContent).not.toContain('COLLECTED LETTERS');
-    expect(side.textContent).not.toContain('PURGED');
+    const purged = side.querySelector<HTMLElement>('.purged-panel .purged');
+    expect(purged).not.toBeNull();
+    expect(purged?.textContent).toContain('PURGED');
+    expect(purged?.textContent).toContain('Z');
+
+    const sections = [...side.querySelectorAll<HTMLElement>(':scope > section')];
+    const cursesIndex = sections.findIndex((section) => section.textContent?.includes('CURSES'));
+    const purgedIndex = sections.findIndex((section) => section.classList.contains('purged-panel'));
+    expect(cursesIndex).toBeGreaterThanOrEqual(0);
+    expect(purgedIndex).toBe(cursesIndex + 1);
   });
 });

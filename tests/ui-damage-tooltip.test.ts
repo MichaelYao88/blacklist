@@ -44,5 +44,8 @@ describe('damage tooltip versus damage animation', () => {
     expect(document.querySelector('.shell.shake')).toBeNull();
     expect(document.querySelector('.battle-rail.hit')).toBeNull();
     expect(document.querySelector('.enemy-side.attacking')).toBeNull();
+    expect(document.querySelector('[data-arena-hit]')).toBeNull();
+    expect(document.querySelector('.arena-pop')).toBeNull();
+    expect(document.querySelector('.vitals-hit')).toBeNull();
   });
 });

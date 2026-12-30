@@ -203,6 +203,7 @@ describe('phone visit layout', () => {
     const root = await boot('phone', state);
 
     expectVisitHud(root);
+    expect(root.querySelector('.phone-visit-hud .phone-arena-strip')).not.toBeNull();
     expect(root.querySelector('.battle-rail')).toBeNull();
     expect(root.querySelector('.side-panel')).toBeNull();
     expect(root.querySelector('.items-panel')).toBeNull();
